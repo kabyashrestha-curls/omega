@@ -23,7 +23,7 @@ export default function RootLayout({
           <EyeBro></EyeBro>
           <Nav />
           
-          <Analytics />
+       
           <main className="container mx-auto bg-slate-100">
             {children}
           </main>
