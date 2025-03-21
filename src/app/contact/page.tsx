@@ -5,12 +5,12 @@ import { FaInstagram } from 'react-icons/fa';
 
 const staticContactInfo = {
   id: 1,
-  address: '177 Park Avenue, San Jose, CA 95113, USA',
-  phone: '+1-408-214-5613',
+  address: 'Kathmandu, Nepal',
+  phone: '+977 9851219883',
  
-  email: 'info@lepcinc.com',
+  email: 'info@omegarealhomes.com',
 
-  map_iframe: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3172.4481514873773!2d-121.8912584!3d37.3318976!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fcca4d98e3bf1%3A0x82c958cc8681a9ae!2s177%20Park%20Ave%2C%20San%20Jose%2C%20CA%2095113%2C%20USA!5e0!3m2!1sen!2snp!4v1741318059708!5m2!1sen!2snp'
+  map_iframe: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28266.38515826583!2d85.32372198634215!3d27.67717862675955!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb19f2804a02bf%3A0x85468199859b2d8d!2sKoteshwor%2C%20Kathmandu%2044600!5e0!3m2!1sen!2snp!4v1742536372189!5m2!1sen!2snp'
 };
 
 export default function ContactUs() {

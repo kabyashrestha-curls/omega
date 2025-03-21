@@ -22,11 +22,7 @@ export default function Home() {
         {/* Main Content */}
      
 
-        <LEPCHero></LEPCHero>
-          <ProductsAndServices></ProductsAndServices>
-<LepcCTA></LepcCTA>
-<LepcCTAx></LepcCTAx>
-     
+     <div></div>
    
         
 

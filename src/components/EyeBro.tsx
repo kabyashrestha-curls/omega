@@ -8,15 +8,15 @@ const Eyebrow = () => {
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-center sm:text-left">
         <div className="flex items-center space-x-2">
           <FiPhone />
-          <span>+1- 408 214 5613</span>
+          <span>+977 9851219883</span>
         </div>
         <div className="flex items-center space-x-2">
           <FiMail />
-          <span>info@lepcinc.com</span>
+          <span>info@omegarealhomes.com</span>
         </div>
         <div className="flex items-center space-x-2">
           <FiMapPin />
-          <span>San Jose, CA, USA</span>
+          <span>Kathmandu, Nepal</span>
         </div>
       </div>
     </div>

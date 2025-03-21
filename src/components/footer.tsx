@@ -7,9 +7,9 @@ export function Footer() {
       <div className="container mx-auto text-center">
       <p className={` text-xs`}>
   &copy; {new Date().getFullYear()} 
-  <span className="text-red-600 pl-2">L</span>
+  <span className="text-red-600 pl-2">OM</span>
   <span className="text-white">E</span>
-  <span className="text-blue-600">PC</span> 
+  <span className="text-blue-600">GA</span> 
 </p>
 
       </div>
