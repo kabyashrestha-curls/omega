@@ -13,6 +13,7 @@ import LEPCHero from '@/components/LEPCHero';
 import ProductsAndServices from '@/components/ProductAndServices';
 import LepcCTA from "@/components/LepcCTA";
 import LepcCTAx from "@/components/LepcCTAx";
+import RealEstateHero from "@/components/RealEstateHero";
 
 
 export default function Home() {
@@ -22,7 +23,7 @@ export default function Home() {
         {/* Main Content */}
      
 
-     <div></div>
+<RealEstateHero></RealEstateHero>
    
         
 
