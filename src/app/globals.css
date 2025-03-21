@@ -1,0 +1,95 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 0, 0, 0;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+/* Base styles for the gallery */
+/* General gallery styles */
+/* Base styles for the gallery */
+.my-custom-gallery {
+  width: 100%;
+}
+
+/* Slide styles */
+.my-custom-gallery .image-gallery-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: black;
+}
+
+/* Fullscreen slide */
+.my-custom-gallery.fullscreen .image-gallery-slide {
+  height: calc(100vh - 100px);
+}
+
+/* Thumbnails wrapper */
+.my-custom-gallery .image-gallery-thumbnails-wrapper {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto; /* Allow horizontal scrolling */
+  align-items: center;
+  height: 110px;
+  background-color: #ffffff;
+  padding: 3px;
+  gap: 8px;
+}
+
+/* Thumbnails */
+.my-custom-gallery .image-gallery-thumbnail {
+  flex: 0 0 auto; /* Prevent resizing */
+  width: 90px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 8px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.my-custom-gallery .image-gallery-thumbnail:hover {
+  transform: scale(1.1); /* Slight zoom on hover */
+  opacity: 0.8; /* Fade effect */
+}
+
+.my-custom-gallery .image-gallery-thumbnail img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  .my-custom-gallery .image-gallery-thumbnail {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+

@@ -1,0 +1,104 @@
+-- Insert Langtang Valley Trek package into listings table with fixed category "Trekking"
+INSERT INTO listings (
+  title, 
+  slug, 
+  description, 
+  categories, 
+  duration, 
+  price, 
+  max_elevation, 
+  image_urls, 
+  itinerary, 
+  user_id, 
+  youtube_link, 
+  package_includes, 
+  package_excludes
+) VALUES (
+  'Langtang Valley Trek', 
+  'langtang-valley-trek', 
+  'Discover the hidden treasures of Langtang Valley, a region nestled in the heart of the Himalayas, celebrated for its awe-inspiring landscapes, vibrant Tibetan-influenced culture, and abundant biodiversity. This moderate-level trek takes you through lush forests, scenic terraced hillsides, and charming villages where you’ll experience the hospitality of the Tamang people, known for their rich traditions and cultural heritage. Along the way, enjoy breathtaking panoramas of towering peaks, including Langtang Lirung, and explore sacred monasteries and yak pastures. The trek to Langtang Valley is an ideal choice for adventurers seeking a blend of nature, tranquility, and cultural immersion. Beyond just a physical journey, the trek offers moments of reflection as you traverse pristine environments untouched by modernity. Perfect for both seasoned trekkers and those looking to venture into the Himalayas for the first time, Langtang Valley promises a memorable journey into one of Nepal’s most picturesque and serene landscapes.', 
+  'Trekking', 
+  11, 
+  92000.00, 
+  5000, 
+  ARRAY[
+    'https://4yhm1c3opubcesul.public.blob.vercel-storage.com/1280px-Langtang_Valley,_Route_to_Kyanzing_Valley-3TDrPKxvg54vFLKwEBl76H8aaTFNIF.jpg', 
+    'https://4yhm1c3opubcesul.public.blob.vercel-storage.com/14427600071_95955dcc17_b-fPWAUt80TpSXq2M4Yimsu70zVcO5js.jpg',
+'https://4yhm1c3opubcesul.public.blob.vercel-storage.com/33593492502_a31e3a898f_b-3fUPyseENsR7PE0lWQMItS9yn7AZer.jpg', 
+    'https://4yhm1c3opubcesul.public.blob.vercel-storage.com/Kyanjin_Gompa_from_Kyanjin_Ri,_Langtang-xIgrDBEB0Gwv5yGTpB434I61SRQEE4.jpg',
+'https://4yhm1c3opubcesul.public.blob.vercel-storage.com/Langtang_trek_-_view_from_above-lWUz9mxR7ylykHSf7qHAE70LdUjgS0.jpg'
+  ], 
+  -- Structured JSON itinerary
+  '[{
+      "title": "Arrival in Kathmandu", 
+      "activities": "Arrive in Kathmandu and transfer to hotel. Rest or explore nearby attractions.", 
+      "maxElevation": "1400"
+    },
+    {
+      "title": "Drive to Syabrubesi", 
+      "activities": "Drive from Kathmandu to Syabrubesi. Scenic drive with views of rivers and mountains.", 
+      "maxElevation": "1460"
+    },
+    {
+      "title": "Trek to Lama Hotel", 
+      "activities": "Begin trek through forests and villages to reach Lama Hotel.", 
+      "maxElevation": "2480"
+    },
+    {
+      "title": "Trek to Langtang Village", 
+      "activities": "Continue trek with views of Langtang Himal and lush forests.", 
+      "maxElevation": "3430"
+    },
+    {
+      "title": "Trek to Kyanjin Gompa", 
+      "activities": "Trek to Kyanjin Gompa, known for monasteries and panoramic mountain views.", 
+      "maxElevation": "3870"
+    },
+    {
+      "title": "Explore Kyanjin Gompa", 
+      "activities": "Acclimatization day with options for local hikes and exploration.", 
+      "maxElevation": "4000"
+    },
+    {
+      "title": "Return to Lama Hotel", 
+      "activities": "Retrace steps back to Lama Hotel with gradual descent.", 
+      "maxElevation": "2480"
+    },
+    {
+      "title": "Trek to Syabrubesi", 
+      "activities": "Trek back to Syabrubesi.", 
+      "maxElevation": "1460"
+    },
+    {
+      "title": "Drive back to Kathmandu", 
+      "activities": "Drive back to Kathmandu and enjoy leisure time.", 
+      "maxElevation": "1400"
+    },
+    {
+      "title": "Leisure day in Kathmandu", 
+      "activities": "Explore Kathmandu, visit temples, and experience the local culture.", 
+      "maxElevation": "1400"
+    },
+    {
+      "title": "Departure", 
+      "activities": "Prepare for departure and transfer to the airport.", 
+      "maxElevation": "1400"
+    }
+  ]'::json, 
+  13,  -- Set user_id to 13 as specified
+  'https://www.youtube.com/watch?v=4IfPfNdm5TM', 
+  ARRAY[
+    'Experienced trekking guide',
+    'Porter service (one porter for every two trekkers)',
+    'Accommodation in lodges and tea houses',
+    'Meals (breakfast, lunch, and dinner)',
+    'National Park entry permit and TIMS card'
+  ], 
+  ARRAY[
+    'International airfare',
+    'Nepal entry visa fees',
+    'Travel insurance (mandatory)',
+    'Personal trekking equipment',
+    'Tips for guide, porter, and driver'
+  ]
+);
