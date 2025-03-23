@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FaList, FaPlus, FaMap, FaRegNewspaper, FaImage } from 'react-icons/fa';
+import { FaList, FaPlus, FaMap, FaRegNewspaper, FaImage, FaHome } from 'react-icons/fa';
 import { CogIcon } from 'lucide-react';
 
 const UserSidebar: React.FC = () => {
@@ -40,6 +40,7 @@ const UserSidebar: React.FC = () => {
 
      
      
+       <NavLink href="/dashboard/manage-properties" icon={<FaHome className="w-5 h-5" />}>Properties</NavLink>
        <NavLink href="/dashboard/manage-posts" icon={<FaRegNewspaper className="w-5 h-5" />}>Posts</NavLink>
       
       <NavLink href="/dashboard/profile" icon={<CogIcon className="w-5 h-5" />}>Settings</NavLink>
