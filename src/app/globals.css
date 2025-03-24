@@ -58,7 +58,7 @@ body {
   overflow-x: auto; /* Allow horizontal scrolling */
   align-items: center;
   height: 110px;
-  background-color: #ffffff;
+  background-color:  #e2e8f0 ;
   padding: 3px;
   gap: 8px;
 }
