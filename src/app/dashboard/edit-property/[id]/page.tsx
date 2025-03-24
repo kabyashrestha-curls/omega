@@ -79,6 +79,8 @@ const EditListing: React.FC = () => {
         setCurrentImageUrls(data.images);
         setSelectedCategory(data.category);
         setArea(data.area); // Add this inside fetchListing function
+        setLatitude(data.latitude);
+        setLongitude(data.longitude);
 
       } else {
         toast.error("Failed to fetch listing data");
