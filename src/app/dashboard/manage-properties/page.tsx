@@ -10,7 +10,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 interface Property {
   id: number;
-  name: string;
+  title: string;
   description: string;
   images: string[];
   created_at: string;
@@ -102,10 +102,11 @@ export default function ManageProperties() {
             {properties.length > 0 ? (
               properties.map(property => (
                 <div key={property.id} className="bg-gray-800 rounded-lg p-4 shadow-md flex flex-col">
-                  <h2 className="text-lg font-bold text-white mb-2">{property.name}</h2>
+                 
                   {property.images && property.images[0] && (
-                    <Image src={property.images[0]} alt={property.name} width={320} height={200} className="w-full h-40 object-cover rounded-lg mb-4" />
+                    <Image src={property.images[0]} alt={property.title} width={320} height={200} className="w-full h-40 object-cover rounded-lg mb-4" />
                   )}
+                   <h2 className="text-lg font-bold text-white mb-2">{property.title}</h2>
                   <p className="text-sm text-gray-400">
                     {new Date(property.created_at).toLocaleDateString('en-US', {
                       month: 'long', day: 'numeric', year: 'numeric'

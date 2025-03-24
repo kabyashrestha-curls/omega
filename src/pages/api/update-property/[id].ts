@@ -8,21 +8,34 @@ import { v4 as uuidv4 } from 'uuid';
 
 // Helper function to generate a slug from the title
 const generateSlug = (title: string) => {
-  const slug = title
+  return title
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[^\w-]+/g, '');
-  return slug;
 };
 
 // Check if slug already exists
 const checkSlugExists = async (slug: string, id?: string) => {
   const queryText = id
-    ? `SELECT * FROM properties WHERE slug = $1 AND id != $2`
-    : `SELECT * FROM properties WHERE slug = $1`;
-  const result = await query(queryText, [slug, id]);
+    ? `SELECT 1 FROM properties WHERE slug = $1 AND id != $2`
+    : `SELECT 1 FROM properties WHERE slug = $1`;
+  const result = await query(queryText, id ? [slug, id] : [slug]);
   return result.rows.length > 0;
+};
+
+// Generate a unique slug
+const generateUniqueSlug = async (title: string, id?: string) => {
+  let baseSlug = generateSlug(title);
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (await checkSlugExists(slug, id)) {
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+
+  return slug;
 };
 
 export const config = {
@@ -72,8 +85,8 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const {
       title,
       description,
-      image_urls, // Existing image URLs (JSON string)
-      category,   // Category of the property
+      image_urls,
+      category,
       price,
       location,
       transaction_type,
@@ -81,12 +94,8 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       youtube_link,
       latitude,
       longitude,
-      area // New field for area
+      area
     } = req.body;
-
-    if (!id) {
-      return res.status(400).json({ error: 'Property ID is required' });
-    }
 
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
@@ -96,7 +105,6 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
     const userId = decoded.userId;
 
-    // Check if the property exists and belongs to the user
     const propertyResult = await query(
       `SELECT * FROM properties WHERE id = $1 AND user_id = $2`,
       [id, userId]
@@ -114,35 +122,22 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const updatedImageUrls = image_urls ? JSON.parse(image_urls) : [];
     const newImageUrls: string[] = [];
 
-    // Save new uploaded images
     if (req.files && req.files.length > 0) {
       for (const file of req.files) {
         const fileExtension = path.extname(file.originalname);
         const fileName = `${uuidv4()}${fileExtension}`;
         const filePath = path.join(imagesDir, fileName);
 
-        // Save the image
         fs.writeFileSync(filePath, new Uint8Array(file.buffer));
 
-        // Add full URL
         const imageUrl = `https://images.ktmguide.com.np/${fileName}`;
         newImageUrls.push(imageUrl);
       }
     }
 
     const finalImageUrls = [...updatedImageUrls, ...newImageUrls];
+    const slug = await generateUniqueSlug(title, id);
 
-    // Generate a unique slug
-    let slug = generateSlug(title);
-    let slugExists = await checkSlugExists(slug, id);
-    let counter = 1;
-    while (slugExists) {
-      slug = `${generateSlug(title)}-${counter}`;
-      slugExists = await checkSlugExists(slug, id);
-      counter++;
-    }
-
-    // Update property in database
     const updateResult = await query(
       `UPDATE properties SET 
         title = $1, 
@@ -169,10 +164,10 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         property_type,
         youtube_link,
         category,
-        JSON.stringify(finalImageUrls),  // Convert array to JSON string
+        JSON.stringify(finalImageUrls),
         latitude,
         longitude,
-        area, // New area field
+        area,
         slug,
         id,
         userId,
