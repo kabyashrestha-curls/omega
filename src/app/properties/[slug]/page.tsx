@@ -9,7 +9,7 @@ import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
-import { FaInfoCircle, FaEnvelope, FaUtensils, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive } from 'react-icons/fa';
+import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
@@ -56,7 +56,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
   // Categories with icons
   const categories = [
-    { id: 12, name: 'Restaurants', slug: 'restaurants', icon: <FaUtensils /> },
+    { id: 12, name: 'Restaurants', slug: 'restaurants', icon: <FaCity /> },
 
 
   ];
@@ -237,7 +237,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
         {listing.property_type && (
           <p className="flex items-center space-x-2">
-            <FaUtensils className="text-orange-500" />
+            <FaCity className="text-orange-500" />
             <span><strong>Property Type:</strong> {listing.property_type}</span>
           </p>
         )}
