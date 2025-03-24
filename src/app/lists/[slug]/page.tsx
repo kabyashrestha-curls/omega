@@ -205,7 +205,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           <div className="space-y-4">
             {activeTab === 'details' && (
               <>
-                <CategorySection category={category} address={listing.address} />
+                <CategorySection category={category}  />
                 {listing.website_link && <WebsiteLinkSection websiteLink={listing.website_link} />}
                 {listing.phone_number && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={listing.phone_number} />}
               </>
