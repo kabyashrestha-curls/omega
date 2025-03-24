@@ -112,7 +112,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         location = $4, 
         transaction_type = $5, 
         property_type = $6, 
-        youtube_link = $7, 
+        video_link = $7, 
         category = $8, 
         images = $9::jsonb, 
         latitude = $10, 
