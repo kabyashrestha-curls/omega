@@ -6,8 +6,9 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import FormInput from "../../../components/DXNation/FormInput";
 import ImageUploader from "../../../components/DXNation/ImageUploader";
+import LocationSection from '../../../components/List/AddList/LocationSection';
 import Select from "react-select";
-import { useDebouncedCallback } from "use-debounce";
+import YouTubeLinkInput from '../../../components/List/AddList/YouTubeLink';
 
 const QuillEditor = dynamic(() => import("../../../components/QuillEditor"), {
   ssr: false,
@@ -18,7 +19,10 @@ const AddProperty: React.FC = () => {
   const [description, setDescription] = useState("");
   const [propertyType, setPropertyType] = useState("Land");
   const [transactionType, setTransactionType] = useState("For Sale");
-  const [location, setLocation] = useState("");
+  const [youtubeLink, setYoutubeLink] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [searchLocation, setSearchLocation] = useState('');
   const [price, setPrice] = useState("");
   const [videoLink, setVideoLink] = useState("");
   const [category, setCategory] = useState<any | null>(null); // New state for category (with selected category object)
@@ -27,23 +31,40 @@ const AddProperty: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
+  
 
+  const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
+  const [categoryInput, setCategoryInput] = useState("");
   // Fetch categories on load
   useEffect(() => {
     const fetchCategories = async () => {
-      const res = await fetch("/api/get-categories");
-      const data = await res.json();
-      if (data.success) {
-        setCategories(data.categories.map((cat: string) => ({ label: cat, value: cat })));
+      try {
+        const res = await fetch("/api/get-categories-properties");
+        const data = await res.json();
+        if (res.ok && Array.isArray(data)) {
+          const formattedCategories = data
+            .filter((cat) => cat.category !== null) // Remove null categories
+            .map((cat) => ({
+              label: cat.category,
+              value: cat.category,
+            }));
+  
+          setCategories(formattedCategories);
+        } else {
+          console.error("Unexpected API response:", data);
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
       }
     };
+  
     fetchCategories();
   }, []);
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !location.trim() || !price.trim() || !category) {
+    if (!title.trim()  || !price.trim() || !category) {
       toast.error("Title, location, price, and category are required", {
         position: "top-right",
         autoClose: 3000,
@@ -58,11 +79,14 @@ const AddProperty: React.FC = () => {
     formData.append("description", description);
     formData.append("propertyType", propertyType);
     formData.append("transactionType", transactionType);
-    formData.append("location", location);
+ 
     formData.append("price", price);
-    formData.append("videoLink", videoLink);
+    formData.append('youtubeLink', youtubeLink || '');
     formData.append("category", category.value); // Use category value (not label)
-
+    formData.append('address', searchLocation);
+      formData.append('latitude', latitude?.toString() || '');
+      formData.append('longitude', longitude?.toString() || '');
+    
     if (images.length === 0) {
       formData.append("images", "/uploads/default-property-image.jpg");
     } else {
@@ -108,18 +132,39 @@ const AddProperty: React.FC = () => {
     setCategory(selectedOption);
   };
 
-  const handleCreateNewCategory = async (inputValue: string) => {
-    if (inputValue && !categories.find((cat) => cat.value.toLowerCase() === inputValue.toLowerCase())) {
-      // Add a new category to the backend (make API call)
+  const handleCreateNewCategory = (inputValue: string) => {
+    if (inputValue.trim() === "") return;
+  
+    const exists = categories.some(
+      (cat) => cat.value.toLowerCase() === inputValue.toLowerCase()
+    );
+  
+    if (!exists) {
       const newCategory = { label: inputValue, value: inputValue };
       setCategories([...categories, newCategory]);
-
-      // Add the category to form data
       setCategory(newCategory);
     }
   };
-
-  const debouncedCreateCategory = useDebouncedCallback(handleCreateNewCategory, 500);
+  
+  // Handle Enter key to create category
+  const handleCategoryKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && categoryInput.trim() !== "") {
+      e.preventDefault(); // Prevents form submission
+      handleCreateNewCategory(categoryInput.trim());
+      setCategoryInput(""); // Clear input after adding category
+    }
+  };
+  
+  const handleInputChange = (newValue: string) => {
+    setCategoryInput(newValue);
+  };
+  
+  const handleCategoryBlur = () => {
+    if (categoryInput.trim() !== "") {
+      handleCreateNewCategory(categoryInput.trim());
+      setCategoryInput(""); // Clear input after adding category
+    }
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 bg-gray-100 rounded-lg shadow-lg">
@@ -134,26 +179,20 @@ const AddProperty: React.FC = () => {
             <QuillEditor onChange={setDescription} />
           </div>
 
-          <FormInput id="location" label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Enter property location" required />
-          
-          <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
-          
-          <FormInput id="videoLink" label="YouTube Video Link" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} placeholder="Enter YouTube video URL" />
-          
-          <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
-            <Select
-              value={category}
-              onChange={handleCategoryChange}
-              options={categories}
-              placeholder="Select or type to add a category"
-              onInputChange={debouncedCreateCategory}
-              isClearable
-              getOptionLabel={(e) => e.label}
-              getOptionValue={(e) => e.value}
-              inputValue={category?.label || ""}
-            />
-          </div>
+         
+          <LocationSection
+                latitude={latitude}
+                longitude={longitude}
+                setLatitude={setLatitude}
+                setLongitude={setLongitude}
+                handleLocationSelect={(lat, lon) => {
+                  setLatitude(lat);
+                  setLongitude(lon);
+                }}
+                handleSearchLocationChange={setSearchLocation}
+                
+              />
+        
         </div>
 
         <div className="flex flex-col space-y-4">
@@ -172,7 +211,27 @@ const AddProperty: React.FC = () => {
               <option value="For Lease">For Lease</option>
             </select>
           </div>
+          <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
+          
+          <YouTubeLinkInput youtubeLink={youtubeLink} setYoutubeLink={setYoutubeLink} />
+          
+          <div>
+            <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
+            <Select
+  value={category}
+  onChange={handleCategoryChange}
+  options={categories}
+  placeholder="Select or type"
+  isClearable
+  getOptionLabel={(e) => e.label}
+  getOptionValue={(e) => e.value}
+  onInputChange={handleInputChange}
+  onKeyDown={handleCategoryKeyDown}
+  onBlur={handleCategoryBlur} // Add category when input loses focus
+/>
 
+
+          </div>
           <div>
             <label className="block text-lg font-medium mb-2 text-gray-700">Image Gallery</label>
             <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />

@@ -52,9 +52,9 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
 
   try {
     await runMiddleware(req, res, uploadMiddleware);
-    const { title, description, propertyType, transactionType, location, price, videoLink, category } = req.body;
+    const { title, description, propertyType, transactionType, address, price, youtubeLink, category } = req.body;
 
-    if (!title || !location || !price || !category) {
+    if (!title || !address || !price || !category) {
       return res.status(400).json({ error: 'Missing required fields: title, location, price, or category' });
     }
 
@@ -90,7 +90,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const result = await query(
       `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, created_at, updated_at) 
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, NOW(), NOW()) RETURNING *`,
-      [title, description, propertyType, transactionType, location, price, videoLink, category, JSON.stringify(imageUrls), userId, slug]
+      [title, description, propertyType, transactionType, address, price, youtubeLink, category, JSON.stringify(imageUrls), userId, slug]
     );
 
     res.status(201).json({ success: true, property: result.rows[0] });
