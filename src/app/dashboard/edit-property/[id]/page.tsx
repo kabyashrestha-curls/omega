@@ -22,7 +22,7 @@ const EditListing: React.FC = () => {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");  // Added price state
   const [propertyType, setPropertyType] = useState("");  // Added property type state
-  const [location, setLocation] = useState("");  // Added location state
+  const [address, setLocation] = useState("");  // Added location state
   const [transactionType, setTransactionType] = useState("");  // Added transaction type state
   const [youtubeLink, setYoutubeLink] = useState("");  // Added youtube link state
   const [images, setImages] = useState<File[]>([]);
@@ -30,7 +30,7 @@ const EditListing: React.FC = () => {
   const [currentImageUrls, setCurrentImageUrls] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [address, setAddress] = useState('');
+  //const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -128,7 +128,7 @@ const EditListing: React.FC = () => {
     formData.append("description", description);
     formData.append("price", price);  // Append price
     formData.append("property_type", propertyType);  // Append property type
-    formData.append("location", location);  // Append location
+    formData.append("location", address);  // Append location
     formData.append("transaction_type", transactionType);  // Append transaction type
     formData.append("youtube_link", youtubeLink);  // Append youtube link
     formData.append("image_urls", JSON.stringify(currentImageUrls));
@@ -244,12 +244,12 @@ const EditListing: React.FC = () => {
               <EditListingForm
                 title={title}
                 description={description}
-                address={location}
+                address={address}
                 latitude={latitude}
                 longitude={longitude}
                 setTitle={setTitle}
                 setDescription={setDescription}
-                setAddress={setAddress}
+                setAddress={setLocation}
                 setLatitude={setLatitude}
                 setLongitude={setLongitude}
               />
