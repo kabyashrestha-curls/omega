@@ -56,7 +56,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
   try {
     await runMiddleware(req, res, uploadMiddleware);
 
-    const { title, description, propertyType, transactionType, address, price, youtubeLink, category, latitude, longitude } = req.body;
+    const { title, description, propertyType, transactionType, address, price, videoLink, category, latitude, longitude, propertyArea } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
       return res.status(400).json({ error: 'Missing required fields: title, location, price, category, latitude, or longitude' });
@@ -94,9 +94,9 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const slug = title.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').slice(0, 50);
 
     const result = await query(
-      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, created_at, updated_at) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, NOW(), NOW()) RETURNING *`,
-      [title, description, propertyType, transactionType, address, price, youtubeLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude]
+      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area,  created_at, updated_at) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, NOW(), NOW()) RETURNING *`,
+      [title, description, propertyType, transactionType, address, price, videoLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude, propertyArea]
     );
 
     res.status(201).json({ success: true, property: result.rows[0] });

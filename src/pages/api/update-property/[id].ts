@@ -57,7 +57,12 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       youtube_link,
       latitude,
       longitude,
+      area // New field for area
     } = req.body;
+
+    if (!id) {
+      return res.status(400).json({ error: 'Property ID is required' });
+    }
 
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
@@ -117,8 +122,9 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         images = $9::jsonb, 
         latitude = $10, 
         longitude = $11, 
+        area = $12, 
         updated_at = NOW() 
-      WHERE id = $12 AND user_id = $13 RETURNING *`,
+      WHERE id = $13 AND user_id = $14 RETURNING *`,
       [
         title,
         description,
@@ -131,6 +137,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         JSON.stringify(finalImageUrls),  // Convert array to JSON string
         latitude,
         longitude,
+        area, // New area field
         id,
         userId,
       ]

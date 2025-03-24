@@ -19,11 +19,12 @@ const AddProperty: React.FC = () => {
   const [description, setDescription] = useState("");
   const [propertyType, setPropertyType] = useState("Land");
   const [transactionType, setTransactionType] = useState("For Sale");
-  const [youtubeLink, setYoutubeLink] = useState('');
+
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [searchLocation, setSearchLocation] = useState('');
   const [price, setPrice] = useState("");
+    const [propertyArea, setPropertyArea] = useState("");
   const [videoLink, setVideoLink] = useState("");
   const [category, setCategory] = useState<any | null>(null); // New state for category (with selected category object)
   const [images, setImages] = useState<File[]>([]);
@@ -81,12 +82,14 @@ const AddProperty: React.FC = () => {
     formData.append("transactionType", transactionType);
  
     formData.append("price", price);
-    formData.append('youtubeLink', youtubeLink || '');
+    formData.append('videoLink', videoLink);
     formData.append("category", category.value); // Use category value (not label)
     formData.append('address', searchLocation);
       formData.append('latitude', latitude?.toString() || '');
       formData.append('longitude', longitude?.toString() || '');
-    
+      formData.append("propertyArea", propertyArea);
+
+
     if (images.length === 0) {
       formData.append("images", "/uploads/default-property-image.jpg");
     } else {
@@ -213,8 +216,8 @@ const AddProperty: React.FC = () => {
           </div>
           <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
           
-          <YouTubeLinkInput youtubeLink={youtubeLink} setYoutubeLink={setYoutubeLink} />
-          
+          <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
+          <FormInput id="propertyArea" label="Area" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area in square meters" required type="number" />
           <div>
             <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
             <Select
@@ -247,3 +250,5 @@ const AddProperty: React.FC = () => {
 };
 
 export default AddProperty;
+
+

@@ -35,6 +35,8 @@ const EditListing: React.FC = () => {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [area, setArea] = useState(""); // Add this line
+
 
   const router = useRouter();
   const params = useParams();
@@ -76,6 +78,8 @@ const EditListing: React.FC = () => {
         setYoutubeLink(data.video_link);  // Set youtube link
         setCurrentImageUrls(data.images);
         setSelectedCategory(data.category);
+        setArea(data.area); // Add this inside fetchListing function
+
       } else {
         toast.error("Failed to fetch listing data");
       }
@@ -127,6 +131,8 @@ const EditListing: React.FC = () => {
     formData.append("youtube_link", youtubeLink);  // Append youtube link
     formData.append("image_urls", JSON.stringify(currentImageUrls));
     formData.append("category", selectedCategory);
+    formData.append("area", area);
+
 
     const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
     const token = localStorage.getItem("token");
@@ -278,6 +284,17 @@ const EditListing: React.FC = () => {
                   <option value="For Lease">For Lease</option>
                 </select>
               </div>
+              <div>
+  <label htmlFor="area">Area (sq. meters)</label>
+  <input
+    type="text"
+    id="area"
+    value={area}
+    onChange={(e) => setArea(e.target.value)}
+    className="w-full px-4 py-2 border"
+  />
+</div>
+
               <div>
                 <label htmlFor="price">Price</label>
                 <input
