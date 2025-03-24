@@ -132,7 +132,7 @@ const EditListing: React.FC = () => {
     const token = localStorage.getItem("token");
 
     try {
-      const res = await fetch(`/api/update-post/${id}`, {
+      const res = await fetch(`/api/update-property/${id}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
