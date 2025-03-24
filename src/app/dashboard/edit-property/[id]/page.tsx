@@ -244,7 +244,7 @@ const EditListing: React.FC = () => {
               <EditListingForm
                 title={title}
                 description={description}
-                address={address}
+                address={location}
                 latitude={latitude}
                 longitude={longitude}
                 setTitle={setTitle}

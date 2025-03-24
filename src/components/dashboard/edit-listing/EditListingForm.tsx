@@ -11,7 +11,7 @@ interface EditListingFormProps {
   title: string;
   description: string;
 
-  location: string;
+  address: string;
   latitude: number | null;
   longitude: number | null;
   setTitle: (title: string) => void;
@@ -26,7 +26,7 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
   title,
   description,
 
-  location,
+  address,
   latitude,
   longitude,
   setTitle,
@@ -39,7 +39,7 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const validateLocation = () => {
-    if (!location.trim()) {
+    if (!address.trim()) {
       setLocationError('Location address is required.');
       return false;
     }
@@ -59,7 +59,7 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
     const formData = new FormData();
     formData.append('title', title);
     formData.append('description', description);
-    formData.append('location', location);
+    formData.append('address', address);
     formData.append('latitude', latitude?.toString() || '');
     formData.append('longitude', longitude?.toString() || '');
     // Add other form data here
@@ -102,7 +102,7 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
             setLongitude(lon);
           }}
           onSearchLocationChange={setAddress}
-          initialAddress={location}
+          initialAddress={address}
           isRequired={true}
           onValidationError={setLocationError} // Set validation error from LocationSearch
         />
