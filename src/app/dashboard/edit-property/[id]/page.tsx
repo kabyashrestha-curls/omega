@@ -128,7 +128,7 @@ const EditListing: React.FC = () => {
     formData.append("description", description);
     formData.append("price", price);  // Append price
     formData.append("property_type", propertyType);  // Append property type
-    formData.append("location", address);  // Append location
+    formData.append("location", location);  // Append location
     formData.append("transaction_type", transactionType);  // Append transaction type
     formData.append("youtube_link", youtubeLink);  // Append youtube link
     formData.append("image_urls", JSON.stringify(currentImageUrls));
@@ -244,7 +244,7 @@ const EditListing: React.FC = () => {
               <EditListingForm
                 title={title}
                 description={description}
-                address={location}
+                address={address}
                 latitude={latitude}
                 longitude={longitude}
                 setTitle={setTitle}
