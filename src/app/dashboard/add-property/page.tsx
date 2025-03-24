@@ -170,82 +170,79 @@ const AddProperty: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 bg-gray-100 rounded-lg shadow-lg">
-      <ToastContainer />
-      <h1 className="text-3xl font-bold mb-8 text-center">Add New Property</h1>
-      <form onSubmit={handleSubmit} className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 flex flex-col space-y-4">
-          <FormInput id="title" label="Property Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter property title" required />
-          
-          <label className="block text-lg font-medium mb-2 text-gray-700">Description</label>
-          <div className="bg-white rounded-lg shadow-md">
-            <QuillEditor onChange={setDescription} />
-          </div>
-
-         
-          <LocationSection
-                latitude={latitude}
-                longitude={longitude}
-                setLatitude={setLatitude}
-                setLongitude={setLongitude}
-                handleLocationSelect={(lat, lon) => {
-                  setLatitude(lat);
-                  setLongitude(lon);
-                }}
-                handleSearchLocationChange={setSearchLocation}
-                
-              />
+    <div className="container mx-auto px-4 py-8 bg-gray-100">
+    <ToastContainer />
+    <h1 className="text-3xl font-bold mb-8">Add Property</h1>
+    <form onSubmit={handleSubmit} className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 flex flex-col space-y-3">
+        <FormInput id="title" label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter property title" required />
         
+        <label className="block text-lg font-medium text-gray-700">Description</label>
+        <div className="bg-white rounded-lg shadow-md">
+          <QuillEditor onChange={setDescription} />
         </div>
 
-        <div className="flex flex-col space-y-4">
-          <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Property Type</label>
-            <select className="p-2 rounded border w-full" value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
-              <option value="Land">Land</option>
-              <option value="House">House</option>
-            </select>
-          </div>
+        <LocationSection
+          latitude={latitude}
+          longitude={longitude}
+          setLatitude={setLatitude}
+          setLongitude={setLongitude}
+          handleLocationSelect={(lat, lon) => {
+            setLatitude(lat);
+            setLongitude(lon);
+          }}
+          handleSearchLocationChange={setSearchLocation}
+        />
+      </div>
 
-          <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Transaction Type</label>
-            <select className="p-2 rounded border w-full" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
-              <option value="For Sale">For Sale</option>
-              <option value="For Lease">For Lease</option>
-            </select>
-          </div>
-          <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
-          
-          <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
-          <FormInput id="propertyArea" label="Area" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area in square meters" required type="number" />
-          <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
-            <Select
-  value={category}
-  onChange={handleCategoryChange}
-  options={categories}
-  placeholder="Select or type"
-  isClearable
-  getOptionLabel={(e) => e.label}
-  getOptionValue={(e) => e.value}
-  onInputChange={handleInputChange}
-  onKeyDown={handleCategoryKeyDown}
-  onBlur={handleCategoryBlur} // Add category when input loses focus
-/>
-
-
-          </div>
-          <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Image Gallery</label>
-            <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
-          </div>
-
-          <button type="submit" className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${loading ? "opacity-50 cursor-not-allowed" : ""}`} disabled={loading}>
-            {loading ? "Adding..." : "Add Property"}
-          </button>
+      <div className="flex flex-col space-y-3">
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Property Type</label>
+          <select className="p-2 rounded border w-full" value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
+            <option value="Land">Land</option>
+            <option value="House">House</option>
+          </select>
         </div>
-      </form>
-    </div>
+
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Transaction Type</label>
+          <select className="p-2 rounded border w-full" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
+            <option value="For Sale">For Sale</option>
+            <option value="For Lease">For Lease</option>
+          </select>
+        </div>
+
+        <FormInput id="propertyArea" label="Area" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area in square meters" required type="number" />
+        <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
+        
+        <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
+        
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
+          <Select
+            value={category}
+            onChange={handleCategoryChange}
+            options={categories}
+            placeholder="Select or type"
+            isClearable
+            getOptionLabel={(e) => e.label}
+            getOptionValue={(e) => e.value}
+            onInputChange={handleInputChange}
+            onKeyDown={handleCategoryKeyDown}
+            onBlur={handleCategoryBlur}
+          />
+        </div>
+        
+        <div>
+          <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
+        </div>
+
+        <button type="submit" className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${loading ? "opacity-50 cursor-not-allowed" : ""}`} disabled={loading}>
+          {loading ? "Adding..." : "Add Property"}
+        </button>
+      </div>
+    </form>
+  </div>
   );
 };
 

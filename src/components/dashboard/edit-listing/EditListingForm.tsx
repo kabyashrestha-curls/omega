@@ -70,7 +70,7 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="flex-1 space-y-6">
       <div>
-        <label htmlFor="title" className="block text-lg font-medium mb-2">
+        <label htmlFor="title"  className="text-lg text-gray-600 font-medium" >
           Title <span className="text-red-500">*</span>
         </label>
         <input
@@ -84,13 +84,13 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
       </div>
 
       <div>
-        <label htmlFor="description" className="block text-lg font-medium mb-2">
-          Description <span className="text-red-500">*</span>
+        <label htmlFor="description" className="text-lg text-gray-600 font-medium">
+          Description 
         </label>
         <QuillEditor
                 onChange={(content) => setDescription(content)}
                 initialContent={description}
-                required={true}
+                required={false}
               />
           </div>
 

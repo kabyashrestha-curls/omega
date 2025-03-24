@@ -15,6 +15,7 @@ const getListBySlug = async (req: NextApiRequest, res: NextApiResponse) => {
         id,
         title,
         description,
+        area,
         price,  -- Add price
         property_type,  -- Add property_type
         transaction_type,  -- Add transaction_type

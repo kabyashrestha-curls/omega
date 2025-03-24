@@ -228,17 +228,13 @@ const EditListing: React.FC = () => {
   return (
     <>
       <ToastContainer />
-      <div className="container mx-auto px-4 py-8 bg-slate-200">
+      <div className="container mx-auto px-4 py-8 bg-gray-100">
         <h1 className="text-3xl font-bold mb-8">Edit Property</h1>
         {isLoading ? (
           <div>Loading...</div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex space-x-4">
-            <div className="flex-1 space-y-6">
-        
-
-
-
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 flex flex-col space-y-3">
               <EditListingForm
                 title={title}
                 description={description}
@@ -251,68 +247,77 @@ const EditListing: React.FC = () => {
                 setLatitude={setLatitude}
                 setLongitude={setLongitude}
               />
-           
             </div>
-            <div className="w-1/3 space-y-6">
 
-              {/* Price, property type, location, transaction type, YouTube link fields */}
-       
-             {/* Property Type dropdown */}
-             <div>
-                <label htmlFor="propertyType">Property Type</label>
+            <div className="flex flex-col space-y-3">
+              <div>
+                <label className="text-lg text-gray-600 font-medium" htmlFor="propertyType">
+                  Property Type
+                </label>
                 <select
                   id="propertyType"
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
-                  className="w-full px-4 py-2 border"
+                  className="w-full px-4 py-2 border rounded"
                 >
                   <option value="House">House</option>
                   <option value="Land">Land</option>
                 </select>
               </div>
 
-              {/* Transaction Type dropdown */}
               <div>
-                <label htmlFor="transactionType">Transaction Type</label>
+                <label className="text-lg text-gray-600 font-medium" htmlFor="transactionType">
+                  Transaction Type
+                </label>
                 <select
                   id="transactionType"
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
-                  className="w-full px-4 py-2 border"
+                  className="w-full px-4 py-2 border rounded"
                 >
                   <option value="For Sale">For Sale</option>
                   <option value="For Lease">For Lease</option>
                 </select>
               </div>
-              <div>
-  <label htmlFor="area">Area (sq. meters)</label>
-  <input
-    type="text"
-    id="area"
-    value={area}
-    onChange={(e) => setArea(e.target.value)}
-    className="w-full px-4 py-2 border"
-  />
-</div>
 
               <div>
-                <label htmlFor="price">Price</label>
+                <label className="text-lg text-gray-600 font-medium" htmlFor="area">
+                  Area <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="area"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  className="w-full px-4 py-2 border rounded"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="text-lg text-gray-600 font-medium" htmlFor="price">
+                  Price <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   id="price"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  className="w-full px-4 py-2 border"
+                  className="w-full px-4 py-2 border rounded"
+                  required
                 />
               </div>
+
               <div>
-                <label htmlFor="youtubeLink">YouTube Link</label>
+                <label className="text-lg text-gray-600 font-medium" htmlFor="youtubeLink">
+                  YouTube Link
+                </label>
                 <input
                   type="url"
                   id="youtubeLink"
                   value={youtubeLink}
                   onChange={(e) => setYoutubeLink(e.target.value)}
-                  className="w-full px-4 py-2 border"
+                  className="w-full px-4 py-2 border rounded"
                 />
               </div>
 
@@ -323,14 +328,16 @@ const EditListing: React.FC = () => {
                 onRemoveImage={removeImage}
                 onRearrangeImages={handleRearrangeImages}
               />
+
               <PostCategorySelection
                 categories={categories}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
               />
+
               <button
                 type="submit"
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+                className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? "Updating..." : "Update Property"}

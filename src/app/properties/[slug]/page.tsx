@@ -7,17 +7,20 @@ import ImageSection from '../../../components/ImageSection';
 import DescriptionSection from '@/components/DescriptionSection';
 import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
-import NearbyListings from '@/components/NearbyListings';
+import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
-import { FaInfoCircle, FaEnvelope, FaUtensils, FaShoppingBag, FaBed, FaCar, FaHiking, FaBell, FaBox, FaSun } from 'react-icons/fa';
+import { FaInfoCircle, FaEnvelope, FaUtensils, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive } from 'react-icons/fa';
 
-import FeaturedLists from '@/components/FeaturedListsSidebar';
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
 import UserProfile from '@/components/UserProfile';
-import WebsiteLinkSection from '@/components/WebsiteLinkSection';
 
-interface List {
+
+interface Property {
+  property_type: any;
+  updated_at: any;
+  transaction_type: string;
+  location: string;
   user_image_url: string | undefined;
   title: string;
   description: string;
@@ -27,24 +30,26 @@ interface List {
   latitude: number;
   longitude: number;
   category: string;
-  youtube_link?: string;
+  video_link?: string;
   phone_number: string;
   contact_email: string;
-  website_link: string;
+  price: number;
+  area: number;
+
   slug: string;
   id: number;
   user_id: number;
   distance?: number;
 }
 
-const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
-  const [listing, setListing] = useState<List | null>(null);
+const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
+  const [listing, setListing] = useState<Property | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [userName, setUserName] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userProfileImage, setUserProfileImage] = useState<string | undefined>(undefined);
-  const [nearbyListings, setNearbyListings] = useState<List[]>([]);
+  const [nearbyListings, setNearbyListings] = useState<Property[]>([]);
   const router = useRouter();
   const { slug } = params;
   const [activeTab, setActiveTab] = useState('details');
@@ -52,13 +57,8 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
   // Categories with icons
   const categories = [
     { id: 12, name: 'Restaurants', slug: 'restaurants', icon: <FaUtensils /> },
-    { id: 13, name: 'Shopping', slug: 'shopping', icon: <FaShoppingBag /> },
-    { id: 16, name: 'Accommodation', slug: 'accommodation', icon: <FaBed /> },
-    { id: 24, name: 'Transportation', slug: 'transportation', icon: <FaCar /> },
-    { id: 32, name: 'Activities', slug: 'activities', icon: <FaHiking /> },
-    { id: 33, name: 'Events', slug: 'events', icon: <FaBell /> },
-    { id: 35, name: 'Misc', slug: 'misc', icon: <FaBox /> },
-    { id: 37, name: 'Attractions', slug: 'attractions', icon: <FaSun /> },
+
+
   ];
 
   // Function to get category by slug
@@ -77,6 +77,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
         if (res.ok) {
           const data = await res.json();
           setListing(data);
+        
           // Fetch user profile after listing data is available
           fetchUserProfile(data.user_id);
           // Fetch nearby listings
@@ -110,9 +111,9 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
     const fetchNearbyListings = async (latitude: number, longitude: number, currentId: number) => {
       try {
-        const res = await fetch('/api/get-all-lists');
+        const res = await fetch('/api/get-all-properties');
         if (res.ok) {
-          const data: List[] = await res.json();
+          const data: Property[] = await res.json();
           const sortedNearbyListings = getNearbyListings(data.filter((list) => list.id !== currentId), latitude, longitude);
           setNearbyListings(sortedNearbyListings);
         }
@@ -121,7 +122,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
       }
     };
 
-    const getNearbyListings = (listings: List[], latitude: number, longitude: number) => {
+    const getNearbyListings = (listings: Property[], latitude: number, longitude: number) => {
       const toRad = (value: number) => (value * Math.PI) / 180;
 
       return listings
@@ -174,7 +175,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
             <ImageSection images={images} title={listing.title} />
             <DescriptionSection description={listing.description} />
           </div>
-          {listing.youtube_link && <YouTubeSection youtubeLink={listing.youtube_link} />}
+          {listing.video_link && <YouTubeSection youtubeLink={listing.video_link} />}
           <MapSection latitude={listing.latitude} longitude={listing.longitude} />
         </div>
   
@@ -189,6 +190,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
             >
               <FaInfoCircle className="text-xl" />
               <span>Details</span>
+
             </button>
 
             {listing.contact_email && listing.contact_email !== "null" && (
@@ -204,23 +206,79 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
           <div className="space-y-4">
             {activeTab === 'details' && (
-              <>
-                <CategorySection category={category} address={listing.address} />
-                {listing.website_link && <WebsiteLinkSection websiteLink={listing.website_link} />}
-                {listing.phone_number && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={listing.phone_number} />}
-              </>
+             
+    
+<div className="space-y-4">
+  {activeTab === 'details' && (
+    <>
+      <CategorySection category={category} />
+      <p className="flex items-center gap-2 text-sm text-gray-700 ">
+        <FaLocationArrow className="text-lg text-slate-400" />
+        <span className="text-sm text-slate-400 ml-1">{listing.location}</span>
+      </p>
+
+      <div className="text-l">
+        <p className="font-bold flex items-center space-x-2">
+          <FaDollarSign className="text-green-500" />
+          <span>Price: Rs.{listing.price}</span>
+        </p>
+
+        <p className="flex items-center space-x-2">
+          <FaExchangeAlt className="text-yellow-500" />
+          <span><strong>Transaction Type:</strong> {listing.transaction_type}</span>
+        </p>
+
+        {listing.area && (
+          <p className="flex items-center space-x-2">
+            <FaRulerCombined className="text-blue-500" />
+            <span><strong>Area:</strong> {listing.area} sq mt</span>
+          </p>
+        )}
+
+        {listing.property_type && (
+          <p className="flex items-center space-x-2">
+            <FaUtensils className="text-orange-500" />
+            <span><strong>Property Type:</strong> {listing.property_type}</span>
+          </p>
+        )}
+
+        {listing.updated_at && (
+          <p className="flex items-center space-x-2">
+            <FaCalendarAlt className="text-gray-500" />
+            <span><strong>Last Modified:</strong> {new Date(listing.updated_at).toLocaleDateString()}</span>
+          </p>
+        )}
+
+{listing.category && (
+          <p className="flex items-center space-x-2">
+            <FaArchive className="text-gray-500" />
+            <span><strong>Category: </strong>{listing.category}</span>
+          </p>
+        )}
+      </div>
+
+  
+
+      {listing.phone_number && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={listing.phone_number} />}
+    </>
+  )}
+
+ 
+</div>
+
+           
             )}
             {activeTab === 'contact' && listing.contact_email && listing.contact_email !== "null" && (
               <ListingContactForm recipientEmail={listing.contact_email} />
             )}
           </div>
 
-         
-          <FeaturedLists />
+          <NearbyProperties listings={nearbyListings} />
+     
         </div>
       </div>
     </section>
   );
 };
 
-export default ListDetail;
+export default PropertyDetail;

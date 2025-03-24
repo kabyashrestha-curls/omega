@@ -106,8 +106,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   return (
     <div>
-      <label htmlFor="images" className="block text-lg font-medium mb-2">
-        Upload New Images
+      <label htmlFor="images" className="text-lg text-gray-600 font-medium">
+        Add Images
       </label>
       <input
         type="file"

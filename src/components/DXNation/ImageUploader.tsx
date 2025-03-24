@@ -142,9 +142,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   }, [imagePreviews]);
 
   return (
-    <div className="flex flex-col space-y-6">
-      <label className="block text-lg font-medium mb-2 text-gray-700" htmlFor="images">
-        Upload Images
+    <div className="flex flex-col space-y-2">
+      <label className="block text-lg font-medium  text-gray-700" htmlFor="images">
+        Add Images
       </label>
       <input
         id="images"
@@ -154,7 +154,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
         onChange={handleImageChange}
         className="w-full text-gray-700 border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-2 grid grid-cols-3 gap-2">
         {images.map((file, index) => (
           <div
             key={file.name}

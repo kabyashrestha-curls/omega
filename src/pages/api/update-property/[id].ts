@@ -6,6 +6,25 @@ import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 
+// Helper function to generate a slug from the title
+const generateSlug = (title: string) => {
+  const slug = title
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '');
+  return slug;
+};
+
+// Check if slug already exists
+const checkSlugExists = async (slug: string, id?: string) => {
+  const queryText = id
+    ? `SELECT * FROM properties WHERE slug = $1 AND id != $2`
+    : `SELECT * FROM properties WHERE slug = $1`;
+  const result = await query(queryText, [slug, id]);
+  return result.rows.length > 0;
+};
+
 export const config = {
   api: {
     bodyParser: false,
@@ -45,6 +64,11 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     await runMiddleware(req, res, uploadMiddleware);
 
     const { id } = req.query;
+
+    if (!id || Array.isArray(id)) {
+      return res.status(400).json({ error: 'Property ID is required and must be a single value' });
+    }
+    
     const {
       title,
       description,
@@ -108,6 +132,16 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
 
     const finalImageUrls = [...updatedImageUrls, ...newImageUrls];
 
+    // Generate a unique slug
+    let slug = generateSlug(title);
+    let slugExists = await checkSlugExists(slug, id);
+    let counter = 1;
+    while (slugExists) {
+      slug = `${generateSlug(title)}-${counter}`;
+      slugExists = await checkSlugExists(slug, id);
+      counter++;
+    }
+
     // Update property in database
     const updateResult = await query(
       `UPDATE properties SET 
@@ -123,8 +157,9 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         latitude = $10, 
         longitude = $11, 
         area = $12, 
+        slug = $13,
         updated_at = NOW() 
-      WHERE id = $13 AND user_id = $14 RETURNING *`,
+      WHERE id = $14 AND user_id = $15 RETURNING *`,
       [
         title,
         description,
@@ -138,6 +173,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         latitude,
         longitude,
         area, // New area field
+        slug,
         id,
         userId,
       ]

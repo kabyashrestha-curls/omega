@@ -19,7 +19,7 @@ const PostCategorySelection: React.FC<PostCategorySelectionProps> = ({
 }) => {
   return (
     <div className="space-y-2">
-      <label htmlFor="category" className="block text-lg font-medium">
+      <label htmlFor="category" className="text-lg text-gray-600 font-medium">
         Category
       </label>
       <input
