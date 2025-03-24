@@ -1,12 +1,12 @@
 // components/EditListingForm.tsx
 "use client";
 import React, { useState } from 'react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+
 
 import LocationSearch from '../../LocationSearch';
 import OpenLayersMap from '../.././OpenLayerMaps';
-
+import QuillEditor from '@/components/QuillEditor';
+import 'ol/ol.css';
 interface EditListingFormProps {
   title: string;
   description: string;
@@ -87,8 +87,12 @@ const EditListingForm: React.FC<EditListingFormProps> = ({
         <label htmlFor="description" className="block text-lg font-medium mb-2">
           Description <span className="text-red-500">*</span>
         </label>
-        <ReactQuill value={description} onChange={setDescription} className="border border-gray-300 rounded-lg" />
-      </div>
+        <QuillEditor
+                onChange={(content) => setDescription(content)}
+                initialContent={description}
+                required={true}
+              />
+          </div>
 
       <div>
      

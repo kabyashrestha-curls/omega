@@ -46,22 +46,7 @@ interface NextApiRequestWithFiles extends NextApiRequest {
   files: Express.Multer.File[];
 }
 
-async function getElevation(lat: number, lon: number): Promise<number> {
-  try {
-    // Call the Open Elevation API to get the elevation
-    const response = await fetch(`https://api.open-elevation.com/api/v1/lookup?locations=${lat},${lon}`);
-    const data = await response.json();
 
-    if (data.results && data.results.length > 0) {
-      return data.results[0].elevation; // Return the elevation from the API response
-    }
-
-    throw new Error('Elevation data not found');
-  } catch (error) {
-    console.error('Error fetching elevation:', error);
-    throw new Error('Failed to fetch elevation');
-  }
-}
 
 export default async function handler(req: NextApiRequestWithFiles, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -105,14 +90,13 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     }
 
     // Fetch the elevation using latitude and longitude
-    const elevation = await getElevation(parseFloat(latitude), parseFloat(longitude));
-
+    
     const slug = title.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').slice(0, 50);
 
     const result = await query(
-      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, elevation, created_at, updated_at) 
+      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, created_at, updated_at) 
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, NOW(), NOW()) RETURNING *`,
-      [title, description, propertyType, transactionType, address, price, youtubeLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude, elevation]
+      [title, description, propertyType, transactionType, address, price, youtubeLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude]
     );
 
     res.status(201).json({ success: true, property: result.rows[0] });

@@ -5,10 +5,12 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import heic2any from "heic2any";
 import QuillEditor from "@/components/QuillEditor";  // Import QuillEditor
-
+import EditListingForm from '@/components/dashboard/edit-listing/EditListingForm';
 import EditPostForm from "@/components/dashboard/edit-post/EditPostForm";
 import ImageUploader from "@/components/dashboard/edit-post/ImageUploader";
 import PostCategorySelection from "@/components/PostCategorySelection";
+import FormInput from "@/components/List/AddList/FormInput";
+
 
 interface Category {
   id: string;
@@ -28,7 +30,9 @@ const EditListing: React.FC = () => {
   const [currentImageUrls, setCurrentImageUrls] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-
+  const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -84,7 +88,7 @@ const EditListing: React.FC = () => {
 
   const fetchCategories = async (token: string) => {
     try {
-      const res = await fetch("/api/post-categories/get", {
+      const res = await fetch("/api/get-categories-properties", {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -225,23 +229,28 @@ const EditListing: React.FC = () => {
         ) : (
           <form onSubmit={handleSubmit} className="flex space-x-4">
             <div className="flex-1 space-y-6">
-              <EditPostForm
+        
+
+
+
+              <EditListingForm
                 title={title}
                 description={description}
+                address={location}
+                latitude={latitude}
+                longitude={longitude}
                 setTitle={setTitle}
                 setDescription={setDescription}
+                setAddress={setAddress}
+                setLatitude={setLatitude}
+                setLongitude={setLongitude}
               />
+           
+            </div>
+            <div className="w-1/3 space-y-6">
+
               {/* Price, property type, location, transaction type, YouTube link fields */}
-              <div>
-                <label htmlFor="price">Price</label>
-                <input
-                  type="text"
-                  id="price"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className="w-full px-4 py-2 border"
-                />
-              </div>
+       
               <div>
                 <label htmlFor="propertyType">Property Type</label>
                 <input
@@ -252,16 +261,7 @@ const EditListing: React.FC = () => {
                   className="w-full px-4 py-2 border"
                 />
               </div>
-              <div>
-                <label htmlFor="location">Location</label>
-                <input
-                  type="text"
-                  id="location"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-4 py-2 border"
-                />
-              </div>
+       
               <div>
                 <label htmlFor="transactionType">Transaction Type</label>
                 <input
@@ -269,6 +269,16 @@ const EditListing: React.FC = () => {
                   id="transactionType"
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
+                  className="w-full px-4 py-2 border"
+                />
+              </div>
+              <div>
+                <label htmlFor="price">Price</label>
+                <input
+                  type="text"
+                  id="price"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
                   className="w-full px-4 py-2 border"
                 />
               </div>
@@ -282,14 +292,7 @@ const EditListing: React.FC = () => {
                   className="w-full px-4 py-2 border"
                 />
               </div>
-              {/* Quill Editor for description */}
-              <QuillEditor
-                onChange={(content) => setDescription(content)}
-                initialContent={description}
-                required={true}
-              />
-            </div>
-            <div className="w-1/3 space-y-6">
+
               <ImageUploader
                 images={images}
                 currentImageUrls={currentImageUrls}
