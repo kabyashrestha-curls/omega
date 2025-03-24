@@ -134,6 +134,10 @@ const EditListing: React.FC = () => {
     formData.append("image_urls", JSON.stringify(currentImageUrls));
     formData.append("category", selectedCategory);
     formData.append("area", area);
+     // Append latitude and longitude
+  formData.append("latitude", latitude?.toString() || "");
+  formData.append("longitude", longitude?.toString() || "");
+
 
 
     const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
