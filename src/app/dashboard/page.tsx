@@ -12,7 +12,8 @@ interface User {
 const DashboardHome = () => {
   const [user, setUser] = useState<User | null>(null);
   const [postCount, setPostCount] = useState<number | null>(null);
-  const [activationCount, setActivationCount] = useState<number | null>(null); // New state for activations
+  const [activationCount, setActivationCount] = useState<number | null>(null);
+  const [propertiesCount, setPropertiesCount] = useState<number | null>(null); // New state for activations
   const [postsCount, setPostsCount] = useState<number | null>(null); // New state for posts
   const router = useRouter();
 
@@ -24,8 +25,9 @@ const DashboardHome = () => {
 
       // Fetch both post count, activation count, and posts count
       fetchPostCount(decodedToken.userId);
-      fetchActivationCount(decodedToken.userId);  // New function to fetch activation count
+       // New function to fetch activation count
       fetchPostsCount(decodedToken.userId);  // New function to fetch posts count
+      fetchPropertiesCount(decodedToken.userId); 
     } else {
       router.replace('/login');
     }
@@ -42,11 +44,11 @@ const DashboardHome = () => {
   };
 
   // New function to fetch activations count
-  const fetchActivationCount = async (userId: number) => {
+  const fetchPropertiesCount = async (userId: number) => {
     try {
-      const res = await fetch(`/api/get-activations-count?userId=${userId}`);
+      const res = await fetch(`/api/get-properties-count?userId=${userId}`);
       const data = await res.json();
-      setActivationCount(data.count);
+      setPropertiesCount(data.count);
     } catch (error) {
       console.error('Error fetching activations count:', error);
     }
@@ -76,6 +78,11 @@ const DashboardHome = () => {
         <div className="bg-gray-800 rounded-lg p-6 shadow-lg text-slate-200 w-full transition-transform transform hover:scale-105">
           <h2 className="text-xl font-semibold mb-2">Total Posts</h2>
           <p className="text-4xl font-bold">{postsCount ?? 0}</p>
+        </div>
+         {/* Total Properties */}
+         <div className="bg-gray-800 rounded-lg p-6 shadow-lg text-slate-200 w-full transition-transform transform hover:scale-105">
+          <h2 className="text-xl font-semibold mb-2">Total Properties</h2>
+          <p className="text-4xl font-bold">{propertiesCount ?? 0}</p>
         </div>
       </div>
     </div>
