@@ -122,7 +122,7 @@ const EditListing: React.FC = () => {
     formData.append("description", description);
     formData.append("price", price);  // Append price
     formData.append("property_type", propertyType);  // Append property type
-    formData.append("location", location);  // Append location
+    formData.append("location", address);  // Append location
     formData.append("transaction_type", transactionType);  // Append transaction type
     formData.append("youtube_link", youtubeLink);  // Append youtube link
     formData.append("image_urls", JSON.stringify(currentImageUrls));
@@ -251,26 +251,32 @@ const EditListing: React.FC = () => {
 
               {/* Price, property type, location, transaction type, YouTube link fields */}
        
-              <div>
+             {/* Property Type dropdown */}
+             <div>
                 <label htmlFor="propertyType">Property Type</label>
-                <input
-                  type="text"
+                <select
                   id="propertyType"
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
                   className="w-full px-4 py-2 border"
-                />
+                >
+                  <option value="House">House</option>
+                  <option value="Land">Land</option>
+                </select>
               </div>
-       
+
+              {/* Transaction Type dropdown */}
               <div>
                 <label htmlFor="transactionType">Transaction Type</label>
-                <input
-                  type="text"
+                <select
                   id="transactionType"
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
                   className="w-full px-4 py-2 border"
-                />
+                >
+                  <option value="For Sale">For Sale</option>
+                  <option value="For Lease">For Lease</option>
+                </select>
               </div>
               <div>
                 <label htmlFor="price">Price</label>
