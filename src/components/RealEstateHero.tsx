@@ -14,7 +14,8 @@ const RealEstateHero: React.FC = () => {
   const [minArea, setMinArea] = useState<string>('');
   const [maxArea, setMaxArea] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);  // New state for status filter
-
+  const [cities, setCities] = useState<string[]>([]);
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -32,11 +33,28 @@ const RealEstateHero: React.FC = () => {
     fetchCategories();
   }, []);
 
+  // Fetch cities from API
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const res = await fetch('http://localhost:3000/api/get-city-properties');
+        const data = await res.json();
+        console.log('Cities:', data); // Check the data here
+        setCities(data); // Ensure this is an array of city names
+      } catch (error) {
+        console.error('Error fetching cities:', error);
+      }
+    };
+    fetchCities();
+  }, []);
+  
+
   // Read URL params and set states
   useEffect(() => {
     setSearchTerm(searchParams?.get('search') || '');
     setSelectedTypes(searchParams?.get('propertyType')?.split(',') || []);
     setSelectedCategory(searchParams?.get('category') || null);
+    setSelectedCity(searchParams?.get('city') || null);
     setMinPrice(searchParams?.get('minPrice') || '');
     setMaxPrice(searchParams?.get('maxPrice') || '');
     setMinArea(searchParams?.get('minArea') || '');
@@ -72,6 +90,7 @@ const RealEstateHero: React.FC = () => {
     if (maxPrice) url += `&maxPrice=${maxPrice}`;
     if (minArea) url += `&minArea=${minArea}`;
     if (maxArea) url += `&maxArea=${maxArea}`;
+    if (selectedCity) url += `&city=${selectedCity}`;
     if (selectedStatus) url += `&transactionType=${selectedStatus}`;  // Include status filter in the URL
 
     router.push(url);
@@ -111,6 +130,21 @@ const RealEstateHero: React.FC = () => {
             {category}
           </button>
         ))}
+      </div>
+       {/* City Selection Dropdown */}
+       <div className="mb-4 w-full max-w-xs">
+        <select
+          className="w-full p-2 border rounded-md text-gray-700"
+          value={selectedCity || ''}
+          onChange={(e) => setSelectedCity(e.target.value || null)}
+        >
+          <option value="">Select City</option>
+          {cities.map((city) => (
+            <option key={city} value={city}>
+              {city}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Property Status Filter (For Sale / For Lease) */}

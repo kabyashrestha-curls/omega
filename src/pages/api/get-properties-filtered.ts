@@ -6,7 +6,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: `Method '${req.method}' Not Allowed` });
   }
 
-  const { search, property_type, category, minPrice, maxPrice, minArea, maxArea, transactionType } = req.query;
+  const { search, property_type, category, minPrice, maxPrice, minArea, maxArea, transactionType, city } = req.query;
   console.log('Query Params:', req.query); // Debugging query parameters received
 
   let queryText = 'SELECT * FROM properties WHERE 1=1'; 
@@ -18,6 +18,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     queryParams.push(`%${search}%`);
     console.log('Search Filter Applied:', queryText); // Debugging applied search filter
   }
+
+// Apply the city filter
+if (city && typeof city === 'string' && city.trim() !== '') {
+    queryText += ` AND location ILIKE $${queryParams.length + 1}`;
+    queryParams.push(`%${city.trim()}%`);
+    console.log('City Filter Applied:', queryText);
+}
+
+
 
   // Apply the property type filter
   if (property_type && typeof property_type === 'string' && property_type.trim() !== '') {

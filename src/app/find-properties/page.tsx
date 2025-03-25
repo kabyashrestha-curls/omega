@@ -25,6 +25,8 @@ const PropertiesPage: React.FC = () => {
     const maxAreaParam = searchParams?.get('maxArea') || '';
     const categoryParam = searchParams?.get('category') || '';
     const transactionTypeParam = searchParams?.get('transactionType') || '';
+    const cityParam = searchParams?.get('city') || ''; // Add city from search params
+  
   
     const [properties, setProperties] = useState<any[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
@@ -37,7 +39,9 @@ const PropertiesPage: React.FC = () => {
     const [minArea, setMinArea] = useState<number | string>(minAreaParam || '');
     const [maxArea, setMaxArea] = useState<number | string>(maxAreaParam || '');
     const [transactionType, setTransactionType] = useState<string>(transactionTypeParam || '');
-  
+    const [cities, setCities] = useState<string[]>([]);
+    const [selectedCity, setSelectedCity] = useState<string>(cityParam || ''); // Set selectedCity from URL
+    
     useEffect(() => {
       const fetchCategories = async () => {
         try {
@@ -48,14 +52,24 @@ const PropertiesPage: React.FC = () => {
           setCategories([]);
         }
       };
+      const fetchCities = async () => {
+        try {
+          const { data } = await axios.get('/api/get-city-properties');
+          setCities(data || []); // Set cities
+        } catch (error) {
+          console.error('Error fetching cities:', error);
+          setCities([]);
+        }
+      };
   
       const fetchProperties = async () => {
         try {
           const propertyTypeQuery = selectedPropertyTypes.join(',');
           const categoryQuery = selectedCategory;
           const transactionTypeQuery = transactionType || '';
+          const cityQuery = selectedCity || ''; 
   
-          const url = `/api/get-properties-filtered?search=${encodeURIComponent(searchQuery)}&property_type=${encodeURIComponent(propertyTypeQuery)}&category=${encodeURIComponent(categoryQuery)}&transactionType=${encodeURIComponent(transactionTypeQuery)}&minPrice=${encodeURIComponent(minPrice)}&maxPrice=${encodeURIComponent(maxPrice)}&minArea=${encodeURIComponent(minArea)}&maxArea=${encodeURIComponent(maxArea)}`;
+          const url = `/api/get-properties-filtered?search=${encodeURIComponent(searchQuery)}&property_type=${encodeURIComponent(propertyTypeQuery)}&category=${encodeURIComponent(categoryQuery)}&transactionType=${encodeURIComponent(transactionTypeQuery)}&city=${encodeURIComponent(cityQuery)}&minPrice=${encodeURIComponent(minPrice)}&maxPrice=${encodeURIComponent(maxPrice)}&minArea=${encodeURIComponent(minArea)}&maxArea=${encodeURIComponent(maxArea)}`;
   
           const { data } = await axios.get(url);
           setProperties(data.properties);
@@ -67,9 +81,10 @@ const PropertiesPage: React.FC = () => {
       };
   
       fetchCategories();
-      fetchProperties();
-    }, [selectedPropertyTypes, selectedCategory, minPrice, maxPrice, minArea, maxArea, transactionType]); // Remove url from dependencies
-  
+    fetchCities();
+    fetchProperties();
+  }, [selectedPropertyTypes, selectedCategory, minPrice, maxPrice, minArea, maxArea, transactionType, selectedCity]);
+
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       setSearchQuery(event.target.value);
     };
@@ -110,6 +125,15 @@ const PropertiesPage: React.FC = () => {
       setTransactionType(type);
     };
 
+    const handleCityChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+      const city = event.target.value;
+      setSelectedCity(city);
+      const urlParams = new URLSearchParams(window.location.search);
+      urlParams.set('city', city);
+      window.history.pushState(null, '', '?' + urlParams.toString()); // Update the URL without reloading
+    };
+
+
   return (
   
     <div className="p-6">
@@ -142,7 +166,21 @@ const PropertiesPage: React.FC = () => {
           Land
         </button>
       </div>
-
+  {/* City Select Filter */}
+  <div className="mb-4">
+        <select
+          value={selectedCity}
+          onChange={handleCityChange}
+          className="p-2 border rounded-md w-full"
+        >
+          <option value="">Select a city</option>
+          {cities.map((city) => (
+            <option key={city} value={city}>
+              {city}
+            </option>
+          ))}
+        </select>
+      </div>
       {/* Category Filter Buttons */}
       <div className="flex space-x-4 mb-4">
         {categories && categories.length > 0 ? (
