@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 const PropertiesPage: React.FC = () => {
   const searchParams = useSearchParams();
@@ -146,6 +147,7 @@ const PropertiesPage: React.FC = () => {
   }, [selectedPropertyTypes, selectedCategory, minPrice, maxPrice, minArea, maxArea, transactionType]);
 
   return (
+    <Suspense fallback={<p>Loading...</p>}>
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Search Results for: {searchQuery || selectedPropertyTypes.join(', ') || selectedCategory}</h1>
 
@@ -278,6 +280,7 @@ const PropertiesPage: React.FC = () => {
         <p>No properties found for your search.</p>
       )}
     </div>
+    </Suspense>
   );
 };
 
