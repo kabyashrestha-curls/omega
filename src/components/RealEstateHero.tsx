@@ -23,7 +23,7 @@ const RealEstateHero: React.FC = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch('http://localhost:3000/api/get-categories-properties');
+        const res = await fetch('/api/get-categories-properties');
         const data = await res.json();
         setCategories(data.map((item: { category: string }) => item.category)); // Extract category names
       } catch (error) {
@@ -37,7 +37,7 @@ const RealEstateHero: React.FC = () => {
   useEffect(() => {
     const fetchCities = async () => {
       try {
-        const res = await fetch('http://localhost:3000/api/get-city-properties');
+        const res = await fetch('/api/get-city-properties');
         const data = await res.json();
         console.log('Cities:', data); // Check the data here
         setCities(data); // Ensure this is an array of city names
