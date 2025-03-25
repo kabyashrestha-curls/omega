@@ -38,7 +38,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ images, title }) => {
           }`}
           renderItem={(item) => (
             <div
-              className={`relative w-full ${
+              className={`relative w-full bg-slate-200 ${
                 isFullscreen ? "h-screen" : "h-[340px] lg:h-[calc(100vh-170px)]"
               }`}
             >

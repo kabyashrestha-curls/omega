@@ -14,6 +14,7 @@ import ProductsAndServices from '@/components/ProductAndServices';
 import LepcCTA from "@/components/LepcCTA";
 import LepcCTAx from "@/components/LepcCTAx";
 import RealEstateHero from "@/components/RealEstateHero";
+import PropertyList from "@/components/PropertyList";
 
 
 export default function Home() {
@@ -25,8 +26,7 @@ export default function Home() {
 
 <RealEstateHero></RealEstateHero>
    
-        
-
+   
 
       </AuthProvider>
     </>

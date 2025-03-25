@@ -1,36 +1,186 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation'; 
+import { FaHome, FaMountain } from 'react-icons/fa';  
 
 const RealEstateHero: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
+  const [minArea, setMinArea] = useState<string>('');
+  const [maxArea, setMaxArea] = useState<string>('');
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);  // New state for status filter
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Fetch categories from API
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch('http://localhost:3000/api/get-categories-properties');
+        const data = await res.json();
+        setCategories(data.map((item: { category: string }) => item.category)); // Extract category names
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  // Read URL params and set states
+  useEffect(() => {
+    setSearchTerm(searchParams?.get('search') || '');
+    setSelectedTypes(searchParams?.get('propertyType')?.split(',') || []);
+    setSelectedCategory(searchParams?.get('category') || null);
+    setMinPrice(searchParams?.get('minPrice') || '');
+    setMaxPrice(searchParams?.get('maxPrice') || '');
+    setMinArea(searchParams?.get('minArea') || '');
+    setMaxArea(searchParams?.get('maxArea') || '');
+    setSelectedStatus(searchParams?.get('transactionType') || null);  // Read status filter from URL params
+  }, [searchParams]);
+
+  // Toggle property type selection
+  const togglePropertyType = (type: string) => {
+    setSelectedTypes((prev) =>
+      prev.includes(type) ? prev.filter((item) => item !== type) : [...prev, type]
+    );
+  };
+
+  // Select only one category at a time
+  const toggleCategory = (category: string) => {
+    setSelectedCategory((prev) => (prev === category ? null : category));
+  };
+
+  // Toggle property status selection (For Sale / For Lease)
+  const toggleStatus = (status: string) => {
+    setSelectedStatus((prev) => (prev === status ? null : status));
+  };
+
+  // Handle search
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    let url = `/find-properties?search=${searchTerm}`;
+
+    if (selectedTypes.length > 0) url += `&propertyType=${selectedTypes.join(',')}`;
+    if (selectedCategory) url += `&category=${selectedCategory}`;
+    if (minPrice) url += `&minPrice=${minPrice}`;
+    if (maxPrice) url += `&maxPrice=${maxPrice}`;
+    if (minArea) url += `&minArea=${minArea}`;
+    if (maxArea) url += `&maxArea=${maxArea}`;
+    if (selectedStatus) url += `&transactionType=${selectedStatus}`;  // Include status filter in the URL
+
+    router.push(url);
+  };
+
   return (
-    <section className="relative bg-gray-800 text-white h-[400px] flex items-center justify-center">
-      {/* Background Image */}
-      <div className="absolute top-0 left-0 w-full h-full bg-cover bg-center opacity-60" style={{ backgroundImage: 'url(/path-to-your-image.jpg)' }}></div>
-
-      {/* Content */}
-      <div className="relative z-10 text-center px-6 md:px-12">
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4">
-          Find Your Dream Property
-        </h1>
-        <p className="text-lg sm:text-xl mb-6">
-          Discover exclusive homes, apartments, and commercial properties for sale or lease.
-        </p>
-
-        {/* Call to Action */}
-        <div className="flex justify-center space-x-4">
-          <a
-            href="/add-property"
-            className="px-8 py-3 text-lg font-semibold text-gray-800 bg-yellow-400 hover:bg-yellow-500 rounded-lg shadow-lg transition duration-300"
-          >
-            Add Property for Sale
-          </a>
-          <a
-            href="/add-property"
-            className="px-8 py-3 text-lg font-semibold text-gray-800 bg-blue-500 hover:bg-blue-600 rounded-lg shadow-lg transition duration-300"
-          >
-            Add Property for Lease
-          </a>
-        </div>
+    <section className="relative py-8 flex flex-col items-center text-stone-100 bg-stone-800 px-4">
+      <div className="text-center mb-4">
+        <h1 className="text-3xl sm:text-4xl font-extrabold mb-2">Find Your Dream Property</h1>
+        <p className="text-sm sm:text-base max-w-lg mx-auto">Browse exclusive homes and lands across Nepal.</p>
       </div>
+
+      {/* Property Type Filter */}
+      <div className="flex space-x-4 mb-4">
+        <button
+          onClick={() => togglePropertyType('House')}
+          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedTypes.includes('House') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
+        >
+          <FaHome /> <span>House</span>
+        </button>
+        <button
+          onClick={() => togglePropertyType('Land')}
+          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedTypes.includes('Land') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
+        >
+          <FaMountain /> <span>Land</span>
+        </button>
+      </div>
+
+      {/* Category Filter (Only One Can Be Selected) */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => toggleCategory(category)}
+            className={`px-4 py-2 border rounded-md ${selectedCategory === category ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      {/* Property Status Filter (For Sale / For Lease) */}
+      <div className="flex space-x-4 mb-4">
+        <button
+          onClick={() => toggleStatus('For Sale')}
+          className={`px-4 py-2 border rounded-md ${selectedStatus === 'For Sale' ? 'bg-green-600 text-white' : 'bg-white text-stone-800'}`}
+        >
+          For Sale
+        </button>
+        <button
+          onClick={() => toggleStatus('For Lease')}
+          className={`px-4 py-2 border rounded-md ${selectedStatus === 'For Lease' ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
+        >
+          For Lease
+        </button>
+      </div>
+
+      {/* Price Filters */}
+      <div className="flex space-x-4 mb-4 text-gray-700">
+        <input
+          type="number"
+          placeholder="Min Price"
+          value={minPrice}
+          onChange={(e) => setMinPrice(e.target.value)}
+          className="p-2 border rounded-md w-1/2"
+        />
+        <input
+          type="number"
+          placeholder="Max Price"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(e.target.value)}
+          className="p-2 border rounded-md w-1/2"
+        />
+      </div>
+
+      {/* Area Filters */}
+      <div className="flex space-x-4 mb-4 text-gray-700">
+        <input
+          type="number"
+          placeholder="Min Area"
+          value={minArea}
+          onChange={(e) => setMinArea(e.target.value)}
+          className="p-2 border rounded-md w-1/2"
+        />
+        <input
+          type="number"
+          placeholder="Max Area"
+          value={maxArea}
+          onChange={(e) => setMaxArea(e.target.value)}
+          className="p-2 border rounded-md w-1/2"
+        />
+      </div>
+
+      {/* Search Form */}
+      <form className="w-full max-w-lg bg-white p-3 rounded-lg shadow-md text-gray-700 flex items-center" onSubmit={handleSearch}>
+        <input
+          type="text"
+          placeholder="Search properties..."
+          className="w-full p-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-lime-600"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <button
+          type="submit"
+          className="px-4 py-2 bg-lime-600 text-white rounded-r-md hover:bg-lime-700 focus:outline-none focus:ring-2 focus:ring-lime-600"
+        >
+          🔍
+        </button>
+      </form>
     </section>
   );
 };
