@@ -1,153 +1,117 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation'; // Import here
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
-import { Suspense } from 'react';
 
 const PropertiesPage: React.FC = () => {
-  const searchParams = useSearchParams();
-  const search = searchParams?.get('search') || '';
-  const propertyTypesParam = searchParams?.get('propertyType') || '';
-  const minPriceParam = searchParams?.get('minPrice') || '';
-  const maxPriceParam = searchParams?.get('maxPrice') || '';
-  const minAreaParam = searchParams?.get('minArea') || '';
-  const maxAreaParam = searchParams?.get('maxArea') || '';
-  const categoryParam = searchParams?.get('category') || '';
-  const transactionTypeParam = searchParams?.get('transactionType') || '';
-
-  const [properties, setProperties] = useState<any[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string>(search);
-  const [selectedPropertyTypes, setSelectedPropertyTypes] = useState<string[]>(propertyTypesParam ? propertyTypesParam.split(',') : []);
-  const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || '');
-  const [minPrice, setMinPrice] = useState<number | string>(minPriceParam || '');
-  const [maxPrice, setMaxPrice] = useState<number | string>(maxPriceParam || '');
-  const [minArea, setMinArea] = useState<number | string>(minAreaParam || '');
-  const [maxArea, setMaxArea] = useState<number | string>(maxAreaParam || '');
-  const [transactionType, setTransactionType] = useState<string>(transactionTypeParam || '');
-  const [url, setUrl] = useState<string>(window.location.href); // Track the current URL
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const { data } = await axios.get('/api/get-categories-properties');
-        setCategories(data.map((item: { category: string }) => item.category) || []);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-        setCategories([]);
-      }
-    };
-
-    const fetchProperties = async () => {
-      try {
-        const propertyTypeQuery = selectedPropertyTypes.join(',');
-        const categoryQuery = selectedCategory;
-        const transactionTypeQuery = transactionType || '';
-
-        const url = `/api/get-properties-filtered?search=${encodeURIComponent(searchQuery)}&property_type=${encodeURIComponent(propertyTypeQuery)}&category=${encodeURIComponent(categoryQuery)}&transactionType=${encodeURIComponent(transactionTypeQuery)}&minPrice=${encodeURIComponent(minPrice)}&maxPrice=${encodeURIComponent(maxPrice)}&minArea=${encodeURIComponent(minArea)}&maxArea=${encodeURIComponent(maxArea)}`;
-
-        const { data } = await axios.get(url);
-        setProperties(data.properties);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching properties:', error);
-        setLoading(false);
-      }
-    };
-
-    fetchCategories();
-    fetchProperties();
-  }, [url]); // Run the effect whenever the URL changes
-
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
-  };
-
-  const handleSearchSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-  };
-
-  const handlePropertyTypeChange = (type: string) => {
-    setSelectedPropertyTypes((prevTypes) =>
-      prevTypes.includes(type)
-        ? prevTypes.filter((t) => t !== type)
-        : [...prevTypes, type]
-    );
-  };
-
-  const handleCategoryChange = (category: string) => {
-    setSelectedCategory(category);
-  };
-
-  const handleMinPriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setMinPrice(event.target.value);
-  };
-
-  const handleMaxPriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setMaxPrice(event.target.value);
-  };
-
-  const handleMinAreaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setMinArea(event.target.value);
-  };
-
-  const handleMaxAreaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setMaxArea(event.target.value);
-  };
-
-  const handleTransactionTypeChange = (type: string) => {
-    setTransactionType(type);
-  };
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-
-    if (selectedPropertyTypes.length > 0) {
-      url.searchParams.set('propertyType', selectedPropertyTypes.join(','));
-    } else {
-      url.searchParams.delete('propertyType');
-    }
-    if (selectedCategory) {
-      url.searchParams.set('category', selectedCategory);
-    } else {
-      url.searchParams.delete('category');
-    }
-    if (minPrice) {
-      url.searchParams.set('minPrice', minPrice.toString());
-    } else {
-      url.searchParams.delete('minPrice');
-    }
-    if (maxPrice) {
-      url.searchParams.set('maxPrice', maxPrice.toString());
-    } else {
-      url.searchParams.delete('maxPrice');
-    }
-    if (minArea) {
-      url.searchParams.set('minArea', minArea.toString());
-    } else {
-      url.searchParams.delete('minArea');
-    }
-    if (maxArea) {
-      url.searchParams.set('maxArea', maxArea.toString());
-    } else {
-      url.searchParams.delete('maxArea');
-    }
-
-    if (transactionType) {
-      url.searchParams.set('transactionType', transactionType);
-    } else {
-      url.searchParams.delete('transactionType');
-    }
-
-    window.history.pushState({}, '', url.toString());
-    setUrl(url.toString()); // Update the URL state to trigger the effect
-  }, [selectedPropertyTypes, selectedCategory, minPrice, maxPrice, minArea, maxArea, transactionType]);
-
   return (
     <Suspense fallback={<p>Loading...</p>}>
+      <PropertiesSearch />
+    </Suspense>
+  );
+};
+
+
+  const PropertiesSearch = () => {
+    const searchParams = useSearchParams();
+    const search = searchParams?.get('search') || '';
+    const propertyTypesParam = searchParams?.get('propertyType') || '';
+    const minPriceParam = searchParams?.get('minPrice') || '';
+    const maxPriceParam = searchParams?.get('maxPrice') || '';
+    const minAreaParam = searchParams?.get('minArea') || '';
+    const maxAreaParam = searchParams?.get('maxArea') || '';
+    const categoryParam = searchParams?.get('category') || '';
+    const transactionTypeParam = searchParams?.get('transactionType') || '';
+  
+    const [properties, setProperties] = useState<any[]>([]);
+    const [categories, setCategories] = useState<string[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [searchQuery, setSearchQuery] = useState<string>(search);
+    const [selectedPropertyTypes, setSelectedPropertyTypes] = useState<string[]>(propertyTypesParam ? propertyTypesParam.split(',') : []);
+    const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || '');
+    const [minPrice, setMinPrice] = useState<number | string>(minPriceParam || '');
+    const [maxPrice, setMaxPrice] = useState<number | string>(maxPriceParam || '');
+    const [minArea, setMinArea] = useState<number | string>(minAreaParam || '');
+    const [maxArea, setMaxArea] = useState<number | string>(maxAreaParam || '');
+    const [transactionType, setTransactionType] = useState<string>(transactionTypeParam || '');
+  
+    useEffect(() => {
+      const fetchCategories = async () => {
+        try {
+          const { data } = await axios.get('/api/get-categories-properties');
+          setCategories(data.map((item: { category: string }) => item.category) || []);
+        } catch (error) {
+          console.error('Error fetching categories:', error);
+          setCategories([]);
+        }
+      };
+  
+      const fetchProperties = async () => {
+        try {
+          const propertyTypeQuery = selectedPropertyTypes.join(',');
+          const categoryQuery = selectedCategory;
+          const transactionTypeQuery = transactionType || '';
+  
+          const url = `/api/get-properties-filtered?search=${encodeURIComponent(searchQuery)}&property_type=${encodeURIComponent(propertyTypeQuery)}&category=${encodeURIComponent(categoryQuery)}&transactionType=${encodeURIComponent(transactionTypeQuery)}&minPrice=${encodeURIComponent(minPrice)}&maxPrice=${encodeURIComponent(maxPrice)}&minArea=${encodeURIComponent(minArea)}&maxArea=${encodeURIComponent(maxArea)}`;
+  
+          const { data } = await axios.get(url);
+          setProperties(data.properties);
+          setLoading(false);
+        } catch (error) {
+          console.error('Error fetching properties:', error);
+          setLoading(false);
+        }
+      };
+  
+      fetchCategories();
+      fetchProperties();
+    }, [selectedPropertyTypes, selectedCategory, minPrice, maxPrice, minArea, maxArea, transactionType]); // Remove url from dependencies
+  
+    const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setSearchQuery(event.target.value);
+    };
+  
+    const handleSearchSubmit = (event: React.FormEvent) => {
+      event.preventDefault();
+    };
+  
+    const handlePropertyTypeChange = (type: string) => {
+      setSelectedPropertyTypes((prevTypes) =>
+        prevTypes.includes(type)
+          ? prevTypes.filter((t) => t !== type)
+          : [...prevTypes, type]
+      );
+    };
+  
+    const handleCategoryChange = (category: string) => {
+      setSelectedCategory(category);
+    };
+  
+    const handleMinPriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setMinPrice(event.target.value);
+    };
+  
+    const handleMaxPriceChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setMaxPrice(event.target.value);
+    };
+  
+    const handleMinAreaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setMinArea(event.target.value);
+    };
+  
+    const handleMaxAreaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setMaxArea(event.target.value);
+    };
+  
+    const handleTransactionTypeChange = (type: string) => {
+      setTransactionType(type);
+    };
+
+  return (
+  
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Search Results for: {searchQuery || selectedPropertyTypes.join(', ') || selectedCategory}</h1>
 
@@ -280,9 +244,11 @@ const PropertiesPage: React.FC = () => {
         <p>No properties found for your search.</p>
       )}
     </div>
-    </Suspense>
+ 
   );
 };
+
+
 
 export default PropertiesPage;
 
