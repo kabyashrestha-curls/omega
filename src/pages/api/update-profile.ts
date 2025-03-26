@@ -70,7 +70,7 @@ export default async function handler(req: NextApiRequestWithFile, res: NextApiR
     await runMiddleware(req, res, uploadMiddleware);
 
     // Extract other fields from the request body
-    const { email, name, currentPassword, newPassword } = req.body;
+    const { email, name, currentPassword, newPassword, phone } = req.body;
     const fieldsToUpdate: string[] = [];
     const queryParams: (string | number)[] = [];
 
@@ -84,6 +84,12 @@ export default async function handler(req: NextApiRequestWithFile, res: NextApiR
     if (name) {
       fieldsToUpdate.push(`name = $${fieldsToUpdate.length + 1}`);
       queryParams.push(name);
+    }
+
+     // Check for phone
+     if (phone) {
+      fieldsToUpdate.push(`phone = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(phone);
     }
 
     // Handle password change

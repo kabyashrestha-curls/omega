@@ -12,6 +12,7 @@ interface User {
   email: string;
   name: string;
   profilePictureUrl?: string;
+  phone?: string; // 
 }
 
 const Profile = () => {
@@ -28,6 +29,8 @@ const Profile = () => {
   const [isFormSubmitting, setIsFormSubmitting] = useState(false); // Track form submission state
   const fileInputRef = useRef<HTMLInputElement | null>(null); // Reference to file input
   const router = useRouter();
+  const [phone, setPhone] = useState('');
+
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -52,6 +55,7 @@ const Profile = () => {
           setUser(userData);
           setEmail(userData.email);
           setName(userData.name);
+          setPhone(userData.phone || '');
           // Set initial profile image preview
           if (userData.profile_image_url) {
             setProfileImagePreview(userData.profile_image_url);
@@ -111,13 +115,15 @@ const Profile = () => {
       return;
     }
 
-    const updateData: { email?: string; name?: string; currentPassword?: string; newPassword?: string } = {};
+    const updateData: { email?: string; name?: string; phone?: string; currentPassword?: string; newPassword?: string } = {};
     if (email !== user?.email) updateData.email = email;
     if (name !== user?.name) updateData.name = name;
+    if (phone !== user?.phone) updateData.phone = phone;
     if (newPassword) {
       updateData.currentPassword = currentPassword;
       updateData.newPassword = newPassword;
     }
+    
 
     try {
       const headers = { 'Authorization': `Bearer ${token}` };
@@ -163,7 +169,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto mt-4 p-4 bg-gray-900 rounded-lg shadow-lg">
+    <div className="max-w-lg mx-auto mt-4 mb-4 p-4 bg-gray-900 rounded-lg shadow-lg">
       <h1 className="text-2xl font-bold text-white mb-4">Edit Profile</h1>
       
       {/* Profile Image with Pencil Icon */}
@@ -221,6 +227,18 @@ const Profile = () => {
               disabled={isFormSubmitting} // Disable fields during form submission
             />
           </div>
+          <div>
+  <label htmlFor="phone" className="block text-gray-300">Phone Number</label>
+  <input
+    type="text"
+    id="phone"
+    value={phone}
+    onChange={(e) => setPhone(e.target.value)}
+    className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
+    disabled={isFormSubmitting} // Disable fields during form submission
+  />
+</div>
+
         </div>
         <div className="space-y-4">
           <div>

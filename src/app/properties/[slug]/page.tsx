@@ -9,7 +9,7 @@ import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
-import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive } from 'react-icons/fa';
+import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
@@ -36,6 +36,7 @@ interface Property {
   price: number;
   area: number;
 
+
   slug: string;
   id: number;
   user_id: number;
@@ -48,6 +49,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [userName, setUserName] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userPhone, setUserPhone] = useState<string | null>(null);
   const [userProfileImage, setUserProfileImage] = useState<string | undefined>(undefined);
   const [nearbyListings, setNearbyListings] = useState<Property[]>([]);
   const router = useRouter();
@@ -101,6 +103,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           setUserName(data.name || ""); 
           setUserProfileImage(data.profile_image_url); 
           setUserEmail(data.email || "");
+          setUserPhone(data.phone || "");
         } else {
           console.warn('User profile data could not be retrieved');
         }
@@ -193,7 +196,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
             </button>
 
-            {listing.contact_email && listing.contact_email !== "null" && (
+            {userEmail && userEmail !== "null" && (
               <button
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${activeTab === 'contact' ? 'bg-sky-600' : 'bg-slate-700'} hover:bg-sky-500`}
                 onClick={() => setActiveTab('contact')}
@@ -212,6 +215,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
   {activeTab === 'details' && (
     <>
       <CategorySection category={category} />
+    
       <p className="flex items-center gap-2 text-sm text-gray-700 ">
         <FaLocationArrow className="text-lg text-slate-400" />
         <span className="text-sm text-slate-400 ml-1">{listing.location}</span>
@@ -259,7 +263,7 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
   
 
-      {listing.phone_number && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={listing.phone_number} />}
+      {userPhone && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={userPhone} />}
     </>
   )}
 
@@ -268,8 +272,8 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
            
             )}
-            {activeTab === 'contact' && listing.contact_email && listing.contact_email !== "null" && (
-              <ListingContactForm recipientEmail={listing.contact_email} />
+            {activeTab === 'contact' && userEmail && userEmail !== "null" && (
+              <ListingContactForm recipientEmail={userEmail} />
             )}
           </div>
 

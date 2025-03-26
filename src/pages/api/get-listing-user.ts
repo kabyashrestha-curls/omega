@@ -15,7 +15,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
   try {
     // Query for public user profile data, including email
-    const result = await query('SELECT id, name, email, profile_image_url FROM users WHERE id = $1', [userId]);
+    const result = await query('SELECT id, name, email, profile_image_url, phone FROM users WHERE id = $1', [userId]);
     const user = result.rows[0];
 
     if (!user) {

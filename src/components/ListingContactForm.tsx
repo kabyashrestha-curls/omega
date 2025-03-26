@@ -42,7 +42,7 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
 
   return (
     <div className="bg-slate-700 p-6 rounded-lg shadow-lg max-w-md mx-auto">
-      <h4 className="text-xl  text-white  mb-6">Message Listing Owner</h4>
+      <h4 className="text-lg  text-white  mb-6">Message Property Owner</h4>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="relative">
           <input
