@@ -25,8 +25,8 @@ interface MenuItem {
 // Define static menu items
 const staticMenuItems: MenuItem[] = [
   { id: 1, title: 'Home', url: '/', position: 1, parent_id: null, inactive: false },
-  { id: 2, title: 'Explore Properties', url: '/explore-properties', position: 2, parent_id: null, inactive: false },
-  { id: 3, title: 'Add Property', url: '/add-property', position: 3, parent_id: null, inactive: false },
+  { id: 2, title: 'Explore Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
+  { id: 3, title: 'Add Property', url: '/dashboard/add-property', position: 3, parent_id: null, inactive: false },
 
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
 ];
