@@ -41,7 +41,7 @@ export const config = {
       // Prepare the form data for the SMS request
       const formData = new URLSearchParams();
       formData.append("token", process.env.SPARROW_SMS_TOKEN!);
-      formData.append("from", process.env.SPARROW_SMS_FROM!);
+      formData.append("from", process.env.SPARROW_SMS_SENDER!);
       formData.append("to", phone);
       formData.append("text", `Your OTP is ${otp}`);
   
