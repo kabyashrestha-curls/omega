@@ -27,7 +27,7 @@ const handler = async (req: NextRequest) => {
     // Store OTP in the database
     await query('INSERT INTO otps (phone, otp, created_at) VALUES ($1, $2, NOW())', [phone, otp]);
 
-    // Send OTP via Sparrow SMS (use the correct endpoint and parameters)
+    // Send OTP via Sparrow SMS
     const response = await fetch('http://api.sparrowsms.com/v2/sms/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -39,17 +39,32 @@ const handler = async (req: NextRequest) => {
       }),
     });
 
-    // Check if the response is successful
-    if (!response.ok) {
-      throw new Error(`Failed to send OTP: ${response.statusText}`);
+    // Read the response from the Sparrow SMS API
+    const textResponse = await response.text();
+    console.log('Sparrow SMS response:', textResponse);
+
+    // Parse the response as JSON if possible
+    let smsResponse;
+    try {
+      smsResponse = JSON.parse(textResponse);
+    } catch (e) {
+      console.error('Error parsing SMS response:', e);
     }
 
-    // Parse the SMS API response
-    const smsResponse = await response.json();
-    console.log('Sparrow SMS response:', smsResponse);
-
-    return NextResponse.json({ success: true, message: 'OTP sent successfully' });
-
+    // Check the response code
+    if (response.ok) {
+      // Check for success message
+      if (smsResponse && smsResponse.response_code === 200) {
+        return NextResponse.json({ success: true, message: smsResponse.response });
+      } else {
+        // Handle error responses
+        const errorMessage = smsResponse ? smsResponse.response : 'Unknown error';
+        return NextResponse.json({ error: errorMessage }, { status: 403 });
+      }
+    } else {
+      // Handle HTTP response errors
+      return NextResponse.json({ error: 'Failed to send OTP due to network issue' }, { status: 500 });
+    }
   } catch (error) {
     // Log any errors and return an appropriate response
     console.error('Error in send-otp API:', error);
