@@ -20,17 +20,27 @@ export async function POST(req: NextRequest) {
   // Store OTP in the database
   await query('INSERT INTO otps (phone, otp, created_at) VALUES ($1, $2, NOW())', [phone, otp]);
 
-  // Send OTP via Sparrow SMS
-  await fetch('http://api.sparrowsms.com/v2/sms/', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      token: process.env.SPARROW_SMS_TOKEN!,
-      from: process.env.SPARROW_SMS_FROM!,
-      to: phone,
-      text: `Your OTP is ${otp}`,
-    }),
-  });
+  try {
+    // Send OTP via Sparrow SMS
+    const formData = new FormData();
+    formData.append('token', process.env.SPARROW_SMS_TOKEN!);
+    formData.append('from', process.env.SPARROW_SMS_FROM!);
+    formData.append('to', phone);
+    formData.append('text', `Your OTP is ${otp}`);
 
-  return NextResponse.json({ success: true, message: 'OTP sent successfully' });
+    const response = await fetch('http://api.sparrowsms.com/v2/sms/', {
+      method: 'POST',
+      body: formData, // Use FormData for multipart/form-data
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to send OTP');
+    }
+
+    return NextResponse.json({ success: true, message: 'OTP sent successfully' });
+
+  } catch (error) {
+    console.error("Error sending OTP via Sparrow SMS:", error);
+    return NextResponse.json({ error: 'Failed to send OTP' }, { status: 500 });
+  }
 }
