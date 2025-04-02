@@ -6,6 +6,12 @@ export const config = {
   import { query } from '../../lib/dbs';
   import crypto from 'crypto';
   
+  // List of random names
+  const randomNames = ['Alex', 'Jordan', 'Casey', 'Taylor', 'Sam', 'Morgan', 'Jamie', 'Drew', 'Riley', 'Skyler'];
+  
+  // Function to select a random name
+  const getRandomName = () => randomNames[Math.floor(Math.random() * randomNames.length)];
+  
   const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       if (req.method !== 'POST') {
@@ -21,7 +27,11 @@ export const config = {
       console.log('User found:', user.rows.length);
   
       if (user.rows.length === 0) {
-        user = await query('INSERT INTO users (phone) VALUES ($1) RETURNING id, email', [phone]);
+        // Insert a new user with a random name
+        user = await query(
+          'INSERT INTO users (phone, name) VALUES ($1, $2) RETURNING id, email',
+          [phone, getRandomName()]
+        );
         console.log('New user created:', user.rows[0]);
       }
   
