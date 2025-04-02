@@ -5,7 +5,6 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
-import fetch from 'node-fetch';
 
 export const config = {
   api: {
@@ -46,7 +45,24 @@ interface NextApiRequestWithFiles extends NextApiRequest {
   files: Express.Multer.File[];
 }
 
+async function generateUniqueSlug(title: string): Promise<string> {
+  let baseSlug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .slice(0, 50);
 
+  let uniqueSlug = baseSlug;
+  let count = 1;
+
+  while (true) {
+    const existingSlug = await query(`SELECT slug FROM properties WHERE slug = $1`, [uniqueSlug]);
+    if (existingSlug.rowCount === 0) return uniqueSlug;
+    uniqueSlug = `${baseSlug}-${count}`;
+    count++;
+  }
+}
 
 export default async function handler(req: NextApiRequestWithFiles, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -67,8 +83,15 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       return res.status(401).json({ error: 'Unauthorized: Missing or invalid token' });
     }
 
-    const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
-    const userId = decoded.userId;
+    let userId;
+    try {
+      const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
+      userId = decoded.userId;
+    } catch (err) {
+      return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+    }
+
+    const slug = await generateUniqueSlug(title);
 
     const files = req.files;
     const imageUrls: string[] = [];
@@ -80,7 +103,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       }
 
       for (const file of files) {
-        const fileExtension = path.extname(file.originalname);
+        const fileExtension = path.extname(file.originalname) || '.jpg';
         const fileName = `${uuidv4()}${fileExtension}`;
         const filePath = path.join(imagesDir, fileName);
         fs.writeFileSync(filePath, new Uint8Array(file.buffer));
@@ -89,12 +112,8 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       }
     }
 
-    // Fetch the elevation using latitude and longitude
-    
-    const slug = title.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').slice(0, 50);
-
     const result = await query(
-      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area,  created_at, updated_at) 
+      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, created_at, updated_at) 
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, NOW(), NOW()) RETURNING *`,
       [title, description, propertyType, transactionType, address, price, videoLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude, propertyArea]
     );
