@@ -13,7 +13,8 @@ interface LoginResponse {
 }
 
 export default function Login() {
-  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('phone');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
@@ -155,22 +156,23 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-700 py-4 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6 bg-slate-800 rounded-lg shadow-lg p-6">
-        <h2 className="text-center text-4xl font-bold text-emerald-500 mb-4">🚀 Welcome Back!</h2>
+        <h2 className="text-center text-2xl font-bold text-emerald-500 mb-4">🚀 Welcome</h2>
 
         {/* Tab for switching login method */}
         <div className="flex justify-center space-x-4">
+        <button
+            onClick={() => setLoginMethod('phone')}
+            className={`px-4 py-2 rounded ${loginMethod === 'phone' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-gray-300'}`}
+          >
+            Phone Login
+          </button>
           <button
             onClick={() => setLoginMethod('email')}
             className={`px-4 py-2 rounded ${loginMethod === 'email' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-gray-300'}`}
           >
             Email Login
           </button>
-          <button
-            onClick={() => setLoginMethod('phone')}
-            className={`px-4 py-2 rounded ${loginMethod === 'phone' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-gray-300'}`}
-          >
-            Phone Login
-          </button>
+       
         </div>
 
         {/* Email Login Form */}
