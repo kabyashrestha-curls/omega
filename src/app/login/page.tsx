@@ -19,14 +19,41 @@ export default function Login() {
   const { login }: AuthContextProps = useAuth();
 
   const handleSendOtp = async () => {
-    if (!phone) return toast.error('Enter your phone number');
+   
+    if (!phone) {
+     
+      return toast.error("Enter your phone number");
+    }
+  
+   
     setIsSubmitting(true);
-    // Send OTP API call
-    setTimeout(() => {
+  
+    try {
+      const res = await fetch("/api/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+  
+     
+  
+      const data = await res.json();
+     
+  
+      if (res.ok && data.success) {
+        toast.success("OTP sent successfully");
+      } else {
+       
+        toast.error(data.error || "Failed to send OTP");
+      }
+    } catch (error) {
+    
+      toast.error("Something went wrong. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      toast.success('OTP sent successfully');
-    }, 1000);
+    }
   };
+  
 
   const handleVerifyOtp = async () => {
     if (!otp) return toast.error('Enter OTP');
@@ -79,12 +106,16 @@ export default function Login() {
               />
             </div>
             <button
-              onClick={handleSendOtp}
-              disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-blue-700 to-indigo-700 text-white py-2 rounded-lg hover:bg-gradient-to-l transition"
-            >
-              {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
-            </button>
+  onClick={() => {
+    console.log("🟢 Send OTP button clicked");
+    handleSendOtp();
+  }}
+  disabled={isSubmitting}
+  className="w-full bg-gradient-to-r from-blue-700 to-indigo-700 text-white py-2 rounded-lg hover:bg-gradient-to-l transition"
+>
+  {isSubmitting ? "Sending OTP..." : "Send OTP"}
+</button>
+
             <div className="flex items-center border border-white/20 rounded-lg px-3 py-2 bg-white/10 backdrop-blur-sm">
               <input
                 type="text"

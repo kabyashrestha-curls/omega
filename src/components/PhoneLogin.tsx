@@ -10,35 +10,69 @@ export default function PhoneLogin() {
   const [email, setEmail] = useState('');
 
   const requestOtp = async () => {
-    const res = await fetch('/api/send-otp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      setIsOtpSent(true);
-      toast.success('OTP sent successfully!');
-    } else {
-      toast.error(data.error || 'Failed to send OTP');
+    console.log("🔵 Function requestOtp() called");
+  
+    if (!phone || phone.length < 10) {
+      console.log("🔴 Invalid phone number:", phone);
+      toast.error("Please enter a valid phone number");
+      return;
+    }
+  
+    console.log("🟢 Sending OTP request for:", phone);
+  
+    try {
+      const res = await fetch('https://omegarealhomes.com/api/send-otp', { // Use full API URL
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      });
+  
+      console.log("🟡 Raw response:", res);
+  
+      const data = await res.json();
+      console.log("🟣 API Response:", data);
+  
+      if (res.ok && data.success) {
+        setIsOtpSent(true);
+        toast.success('OTP sent successfully!');
+      } else {
+        console.log("🔴 API Error:", data.error);
+        toast.error(data.error || 'Failed to send OTP');
+      }
+    } catch (error) {
+      console.error("🔴 Error sending OTP:", error);
+      toast.error("Something went wrong. Please try again later.");
     }
   };
+  
+  
+  
 
   const verifyOtp = async () => {
-    const res = await fetch('/api/verify-otp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, otp }),
-    });
+    if (!otp) {
+      toast.error('Please enter the OTP');
+      return;
+    }
 
-    const data = await res.json();
-    if (res.ok) {
-      setEmail(data.email);
-      localStorage.setItem('token', data.token);
-      toast.success(`Logged in successfully`);
-    } else {
-      toast.error(data.error || 'Invalid OTP');
+    try {
+      const res = await fetch('/api/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, otp }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setEmail(data.email);
+        localStorage.setItem('token', data.token);
+        toast.success(`Logged in successfully`);
+      } else {
+        toast.error(data.error || 'Invalid OTP');
+      }
+    } catch (error) {
+      console.error('Error verifying OTP:', error);
+      toast.error('Something went wrong. Please try again later.');
     }
   };
 
