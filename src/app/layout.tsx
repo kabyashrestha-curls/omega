@@ -6,6 +6,7 @@ import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
 import { Analytics } from "@vercel/analytics/react";
 import EyeBro from '@/components/EyeBro';
+import PropertyLinks from '@/components/PropertyLink';
 
 
 const inter = Inter({ subsets: ['latin'] });
@@ -20,7 +21,7 @@ export default function RootLayout({
     
         
         <AuthProvider>
-          <EyeBro></EyeBro>
+        
           <Nav />
           
        
@@ -28,6 +29,7 @@ export default function RootLayout({
             {children}
           </main>
         </AuthProvider>
+        <PropertyLinks></PropertyLinks>
         <Footer />
       </body>
     </html>

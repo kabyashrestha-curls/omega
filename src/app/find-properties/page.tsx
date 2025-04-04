@@ -133,157 +133,167 @@ const PropertiesPage: React.FC = () => {
       window.history.pushState(null, '', '?' + urlParams.toString()); // Update the URL without reloading
     };
 
+    function stripHtml(html: string): string {
+      if (!html) return '';
+      return html.replace(/<[^>]+>/g, '');
+    }
+    
 
-  return (
-  
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Search Results for: {searchQuery || selectedPropertyTypes.join(', ') || selectedCategory}</h1>
 
-      {/* Search Input Field */}
-      <form onSubmit={handleSearchSubmit} className="mb-4">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={handleSearchChange}
-          placeholder="Search for properties..."
-          className="p-2 border rounded-md w-full"
-        />
-      </form>
-
-      {/* Property Type Filter Buttons */}
-      <div className="flex space-x-4 mb-4">
-        <button
-          onClick={() => handlePropertyTypeChange('House')}
-          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedPropertyTypes.includes('House') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          House
-        </button>
-
-        <button
-          onClick={() => handlePropertyTypeChange('Land')}
-          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedPropertyTypes.includes('Land') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          Land
-        </button>
-      </div>
-  {/* City Select Filter */}
-  <div className="mb-4">
-        <select
-          value={selectedCity}
-          onChange={handleCityChange}
-          className="p-2 border rounded-md w-full"
-        >
-          <option value="">Select a city</option>
-          {cities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
-      </div>
-      {/* Category Filter Buttons */}
-      <div className="flex space-x-4 mb-4">
-        {categories && categories.length > 0 ? (
-          categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => handleCategoryChange(category)}
-              className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedCategory === category ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-            >
-              {category}
-            </button>
-          ))
-        ) : (
-          <p>No categories available</p>
-        )}
-      </div>
-
-      {/* Price Filter Inputs */}
-      <div className="flex space-x-4 mb-4">
-        <input
-          type="number"
-          value={minPrice}
-          onChange={handleMinPriceChange}
-          placeholder="Min Price"
-          className="p-2 border rounded-md w-full"
-        />
-        <input
-          type="number"
-          value={maxPrice}
-          onChange={handleMaxPriceChange}
-          placeholder="Max Price"
-          className="p-2 border rounded-md w-full"
-        />
-      </div>
-
-      {/* Area Filter Inputs */}
-      <div className="flex space-x-4 mb-4">
-        <input
-          type="number"
-          value={minArea}
-          onChange={handleMinAreaChange}
-          placeholder="Min Area (m²)"
-          className="p-2 border rounded-md w-full"
-        />
-        <input
-          type="number"
-          value={maxArea}
-          onChange={handleMaxAreaChange}
-          placeholder="Max Area (m²)"
-          className="p-2 border rounded-md w-full"
-        />
-      </div>
-
-        {/* Transaction Type Filter */}
-        <div className="flex space-x-4 mb-4">
-        <button
-          onClick={() => handleTransactionTypeChange('For Sale')}
-          className={`px-4 py-2 border rounded-md ${transactionType === 'For Sale' ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          For Sale
-        </button>
-
-        <button
-          onClick={() => handleTransactionTypeChange('For Lease')}
-          className={`px-4 py-2 border rounded-md ${transactionType === 'For Lease' ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          For Lease
-        </button>
-      </div>
-
-      {loading ? (
-        <p>Loading properties...</p>
-      ) : properties.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {properties.map((property) => (
-            <Link key={property.id} href={`/properties/${property.slug}`} passHref>
-              <div className="border p-4 rounded-md bg-white hover:shadow-lg transition-all">
-                {/* Display images if available */}
-                {property.images && property.images.length > 0 && (
-                  <div className="mb-4">
-                    <img
-                      src={property.images[0]} // Show the first image as the thumbnail
-                      alt={property.title}
-                      className="w-full h-48 object-cover rounded-md"
-                    />
-                  </div>
-                )}
-
-                <h3 className="text-xl font-semibold">{property.title}</h3>
-                <p dangerouslySetInnerHTML={{ __html: property.description }} className="mt-2" />
-                <p><strong>Price:</strong> ${property.price}</p>
-                <p><strong>Location:</strong> {property.location}</p>
-                <p><strong>Area:</strong> {property.area} m²</p>
+    return (
+      <div className="p-4 bg-slate-300">
+        <h1 className="text-2xl font-bold mb-4">
+          Search Results for: {searchQuery || selectedPropertyTypes.join(', ') || selectedCategory}
+        </h1>
+    
+        {/* Main Layout: Sidebar + Property Grid */}
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Sidebar Filters */}
+          <div className="w-full lg:w-1/4 border p-4 rounded-lg bg-slate-200 shadow-sm">
+            <form onSubmit={handleSearchSubmit} className="mb-4">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                placeholder="Search properties..."
+                className="p-2 border rounded w-full text-sm"
+              />
+            </form>
+    
+            <div className="mb-4">
+              <h2 className="font-semibold mb-2 text-sm">Property Type</h2>
+              <div className="flex flex-wrap gap-2">
+                {['House', 'Land'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => handlePropertyTypeChange(type)}
+                    className={`px-3 py-1 text-sm border rounded ${selectedPropertyTypes.includes(type) ? 'bg-lime-600 text-white' : 'bg-white text-gray-800'}`}
+                  >
+                    {type}
+                  </button>
+                ))}
               </div>
-            </Link>
-          ))}
+            </div>
+    
+            <div className="mb-4">
+              <select
+                value={selectedCity}
+                onChange={handleCityChange}
+                className="p-2 border rounded w-full text-sm"
+              >
+                <option value="">Select a city</option>
+                {cities.map((city) => (
+                  <option key={city} value={city}>{city}</option>
+                ))}
+              </select>
+            </div>
+    
+            <div className="mb-4">
+              <h2 className="font-semibold mb-2 text-sm">Category</h2>
+              <div className="flex flex-wrap gap-2">
+                {categories.length ? (
+                  categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => handleCategoryChange(cat)}
+                      className={`px-3 py-1 text-sm border rounded ${selectedCategory === cat ? 'bg-lime-600 text-white' : 'bg-white text-gray-800'}`}
+                    >
+                      {cat}
+                    </button>
+                  ))
+                ) : <p className="text-sm">No categories</p>}
+              </div>
+            </div>
+    
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              <input
+                type="number"
+                value={minPrice}
+                onChange={handleMinPriceChange}
+                placeholder="Min Price"
+                className="p-2 border rounded text-sm"
+              />
+              <input
+                type="number"
+                value={maxPrice}
+                onChange={handleMaxPriceChange}
+                placeholder="Max Price"
+                className="p-2 border rounded text-sm"
+              />
+            </div>
+    
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              <input
+                type="number"
+                value={minArea}
+                onChange={handleMinAreaChange}
+                placeholder="Min Area"
+                className="p-2 border rounded text-sm"
+              />
+              <input
+                type="number"
+                value={maxArea}
+                onChange={handleMaxAreaChange}
+                placeholder="Max Area"
+                className="p-2 border rounded text-sm"
+              />
+            </div>
+    
+            <div className="flex gap-2 mb-4">
+              {['For Sale', 'For Lease'].map((type) => (
+                <button
+                  key={type}
+                  onClick={() => handleTransactionTypeChange(type)}
+                  className={`px-3 py-1 text-sm border rounded ${transactionType === type ? 'bg-lime-600 text-white' : 'bg-white text-gray-800'}`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+    
+          {/* Main Content - Property Cards */}
+          <div className="w-full lg:w-3/4">
+            {loading ? (
+              <p>Loading properties...</p>
+            ) : properties.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+                {properties.map((property) => (
+                  <Link key={property.id} href={`/properties/${property.slug}`} passHref>
+                    <div className="border p-4 rounded-lg bg-white shadow-md hover:shadow-xl transform hover:scale-[1.02] transition-transform duration-300">
+                      {property.images?.[0] && (
+                        <img
+                          src={property.images[0]}
+                          alt={property.title}
+                          className="w-full h-48 object-cover rounded-md mb-2"
+                        />
+                      )}
+                      <h3 className="text-lg font-bold mb-1 text-lime-700">{property.title}</h3>
+                      <p className="text-sm text-gray-700 mb-2">
+                        {stripHtml(property.description).split(' ').slice(0, 20).join(' ')}...
+                      </p>
+                      <div className="text-sm text-gray-600 flex items-center gap-1 mb-1">
+                        <span>💰</span> <span className="font-medium">Rs. {property.price}</span>
+                      </div>
+                      <div className="text-sm text-gray-600 flex items-center gap-1 mb-1">
+                        <span>📍</span>
+                        <span>{property.location.split(' ').slice(0, 7).join(' ')}...</span>
+                      </div>
+                      <div className="text-sm text-gray-600 flex items-center gap-1">
+                        <span>📐</span> <span>{property.area} m²</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p>No properties found for your search.</p>
+            )}
+          </div>
         </div>
-      ) : (
-        <p>No properties found for your search.</p>
-      )}
-    </div>
- 
-  );
+      </div>
+    );
+    
 };
 
 

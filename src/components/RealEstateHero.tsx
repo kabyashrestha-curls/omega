@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation'; 
-import { FaHome, FaMountain } from 'react-icons/fa';  
+import { FaCheckCircle, FaHome, FaListAlt, FaMountain, FaUpload } from 'react-icons/fa';  
 
 const RealEstateHero: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -97,124 +97,164 @@ const RealEstateHero: React.FC = () => {
   };
 
   return (
-    <section className="relative py-8 flex flex-col items-center text-stone-100 bg-stone-800 px-4">
-      <div className="text-center mb-4">
-        <h1 className="text-3xl sm:text-4xl font-extrabold mb-2">Find Your Dream Property</h1>
-        <p className="text-sm sm:text-base max-w-lg mx-auto">Browse exclusive homes and lands across Nepal.</p>
-      </div>
+    <section className="relative flex flex-col items-center text-stone-100  bg-gradient-to-b from-stone-700 to-stone-800">
+    
 
-      {/* Property Type Filter */}
-      <div className="flex space-x-4 mb-4">
-        <button
-          onClick={() => togglePropertyType('House')}
-          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedTypes.includes('House') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          <FaHome /> <span>House</span>
-        </button>
-        <button
-          onClick={() => togglePropertyType('Land')}
-          className={`px-4 py-2 flex items-center space-x-2 border rounded-md ${selectedTypes.includes('Land') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          <FaMountain /> <span>Land</span>
-        </button>
-      </div>
+      <div className="flex flex-col md:flex-row w-full gap-6 md:gap-4">
 
-      {/* Category Filter (Only One Can Be Selected) */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => toggleCategory(category)}
-            className={`px-4 py-2 border rounded-md ${selectedCategory === category ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
-          >
-            {category}
-          </button>
-        ))}
+        {/* Left Column: Text + Steps to List Property */}
+        <div className="w-full md:w-1/2 p-6  mb-6 mt-16">
+  <h2 className="text-2xl font-semibold text-slate-300 mb-8 text-center">List Your Property in 3 Simple Steps</h2>
+  <div className="flex justify-between items-center space-x-4">
+    {/* Step 1 */}
+    <div className="flex flex-col items-center gap-2 text-sm text-white hover:text-sky-400 transition duration-300">
+      <div className="p-4 bg-sky-400 rounded-full">
+        <FaListAlt className="text-white text-2xl" />
       </div>
-       {/* City Selection Dropdown */}
-       <div className="mb-4 w-full max-w-xs">
-        <select
-          className="w-full p-2 border rounded-md text-gray-700"
-          value={selectedCity || ''}
-          onChange={(e) => setSelectedCity(e.target.value || null)}
-        >
-          <option value="">Select City</option>
-          {cities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
-      </div>
+      <span className="text-center">1. Register Free</span>
+    </div>
 
-      {/* Property Status Filter (For Sale / For Lease) */}
-      <div className="flex space-x-4 mb-4">
-        <button
-          onClick={() => toggleStatus('For Sale')}
-          className={`px-4 py-2 border rounded-md ${selectedStatus === 'For Sale' ? 'bg-green-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          For Sale
-        </button>
-        <button
-          onClick={() => toggleStatus('For Lease')}
-          className={`px-4 py-2 border rounded-md ${selectedStatus === 'For Lease' ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
-        >
-          For Lease
-        </button>
+    {/* Step 2 */}
+    <div className="flex flex-col items-center gap-2 text-sm text-white hover:text-sky-400 transition duration-300">
+      <div className="p-4 bg-sky-400 rounded-full">
+        <FaCheckCircle className="text-white text-2xl" />
       </div>
+      <span className="text-center">2. Upload Details </span>
+    </div>
 
-      {/* Price Filters */}
-      <div className="flex space-x-4 mb-4 text-gray-700">
-        <input
-          type="number"
-          placeholder="Min Price"
-          value={minPrice}
-          onChange={(e) => setMinPrice(e.target.value)}
-          className="p-2 border rounded-md w-1/2"
-        />
-        <input
-          type="number"
-          placeholder="Max Price"
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(e.target.value)}
-          className="p-2 border rounded-md w-1/2"
-        />
+    {/* Step 3 */}
+    <div className="flex flex-col items-center gap-2 text-sm text-white hover:text-sky-400 transition duration-300">
+      <div className="p-4 bg-sky-400 rounded-full">
+        <FaHome className="text-white text-2xl" />
       </div>
+      <span className="text-center">3: Sell Properties</span>
+    </div>
+  </div>
+</div>
 
-      {/* Area Filters */}
-      <div className="flex space-x-4 mb-4 text-gray-700">
-        <input
-          type="number"
-          placeholder="Min Area"
-          value={minArea}
-          onChange={(e) => setMinArea(e.target.value)}
-          className="p-2 border rounded-md w-1/2"
-        />
-        <input
-          type="number"
-          placeholder="Max Area"
-          value={maxArea}
-          onChange={(e) => setMaxArea(e.target.value)}
-          className="p-2 border rounded-md w-1/2"
-        />
+
+       {/* Right Column: Property Filters */}
+<div className="w-full md:w-1/2 py-6 px-6 bg-stone-200 ">
+  <div className="mb-6 text-center">
+    <h2 className="text-xl text-slate-600 sm:text-2xl font-semibold mb-4">Find Your Dream Property</h2>
+  </div>
+
+  {/* Property Type Filter */}
+  <div className="flex justify-center space-x-6 mb-6 text-xs">
+    <button
+      onClick={() => togglePropertyType('House')}
+      className={`px-6 py-3 flex items-center space-x-2 border rounded-lg text-sm ${selectedTypes.includes('House') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
+    >
+      <FaHome className="text-lg" /> <span>House</span>
+    </button>
+    <button
+      onClick={() => togglePropertyType('Land')}
+      className={`px-6 py-3 flex items-center space-x-2 border rounded-lg text-sm ${selectedTypes.includes('Land') ? 'bg-lime-600 text-white' : 'bg-white text-stone-800'}`}
+    >
+      <FaMountain className="text-lg" /> <span>Land</span>
+    </button>
+  </div>
+
+  {/* Category Filter */}
+  <div className="flex flex-wrap gap-4 justify-center mb-6 text-xs">
+    {categories.map((category) => (
+      <button
+        key={category}
+        onClick={() => toggleCategory(category)}
+        className={`px-6 py-3 border rounded-lg text-sm ${selectedCategory === category ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
+      >
+        {category}
+      </button>
+    ))}
+  </div>
+
+  {/* City Dropdown */}
+  <div className="mb-6 w-2/3 mx-auto">
+    <select
+      className="w-full p-3 border rounded-lg text-gray-700 text-sm"
+      value={selectedCity || ''}
+      onChange={(e) => setSelectedCity(e.target.value || null)}
+    >
+      <option value="">Select City</option>
+      {cities.map((city) => (
+        <option key={city} value={city}>
+          {city}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  {/* Property Status Filter */}
+  <div className="flex justify-center space-x-6 mb-6 text-xs">
+    <button
+      onClick={() => toggleStatus('For Sale')}
+      className={`px-6 py-3 border rounded-lg text-sm ${selectedStatus === 'For Sale' ? 'bg-green-600 text-white' : 'bg-white text-stone-800'}`}
+    >
+      For Sale
+    </button>
+    <button
+      onClick={() => toggleStatus('For Lease')}
+      className={`px-6 py-3 border rounded-lg text-sm ${selectedStatus === 'For Lease' ? 'bg-blue-600 text-white' : 'bg-white text-stone-800'}`}
+    >
+      For Lease
+    </button>
+  </div>
+
+  {/* Price Filters */}
+  <div className="flex justify-center  mb-6 text-xs">
+    <input
+      type="number"
+      placeholder="Min Price"
+      value={minPrice}
+      onChange={(e) => setMinPrice(e.target.value)}
+      className="p-3 border rounded-lg w-1/3 text-sm"
+    />
+    <input
+      type="number"
+      placeholder="Max Price"
+      value={maxPrice}
+      onChange={(e) => setMaxPrice(e.target.value)}
+      className="p-3 border rounded-lg w-1/3 text-sm"
+    />
+  </div>
+
+  {/* Area Filters */}
+  <div className="flex justify-center mb-6 text-xs">
+    <input
+      type="number"
+      placeholder="Min Area"
+      value={minArea}
+      onChange={(e) => setMinArea(e.target.value)}
+      className="p-3 border rounded-lg w-1/3 text-sm"
+    />
+    <input
+      type="number"
+      placeholder="Max Area"
+      value={maxArea}
+      onChange={(e) => setMaxArea(e.target.value)}
+      className="p-3 border rounded-lg w-1/3 text-sm"
+    />
+  </div>
+
+  {/* Search Form */}
+  <form className="w-full flex items-center mb-6" onSubmit={handleSearch}>
+    <input
+      type="text"
+      placeholder="Search properties..."
+      className="w-full p-3 border rounded-l-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-lime-600"
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+    />
+    <button
+      type="submit"
+      className="px-6 py-3 bg-lime-600 text-white rounded-r-lg hover:bg-lime-700 focus:outline-none focus:ring-2 focus:ring-lime-600"
+    >
+      🔍
+    </button>
+  </form>
+</div>
+
       </div>
-
-      {/* Search Form */}
-      <form className="w-full max-w-lg bg-white p-3 rounded-lg shadow-md text-gray-700 flex items-center" onSubmit={handleSearch}>
-        <input
-          type="text"
-          placeholder="Search properties..."
-          className="w-full p-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-lime-600"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="px-4 py-2 bg-lime-600 text-white rounded-r-md hover:bg-lime-700 focus:outline-none focus:ring-2 focus:ring-lime-600"
-        >
-          🔍
-        </button>
-      </form>
     </section>
   );
 };
