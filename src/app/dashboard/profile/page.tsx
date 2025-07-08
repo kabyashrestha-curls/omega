@@ -13,6 +13,7 @@ interface User {
   name: string;
   profilePictureUrl?: string;
   phone?: string; // 
+  profession?: string;
 }
 
 const Profile = () => {
@@ -30,6 +31,8 @@ const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null); // Reference to file input
   const router = useRouter();
   const [phone, setPhone] = useState('');
+  const [profession, setProfession] = useState('');
+
 
 
   useEffect(() => {
@@ -56,6 +59,8 @@ const Profile = () => {
           setEmail(userData.email);
           setName(userData.name);
           setPhone(userData.phone || '');
+          setProfession(userData.profession || '');
+
           // Set initial profile image preview
           if (userData.profile_image_url) {
             setProfileImagePreview(userData.profile_image_url);
@@ -115,10 +120,12 @@ const Profile = () => {
       return;
     }
 
-    const updateData: { email?: string; name?: string; phone?: string; currentPassword?: string; newPassword?: string } = {};
+    const updateData: { email?: string; name?: string; phone?: string; currentPassword?: string; newPassword?: string; profession?:string; } = {};
     if (email !== user?.email) updateData.email = email;
     if (name !== user?.name) updateData.name = name;
     if (phone !== user?.phone) updateData.phone = phone;
+    if (profession !== user?.profession) updateData.profession = profession;
+
     if (newPassword) {
       updateData.currentPassword = currentPassword;
       updateData.newPassword = newPassword;
@@ -238,6 +245,32 @@ const Profile = () => {
     disabled={isFormSubmitting} // Disable fields during form submission
   />
 </div>
+
+<div>
+  <label htmlFor="profession" className="block text-gray-300">Profession</label>
+  <select
+    id="profession"
+    value={profession}
+    onChange={(e) => setProfession(e.target.value)}
+    className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
+    disabled={isFormSubmitting}
+  >
+    <option value="">Select Profession</option>
+    <option value="Agent">Agent</option>
+    <option value="Amin">Amin</option>
+    <option value="Engineer">Engineer</option>
+    <option value="Electrician">Electrician</option>
+    <option value="Plumber">Plumber</option>
+    <option value="Painter">Painter</option>
+    <option value="Carpenter">Carpenter</option>
+    <option value="Mason">Mason</option>
+    <option value="Welder">Welder</option>
+    <option value="Loader">Loader</option>
+    <option value="Driver">Driver</option>
+    <option value="Others">Others</option>
+  </select>
+</div>
+
 
         </div>
         <div className="space-y-4">
