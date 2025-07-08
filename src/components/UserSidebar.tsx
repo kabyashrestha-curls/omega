@@ -43,7 +43,7 @@ const UserSidebar: React.FC = () => {
        <NavLink href="/dashboard/manage-properties" icon={<FaHome className="w-5 h-5" />}>Properties</NavLink>
        <NavLink href="/dashboard/manage-posts" icon={<FaRegNewspaper className="w-5 h-5" />}>Posts</NavLink>
       
-      <NavLink href="/dashboard/profile" icon={<CogIcon className="w-5 h-5" />}>Settings</NavLink>
+      <NavLink href="/dashboard/profile" icon={<CogIcon className="w-5 h-5" />}>User</NavLink>
    
     </nav>
   );

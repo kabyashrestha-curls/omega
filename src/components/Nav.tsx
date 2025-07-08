@@ -109,7 +109,7 @@ const Nav = () => {
 
   return (
     <nav className="bg-slate-100 p-2 relative z-50 pr-8">
-      <div className="max-w-7xl mx-auto flex justify-between items-center relative">
+      <div className="max-w-full mx-auto flex justify-between items-center relative">
    {/* Logo on the left */}
 <div className="flex items-center flex-col">
   {/* Logo Image */}
