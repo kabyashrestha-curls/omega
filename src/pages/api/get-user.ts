@@ -23,7 +23,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
   try {
     // Include ktmcoins in the SELECT query
-    const result = await query('SELECT id, email, name, ktmcoins, profile_image_url, phone, profession FROM users WHERE id = $1', [userId]);
+    const result = await query('SELECT id, email, name, ktmcoins, profile_image_url, phone, profession, bio FROM users WHERE id = $1', [userId]);
     const user = result.rows[0];
 
     if (!user) {

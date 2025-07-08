@@ -1,7 +1,7 @@
-"use client"
+"use client";
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { FaPen } from 'react-icons/fa'; // Import pencil icon
+import { FaPen } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -12,56 +12,52 @@ interface User {
   email: string;
   name: string;
   profilePictureUrl?: string;
-  phone?: string; // 
+  phone?: string;
   profession?: string;
+  bio?: string;
 }
 
 const Profile = () => {
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [profession, setProfession] = useState('');
+  const [bio, setBio] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [loading, setLoading] = useState(true); // General loading state
-  const [updatingImage, setUpdatingImage] = useState(false); // Track image upload status
-  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(null); // Preview state for the selected image
-  const [isFormSubmitting, setIsFormSubmitting] = useState(false); // Track form submission state
-  const fileInputRef = useRef<HTMLInputElement | null>(null); // Reference to file input
+  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isFormSubmitting, setIsFormSubmitting] = useState(false);
+  const [updatingImage, setUpdatingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [activeTab, setActiveTab] = useState<'profile' | 'password'>('profile');
   const router = useRouter();
-  const [phone, setPhone] = useState('');
-  const [profession, setProfession] = useState('');
-
-
 
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem('token');
-    
       if (!token) {
         toast.error('User is not authenticated');
         setLoading(false);
         return;
       }
-    
+
       try {
-        console.log('Sending request to fetch user data...'); // Debugging line
         const response = await axios.get('/api/get-user', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
         });
-        console.log('API Response:', response); // Debugging line
-    
+
         if (response.status === 200) {
           const userData = response.data;
-          console.log('Fetched user data:', userData); // Debugging line
           setUser(userData);
           setEmail(userData.email);
           setName(userData.name);
           setPhone(userData.phone || '');
           setProfession(userData.profession || '');
-
-          // Set initial profile image preview
+          setBio(userData.bio || '');
           if (userData.profile_image_url) {
             setProfileImagePreview(userData.profile_image_url);
           }
@@ -69,13 +65,12 @@ const Profile = () => {
           toast.error('Failed to fetch user data');
         }
       } catch (error) {
-        console.error('Error fetching user data:', error); // Debugging line
         toast.error('Failed to fetch user data');
       } finally {
         setLoading(false);
       }
     };
-    
+
     fetchUser();
   }, []);
 
@@ -84,56 +79,53 @@ const Profile = () => {
       const file = e.target.files[0];
       setProfilePicture(file);
 
-      // Generate the image preview
       const reader = new FileReader();
       reader.onloadend = () => {
-        setProfileImagePreview(reader.result as string); // Set preview image as base64 string
+        setProfileImagePreview(reader.result as string);
       };
       if (file) {
-        reader.readAsDataURL(file); // Create image preview for file
+        reader.readAsDataURL(file);
       }
-
-      console.log('Selected file:', file); // Debugging line
     }
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    console.log('Submitting form with data:', {
-      email,
-      name,
-      currentPassword,
-      newPassword,
-      confirmPassword,
-      profilePicture,
-    }); // Debugging line
-
     if (newPassword && newPassword !== confirmPassword) {
       toast.error('New password and confirm password do not match');
       return;
     }
-  
+
     const token = localStorage.getItem('token');
     if (!token) {
       toast.error('User is not authenticated');
       return;
     }
 
-    const updateData: { email?: string; name?: string; phone?: string; currentPassword?: string; newPassword?: string; profession?:string; } = {};
+    const updateData: {
+      email?: string;
+      name?: string;
+      phone?: string;
+      currentPassword?: string;
+      newPassword?: string;
+      profession?: string;
+      bio?: string;
+    } = {};
+
     if (email !== user?.email) updateData.email = email;
     if (name !== user?.name) updateData.name = name;
     if (phone !== user?.phone) updateData.phone = phone;
     if (profession !== user?.profession) updateData.profession = profession;
+    if (bio !== user?.bio) updateData.bio = bio;
 
     if (newPassword) {
       updateData.currentPassword = currentPassword;
       updateData.newPassword = newPassword;
     }
-    
 
     try {
-      const headers = { 'Authorization': `Bearer ${token}` };
+      const headers = { Authorization: `Bearer ${token}` };
       const formData = new FormData();
 
       Object.entries(updateData).forEach(([key, value]) => {
@@ -142,53 +134,65 @@ const Profile = () => {
 
       if (profilePicture) {
         formData.append('profilePicture', profilePicture);
-        console.log('Appending profile picture to form data'); // Debugging line
       }
 
-      setIsFormSubmitting(true); // Set form submitting state to true
+      setIsFormSubmitting(true);
 
       const response = await axios.put('/api/update-profile', formData, {
         headers,
       });
 
-      console.log('Update response:', response); // Debugging line
-
       if (response.status === 200) {
         toast.success('Profile updated successfully');
-        if (response.data.profilePictureUrl) {
-          setUser((prevUser) => prevUser && { ...prevUser, profilePictureUrl: response.data.profilePictureUrl });
-        }
       } else {
         toast.error('Failed to update profile');
       }
     } catch (error) {
-      console.error('Error updating profile:', error); // Debugging line
       toast.error('Failed to update profile');
     } finally {
-      setIsFormSubmitting(false); // Reset the form submitting state
+      setIsFormSubmitting(false);
     }
   };
 
   const handleIconClick = () => {
     if (fileInputRef.current) {
-      fileInputRef.current.click(); // Trigger file input dialog on pencil icon click
+      fileInputRef.current.click();
     }
   };
 
   return (
-    <div className="max-w-lg mx-auto mt-4 mb-4 p-4 bg-gray-900 rounded-lg shadow-lg">
-      <h1 className="text-2xl font-bold text-white mb-4">Edit Profile</h1>
-      
-      {/* Profile Image with Pencil Icon */}
+    <div className="max-w-full  m-6 p-4 bg-slate-100 rounded-lg shadow-lg">
+      <h1 className="text-2xl font-bold text-slate-700 mb-4">Edit Profile</h1>
+
+      {/* Tabs */}
+      <div className="flex mb-4 space-x-2">
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`px-4 py-2 rounded-t-lg ${
+            activeTab === 'profile' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
+          }`}
+        >
+          Profile Info
+        </button>
+        <button
+          onClick={() => setActiveTab('password')}
+          className={`px-4 py-2 rounded-t-lg ${
+            activeTab === 'password' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
+          }`}
+        >
+          Change Password
+        </button>
+      </div>
+
+      {/* Profile Image */}
       <div className="relative w-24 h-24 rounded-full mb-4">
-        {/* Loading State for Image */}
-        {updatingImage ? (
+        {updatingImage && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-700 bg-opacity-50 rounded-full">
             <span className="text-white text-sm">Updating...</span>
           </div>
-        ) : null}
+        )}
         <img
-          src={profileImagePreview || '/uploads/user_nopic.jpg'} // Show preview or fallback image if no preview
+          src={profileImagePreview || '/uploads/user_nopic.jpg'}
           alt="Profile Picture"
           className="w-24 h-24 rounded-full object-cover"
         />
@@ -201,125 +205,135 @@ const Profile = () => {
         </label>
       </div>
 
-      {/* Hidden File Input */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileChange}
-        className="hidden"
-      />
+      <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 space-y-4 md:space-y-0">
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-gray-300">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-              disabled={isFormSubmitting} // Disable fields during form submission
-            />
-          </div>
-          <div>
-            <label htmlFor="name" className="block text-gray-300">Name</label>
-            <input
-              type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-              disabled={isFormSubmitting} // Disable fields during form submission
-            />
-          </div>
-          <div>
-  <label htmlFor="phone" className="block text-gray-300">Phone Number</label>
-  <input
-    type="text"
-    id="phone"
-    value={phone}
-    onChange={(e) => setPhone(e.target.value)}
-    className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-    disabled={isFormSubmitting} // Disable fields during form submission
-  />
-</div>
+      <form onSubmit={handleSubmit}>
+        {/* Inside the Profile Info tab */}
+{activeTab === 'profile' && (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label htmlFor="email" className="block text-slate-600">Email</label>
+      <input
+        type="email"
+        id="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+        disabled={isFormSubmitting}
+      />
+    </div>
+    <div>
+      <label htmlFor="name" className="block text-slate-600">Name</label>
+      <input
+        type="text"
+        id="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+        disabled={isFormSubmitting}
+      />
+    </div>
+    <div>
+      <label htmlFor="phone" className="block text-slate-600">Phone Number</label>
+      <input
+        type="text"
+        id="phone"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+        disabled={isFormSubmitting}
+      />
+    </div>
+    <div>
+      <label htmlFor="profession" className="block text-slate-600">Profession</label>
+      <select
+        id="profession"
+        value={profession}
+        onChange={(e) => setProfession(e.target.value)}
+        className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+        disabled={isFormSubmitting}
+      >
+        <option value="">Select Profession</option>
+        <option value="Agent">Agent</option>
+        <option value="Amin">Amin</option>
+        <option value="Engineer">Engineer</option>
+        <option value="Electrician">Electrician</option>
+        <option value="Plumber">Plumber</option>
+        <option value="Painter">Painter</option>
+        <option value="Carpenter">Carpenter</option>
+        <option value="Mason">Mason</option>
+        <option value="Welder">Welder</option>
+        <option value="Loader">Loader</option>
+        <option value="Driver">Driver</option>
+        <option value="Others">Others</option>
+      </select>
+    </div>
 
-<div>
-  <label htmlFor="profession" className="block text-gray-300">Profession</label>
-  <select
-    id="profession"
-    value={profession}
-    onChange={(e) => setProfession(e.target.value)}
-    className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-    disabled={isFormSubmitting}
-  >
-    <option value="">Select Profession</option>
-    <option value="Agent">Agent</option>
-    <option value="Amin">Amin</option>
-    <option value="Engineer">Engineer</option>
-    <option value="Electrician">Electrician</option>
-    <option value="Plumber">Plumber</option>
-    <option value="Painter">Painter</option>
-    <option value="Carpenter">Carpenter</option>
-    <option value="Mason">Mason</option>
-    <option value="Welder">Welder</option>
-    <option value="Loader">Loader</option>
-    <option value="Driver">Driver</option>
-    <option value="Others">Others</option>
-  </select>
-</div>
+    {/* Bio spans both columns */}
+    <div className="md:col-span-2">
+      <label htmlFor="bio" className="block text-slate-600">Bio</label>
+      <textarea
+        id="bio"
+        value={bio}
+        onChange={(e) => setBio(e.target.value)}
+        rows={6}
+        placeholder="Write something about yourself 😊"
+        className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+        disabled={isFormSubmitting}
+      />
+    </div>
+  </div>
+)}
 
 
-        </div>
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="current-password" className="block text-gray-300">Current Password</label>
-            <input
-              type="password"
-              id="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-              disabled={isFormSubmitting} // Disable fields during form submission
-            />
+        {activeTab === 'password' && (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="current-password" className="block text-slate-600">Current Password</label>
+              <input
+                type="password"
+                id="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+                disabled={isFormSubmitting}
+              />
+            </div>
+            <div>
+              <label htmlFor="new-password" className="block text-slate-600">New Password</label>
+              <input
+                type="password"
+                id="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+                disabled={isFormSubmitting}
+              />
+            </div>
+            <div>
+              <label htmlFor="confirm-password" className="block text-slate-600">Confirm Password</label>
+              <input
+                type="password"
+                id="confirm-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full p-2 border border-gray-600 rounded-lg bg-slate-700 text-white"
+                disabled={isFormSubmitting}
+              />
+            </div>
           </div>
-          <div>
-            <label htmlFor="new-password" className="block text-gray-300">New Password</label>
-            <input
-              type="password"
-              id="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-              disabled={isFormSubmitting} // Disable fields during form submission
-            />
-          </div>
-          <div>
-            <label htmlFor="confirm-password" className="block text-gray-300">Confirm Password</label>
-            <input
-              type="password"
-              id="confirm-password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full p-2 border border-gray-600 rounded-lg bg-gray-800 text-white"
-              disabled={isFormSubmitting} // Disable fields during form submission
-            />
-          </div>
-        </div>
+        )}
 
-        {/* Submit Button */}
         <button
           type="submit"
-          className="w-full p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="w-full mt-6 p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           disabled={isFormSubmitting}
         >
           {isFormSubmitting ? 'Updating...' : 'Save Changes'}
         </button>
       </form>
 
-      {/* Toast Notifications */}
       <ToastContainer />
     </div>
   );
