@@ -8,7 +8,6 @@ import { Analytics } from "@vercel/analytics/react";
 import EyeBro from '@/components/EyeBro';
 import PropertyLinks from '@/components/PropertyLink';
 
-
 const inter = Inter({ subsets: ['latin'] });
 
 export default function RootLayout({
@@ -17,19 +16,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        {/* Google AdSense Script included directly in the body */}
-    
-        
         <AuthProvider>
-        
           <Nav />
-          
-       
-          <main className="container mx-auto bg-slate-100">
+
+          {/* Full-width main */}
+          <main className="w-full bg-slate-100">
             {children}
           </main>
+
         </AuthProvider>
-        <PropertyLinks></PropertyLinks>
+        <PropertyLinks />
         <Footer />
       </body>
     </html>
