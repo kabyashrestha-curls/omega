@@ -14,6 +14,7 @@ import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExch
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
 import UserProfile from '@/components/UserProfile';
+import LatestProfessionals from '@/components/LatestProfessionals';
 
 
 interface Property {
@@ -210,65 +211,95 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           <div className="space-y-4">
             {activeTab === 'details' && (
              
-    
-<div className="space-y-4">
-  {activeTab === 'details' && (
-    <>
-      <CategorySection category={category} />
-    
-      <p className="flex items-center gap-2 text-sm text-gray-700 ">
-        <FaLocationArrow className="text-lg text-slate-400" />
-        <span className="text-sm text-slate-400 ml-1">{listing.location}</span>
-      </p>
-
-      <div className="text-l">
-        <p className="font-bold flex items-center space-x-2">
-          <FaDollarSign className="text-green-500" />
-          <span>Price: Rs.{listing.price}</span>
-        </p>
-
-        <p className="flex items-center space-x-2">
-          <FaExchangeAlt className="text-yellow-500" />
-          <span><strong>Transaction Type:</strong> {listing.transaction_type}</span>
-        </p>
-
-        {listing.area && (
-          <p className="flex items-center space-x-2">
-            <FaRulerCombined className="text-blue-500" />
-            <span><strong>Area:</strong> {listing.area} sq mt</span>
-          </p>
-        )}
-
-        {listing.property_type && (
-          <p className="flex items-center space-x-2">
-            <FaCity className="text-orange-500" />
-            <span><strong>Property Type:</strong> {listing.property_type}</span>
-          </p>
-        )}
-
-        {listing.updated_at && (
-          <p className="flex items-center space-x-2">
-            <FaCalendarAlt className="text-gray-500" />
-            <span><strong>Last Modified:</strong> {new Date(listing.updated_at).toLocaleDateString()}</span>
-          </p>
-        )}
-
-{listing.category && (
-          <p className="flex items-center space-x-2">
-            <FaArchive className="text-gray-500" />
-            <span><strong>Category: </strong>{listing.category}</span>
-          </p>
-        )}
-      </div>
-
-  
-
-      {userPhone && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={userPhone} />}
-    </>
-  )}
-
- 
-</div>
+             <div className="space-y-6">
+             {activeTab === 'details' && (
+               <>
+                 {/* Category */}
+                 <CategorySection category={category} />
+           
+                 {/* Location */}
+                 <div className="flex items-center text-sm text-slate-300">
+                   <FaLocationArrow className="text-lg text-blue-400 mr-2" />
+                   <span>{listing.location}</span>
+                 </div>
+           
+                 {/* Property Details Card */}
+                 <div className="bg-white p-4 rounded-lg shadow-md space-y-3 border border-gray-200">
+                   <div className="flex items-center space-x-2 text-lg font-semibold text-green-600">
+                     <FaDollarSign />
+                     <span>Rs. {listing.price}</span>
+                   </div>
+           
+                   <div className="flex items-center space-x-2 text-gray-700">
+                     <FaExchangeAlt className="text-yellow-500" />
+                     <span><strong>Transaction:</strong> {listing.transaction_type}</span>
+                   </div>
+           
+                   {listing.area && (
+                     <div className="flex items-center space-x-2 text-gray-700">
+                       <FaRulerCombined className="text-blue-500" />
+                       <span><strong>Area:</strong> {listing.area} sq mt</span>
+                     </div>
+                   )}
+           
+                   {listing.property_type && (
+                     <div className="flex items-center space-x-2 text-gray-700">
+                       <FaCity className="text-orange-500" />
+                       <span><strong>Type:</strong> {listing.property_type}</span>
+                     </div>
+                   )}
+           
+                   {listing.category && (
+                     <div className="flex items-center space-x-2 text-gray-700">
+                       <FaArchive className="text-purple-500" />
+                       <span><strong>Category:</strong> {listing.category}</span>
+                     </div>
+                   )}
+           
+                   {listing.updated_at && (
+                     <div className="flex items-center space-x-2 text-gray-500 text-sm">
+                       <FaCalendarAlt />
+                       <span>Last updated: {new Date(listing.updated_at).toLocaleDateString()}</span>
+                     </div>
+                   )}
+                 </div>
+           
+                 {/* Phone Number Section */}
+                 {userPhone && (
+                   <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-4 rounded-lg shadow-lg mt-6 text-white flex items-center justify-between">
+                     <div className="flex items-center gap-3">
+                       <svg
+                         className="w-6 h-6 text-white animate-pulse"
+                         fill="none"
+                         stroke="currentColor"
+                         strokeWidth="2"
+                         viewBox="0 0 24 24"
+                       >
+                         <path
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    d="M3 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-.586 1.414l-1.293 1.293a16.02 16.02 0 006.586 6.586l1.293-1.293A2 2 0 0115 15h2a2 2 0 012 2v2a2 2 0 01-2 2h-.5C10.253 21 3 13.747 3 5.5V5z"
+  />
+                       </svg>
+                       <div>
+                         <p className="text-sm">Call the Property Owner</p>
+                         <p className="text-xl font-bold">{isLoggedIn ? userPhone : 'Login to view'}</p>
+                       </div>
+                     </div>
+                     {!isLoggedIn && (
+                       <a
+                         href="/login"
+                         className="bg-white text-blue-600 font-semibold px-4 py-2 rounded shadow hover:bg-gray-100"
+                       >
+                         Login
+                       </a>
+                     )}
+                   </div>
+                 )}
+               </>
+             )}
+           </div>
+           
 
            
             )}
@@ -278,6 +309,10 @@ const PropertyDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           </div>
 
           <NearbyProperties listings={nearbyListings} />
+
+
+          <LatestProfessionals />
+     
      
         </div>
       </div>

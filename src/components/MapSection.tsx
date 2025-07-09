@@ -30,16 +30,20 @@ const MapSection: React.FC<MapSectionProps> = ({ latitude, longitude }) => {
       geometry: new Point(coordinates),
     });
 
+    console.log('Lat:', latitude, 'Lon:', longitude);
+
+
     // Style the marker with an icon
     marker.setStyle(
       new Style({
         image: new Icon({
-          src: 'https://openlayers.org/en/v6.5.0/examples/data/icon.png', // Icon URL
-          anchor: [0.5, 1], // Adjust anchor point to center the icon
-          scale: 1, // Adjust icon size if necessary
+          src: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png', // ✅ Reliable icon
+          anchor: [0.5, 1],
+          scale: 1,
         }),
       })
     );
+    
 
     // Create a vector source and layer for the marker
     const vectorSource = new VectorSource({
