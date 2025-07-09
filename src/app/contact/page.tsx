@@ -22,7 +22,7 @@ export default function ContactUs() {
       </Head>
 
       <div className="bg-slate-800">
-        <div className="container mx-auto">
+        <div className="">
           <div className="md:flex justify-between items-start bg-slate-700 shadow-lg rounded-lg p-8">
             {/* Left column with contact details */}
             <div className="md:w-1/3 mb-8 md:mb-0 mt-4">
@@ -51,7 +51,7 @@ export default function ContactUs() {
         </div>
 
         {/* Google Maps Wrapper */}
-        <div className="container mx-auto">
+        <div className="">
           <div className="h-96 bg-slate-600 overflow-hidden shadow-lg">
             <iframe
               src={staticContactInfo.map_iframe}

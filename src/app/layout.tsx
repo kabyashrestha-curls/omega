@@ -5,6 +5,7 @@ import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
 import PropertyLinks from '@/components/PropertyLink';
 import { AnalyticsTracker } from '@/components/AnalyticsProvider';
+import PropertyReviewCTA from '@/components/PropertyReviewCTA';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -81,6 +82,7 @@ export default function RootLayout({
           <AnalyticsTracker />
           <main className="w-full bg-slate-100">{children}</main>
         </AuthProvider>
+      
         <Footer />
       </body>
     </html>

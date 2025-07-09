@@ -77,7 +77,7 @@ export default function UserList() {
     } else {
       params.delete('profession');
     }
-    router.push(`/professionals?${params.toString()}`);
+    router.push(`/profiles?${params.toString()}`);
   };
 
   return (
