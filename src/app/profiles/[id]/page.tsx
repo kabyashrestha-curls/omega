@@ -92,24 +92,24 @@ export default function UserProfileDetail({ params }: Props) {
 
   async function handleContactSubmit(e: React.FormEvent) {
     e.preventDefault();
-
+  
     if (!senderName.trim() || !senderEmail.trim() || !contactMessage.trim()) {
       setContactStatus("Please fill in all fields.");
       return;
     }
-
+  
     try {
       const res = await fetch("/api/send-contact-message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: id,
-          senderName,
-          senderEmail,
+          name: senderName,                  // ✅ must match what API expects
+          email: senderEmail,                // ✅ must match what API expects
           message: contactMessage,
+          recipientEmail: user?.email,       // ✅ pass recipient's email
         }),
       });
-
+  
       if (res.ok) {
         setContactStatus("Message sent successfully!");
         setSenderName("");
@@ -122,6 +122,7 @@ export default function UserProfileDetail({ params }: Props) {
       setContactStatus("Error sending message.");
     }
   }
+  
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
   if (error) return <div className="p-4 text-center text-red-600">{error}</div>;
