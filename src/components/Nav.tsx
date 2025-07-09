@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { FiSearch, FiPlus } from 'react-icons/fi';
 import { Audiowide } from "next/font/google";
-import { Black_Ops_One } from "next/font/google";
+import { Roboto } from "next/font/google";
 
-const blackOps = Black_Ops_One({ weight: "400", subsets: ["latin"] });
-const audiowide = Audiowide({ weight: "400", subsets: ["latin"] });
+const audiowide = Roboto({ weight: "500", subsets: ["latin"] });
+
 
 
 interface MenuItem {
@@ -25,9 +25,8 @@ interface MenuItem {
 // Define static menu items
 const staticMenuItems: MenuItem[] = [
   { id: 1, title: 'Home', url: '/', position: 1, parent_id: null, inactive: false },
-  { id: 2, title: 'Explore Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
-  { id: 3, title: 'Add Property', url: '/dashboard/add-property', position: 3, parent_id: null, inactive: false },
-
+  { id: 2, title: 'Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
+  { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
 ];
 

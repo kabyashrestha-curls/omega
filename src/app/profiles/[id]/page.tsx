@@ -1,6 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  PhoneIcon,
+  UserIcon,
+  EnvelopeIcon,
+  BriefcaseIcon,
+  SparklesIcon,
+  PaperAirplaneIcon,
+  UsersIcon
+} from "@heroicons/react/24/solid";
+
+import Link from "next/link";
+
 
 interface User {
   id: number;
@@ -129,58 +141,76 @@ export default function UserProfileDetail({ params }: Props) {
   if (!user) return <div className="p-4 text-center">No user data</div>;
 
   return (
-    <div className="max-w-full mx-auto  grid grid-cols-1 md:grid-cols-3  ">
-      {/* Left main area */}
-      <div className="md:col-span-2 bg-stone-100 p-6">
-        <div className="flex flex-col items-center">
+    <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 p-6 animate-fade-in">
+      {/* Left: Main profile */}
+      <div className="md:col-span-2 backdrop-blur-md bg-white/70 rounded-xl shadow-lg p-8">
+        <div className="flex flex-col items-center text-center">
           <img
             src={user.profile_image_url || "/uploads/user_nopic.jpg"}
             alt={`${user.name} profile`}
-            className="w-32 h-32 rounded-full object-cover mb-4"
+            className="w-36 h-36 rounded-full object-cover border-4 border-blue-500 shadow-md transition hover:scale-105"
           />
-          <h1 className="text-3xl font-bold">{user.name}</h1>
-          {user.profession && <p className="text-gray-600 mt-1">{user.profession}</p>}
-          {user.ktmcoins !== undefined && (
-            <p className="mt-2 text-blue-600 font-semibold">KTM Coins: {user.ktmcoins}</p>
+          <h1 className="text-4xl font-extrabold text-gray-900 mt-4 flex items-center gap-2">
+           
+            {user.name}
+          </h1>
+          {user.profession && (
+            <p className="mt-1 text-lg text-blue-800 flex items-center gap-2">
+              <BriefcaseIcon className="w-5 h-5" />
+              {user.profession}
+            </p>
           )}
-          {user.email && <p className="mt-2 text-gray-700">Email: {user.email}</p>}
-          {isLoggedIn && user.phone ? (
-            <p className="mt-1 text-gray-700">Phone: {user.phone}</p>
-          ) : (
-            <p className="mt-1 text-gray-500 italic">Please login to view phone number</p>
-          )}
+      
         </div>
-
+  
         {user.bio && (
-          <div className="mt-6">
-            <h2 className="text-xl font-semibold">Bio</h2>
-            <p className="whitespace-pre-line mt-2">{user.bio}</p>
+          <div className="mt-8">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">Bio</h2>
+            <p className="whitespace-pre-line text-gray-700 text-lg leading-relaxed">
+              {user.bio}
+            </p>
           </div>
         )}
       </div>
-
-      {/* Right sidebar */}
-      <aside className="bg-stone-200 p-6">
-        {/* Contact form */}
-        <section className="mb-8">
-          <h3 className="text-xl font-semibold mb-4">Contact {user.name}</h3>
-          <form onSubmit={handleContactSubmit}>
+  
+      {/* Right: Sidebar */}
+      <aside className="bg-gradient-to-b from-blue-100 via-white to-blue-50 p-6 rounded-xl shadow-xl space-y-8">
+        {/* Contact Info */}
+        <div>
+          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <PhoneIcon className="w-5 h-5 text-blue-700" />
+            Call
+          </h3>
+          {isLoggedIn && user.phone ? (
+            <p className="text-gray-800">{user.phone}</p>
+          ) : (
+            <p className="text-sm text-gray-500 italic">Please login to view phone number</p>
+          )}
+        </div>
+  
+        {/* Contact Form */}
+        <div>
+          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <EnvelopeIcon className="w-5 h-5 text-blue-700" />
+            Send a message to {user.name}
+          </h3>
+          <form onSubmit={handleContactSubmit} className="space-y-3">
             <input
               type="text"
               placeholder="Your Name"
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
-              className="w-full mb-2 p-2 border rounded-md"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
             />
             <input
               type="email"
               placeholder="Your Email"
               value={senderEmail}
               onChange={(e) => setSenderEmail(e.target.value)}
-              className="w-full mb-2 p-2 border rounded-md"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
             />
             <textarea
-              className="w-full p-2 border rounded-md"
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
               placeholder="Write your message here..."
               value={contactMessage}
               onChange={(e) => setContactMessage(e.target.value)}
@@ -188,41 +218,51 @@ export default function UserProfileDetail({ params }: Props) {
             />
             <button
               type="submit"
-              className="mt-2 w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700"
+              className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition flex justify-center items-center gap-2"
             >
+              <PaperAirplaneIcon className="w-5 h-5" />
               Send Message
             </button>
           </form>
           {contactStatus && (
-            <p className="mt-2 text-sm text-gray-700">{contactStatus}</p>
+            <p className="mt-2 text-sm text-blue-600">{contactStatus}</p>
           )}
-        </section>
-
-        {/* Similar professionals */}
-        <section>
-          <h3 className="text-xl font-semibold mb-4">Similar Professionals</h3>
+        </div>
+  
+        {/* Similar Professionals */}
+        <div>
+          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <UsersIcon className="w-5 h-5 text-blue-700" />
+            Similar Professionals
+          </h3>
           {similarUsers.length > 0 ? (
-            <ul className="space-y-4 max-h-64 overflow-y-auto">
-              {similarUsers.map((simUser) => (
-                <li key={simUser.id} className="flex items-center space-x-4">
-                  <img
-                    src={simUser.profile_image_url || "/uploads/user_nopic.jpg"}
-                    alt={simUser.name}
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                  <div>
-                    <p className="font-medium">{simUser.name}</p>
-                    {simUser.profession && (
-                      <p className="text-sm text-gray-600">{simUser.profession}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-gray-600">No similar professionals found.</p>
-          )}
-        </section>
+  <ul className="space-y-4 max-h-64 overflow-y-auto pr-2">
+    {similarUsers.map((simUser) => (
+      <li key={simUser.id}>
+        <Link
+          href={`/profiles/${simUser.id}`}
+          className="flex items-center gap-4 hover:bg-blue-50 p-2 rounded-md transition"
+        >
+          <img
+            src={simUser.profile_image_url || "/uploads/user_nopic.jpg"}
+            alt={simUser.name}
+            className="w-12 h-12 rounded-full object-cover border border-blue-200"
+          />
+          <div>
+            <p className="font-medium text-gray-900">{simUser.name}</p>
+            {simUser.profession && (
+              <p className="text-sm text-gray-600">{simUser.profession}</p>
+            )}
+          </div>
+        </Link>
+      </li>
+    ))}
+  </ul>
+) : (
+  <p className="text-gray-500">No similar professionals found.</p>
+)}
+
+        </div>
       </aside>
     </div>
   );

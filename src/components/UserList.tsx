@@ -52,7 +52,7 @@ export default function UserList() {
 
   return (
     <div className="max-w-full mx-auto p-4 bg-stone-200 min-h-screen">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800">All Users</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">All Professionals</h2>
 
       {/* Search and Filter */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
