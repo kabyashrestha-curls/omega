@@ -23,7 +23,7 @@ const getUserById = async (req: NextApiRequest, res: NextApiResponse) => {
     const client = await pool.connect();
 
     const result = await client.query(
-      `SELECT id, name, profession, bio, profile_image_url, phone FROM users WHERE id = $1`,
+      `SELECT id, name, profession, bio, profile_image_url, phone, email FROM users WHERE id = $1`,
       [id]
     );
 
