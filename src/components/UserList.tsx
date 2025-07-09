@@ -29,7 +29,7 @@ export default function UserList() {
     const fetchUsers = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get('/api/get-all-user', {
+        const res = await axios.get('/api/get-all-professionals', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         setUsers(res.data);

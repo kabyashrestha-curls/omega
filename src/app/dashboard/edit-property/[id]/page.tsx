@@ -60,7 +60,7 @@ const EditListing: React.FC = () => {
   const fetchListing = async (listingId: string, token: string) => {
     setIsLoading(true);
     try {
-      const res = await fetch(`/api/get-property/${listingId}`, {
+      const res = await fetch(`/api/get-my-property/${listingId}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
