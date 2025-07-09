@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import { AuthProvider } from "@/context/AuthContext";
 
-import RealEstateHero from "@/components/RealEstateHero";
+import RealEstateHero from "@/components/RealEstateHeroMonsoon";
 
 export default function Home() {
   return (

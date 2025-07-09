@@ -1,85 +1,84 @@
-import React from 'react';
-import Head from 'next/head';
+// app/properties/[slug]/layout.tsx
 
-// Utility function to convert a slug to camel case
-function toCamelCase(text: string): string {
-  if (!text) return ''; // Safely handle undefined or null text
-  return text
-    .split('-') // Split slug into words by hyphen
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize each word
-    .join(' '); // Join them back with spaces
+import Head from 'next/head';
+import React from 'react';
+
+// Helper to convert slug to a readable title
+function toTitleCase(slug: string): string {
+  return slug
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 }
 
-// Default fallback values
-const DEFAULT_IMAGE = 'https://www.ktmguide.com.np/static/images/og-image.jpg';
-const DEFAULT_DESCRIPTION = 'Explore the best attractions in Nepal with Ktmguide - Rewarding Journeys.';
+// Fallback values
+const DEFAULT_IMAGE = 'https://omegarealhomes.com/uploads/default-property.jpg';
+const DEFAULT_DESCRIPTION = 'Discover homes, lands, and real estate services in Nepal. Omega Real Homes makes buying and selling simple and free.';
 
-// Fetch dynamic content (image and description) from the API
-async function fetchDynamicContent(slug: string): Promise<{ imageUrl: string | null; description: string | null }> {
+// Fetch metadata from backend API
+async function fetchPropertyMeta(slug: string): Promise<{
+  title?: string;
+  description?: string;
+  image?: string;
+}> {
   try {
-    const response = await fetch(`https://www.ktmguide.com.np/api/get-dynamic-image?slug=${slug}`);
-    const data = await response.json();
-    if (response.ok) {
-      console.log('Fetched dynamic content:', data); // Log dynamic content for debugging
-      return {
-        imageUrl: data.imageUrl || null,
-        description: data.description || null,
-      };
-    } else {
-      console.error('Error fetching dynamic content:', data.error || 'Unknown error');
-      return { imageUrl: null, description: null };
-    }
-  } catch (error) {
-    console.error('Error fetching dynamic content:', error);
-    return { imageUrl: null, description: null };
+    const res = await fetch(`https://omegarealhomes.com/api/property-meta?slug=${slug}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error('Failed to fetch');
+    const data = await res.json();
+    return {
+      title: data.title,
+      description: data.description,
+      image: data.image,
+    };
+  } catch (err) {
+    console.error(`Error fetching metadata for ${slug}:`, err);
+    return {};
   }
 }
 
-// Layout component with dynamic description and image (with structured data)
-export default async function Layout({
+export default async function PropertyLayout({
   children,
-  params, // params are automatically passed in for dynamic routes
+  params,
 }: {
   children: React.ReactNode;
   params: { slug: string };
 }) {
   const { slug } = params;
-  const dynamicTitle = toCamelCase(slug);
+  const { title, description, image } = await fetchPropertyMeta(slug);
+  const finalTitle = title || toTitleCase(slug);
+  const finalDescription = description || DEFAULT_DESCRIPTION;
+  const finalImage = image || DEFAULT_IMAGE;
+  const pageUrl = `https://omegarealhomes.com/properties/${slug}`;
 
-  // Fetch dynamic content
-  const dynamicContent = await fetchDynamicContent(slug);
-  const description = dynamicContent.description || DEFAULT_DESCRIPTION;
-  const imageUrl = dynamicContent.imageUrl || DEFAULT_IMAGE;
-
-  // Dynamically generate JSON-LD using existing variables
+  // Schema.org structured data
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'TouristAttraction',
-    name: dynamicTitle,
-    description,
-    image: imageUrl,
-    url: `https://www.ktmguide.com.np/${slug}`,
+    '@type': 'Residence',
+    name: finalTitle,
+    description: finalDescription,
+    image: finalImage,
+    url: pageUrl,
   };
 
   return (
     <>
       <Head>
-        <title>{dynamicTitle}</title>
-        <meta name="description" content={description} key="desc" />
-        {/* Open Graph */}
-        <meta property="og:title" content={dynamicTitle} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={`https://www.ktmguide.com.np/${slug}`} />
-        <meta property="og:image" content={imageUrl} />
-        {/* Twitter */}
-        <meta name="twitter:title" content={dynamicTitle} />
-        <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={imageUrl} />
+        <title>{finalTitle}</title>
+        <meta name="description" content={finalDescription} />
+        <meta property="og:title" content={finalTitle} />
+        <meta property="og:description" content={finalDescription} />
+        <meta property="og:image" content={finalImage} />
+        <meta property="og:url" content={pageUrl} />
+        <meta name="twitter:title" content={finalTitle} />
+        <meta name="twitter:description" content={finalDescription} />
+        <meta name="twitter:image" content={finalImage} />
       </Head>
 
-      <div className="child-layout-wrapper bg-gray-50">
+      {/* Main content */}
+      <div className="bg-white text-gray-800">
         {children}
-
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -87,40 +86,4 @@ export default async function Layout({
       </div>
     </>
   );
-}
-
-// Dynamic metadata generation (outside the Layout component)
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const slug = params.slug || ''; // Default to empty string if slug is missing
-  const dynamicTitle = toCamelCase(slug); // Convert slug to title
-
-  // Fetch dynamic content
-  const dynamicContent = await fetchDynamicContent(slug);
-  const dynamicImage = dynamicContent.imageUrl || DEFAULT_IMAGE;
-  const dynamicDescription = dynamicContent.description || DEFAULT_DESCRIPTION;
-
-  return {
-    title: dynamicTitle,
-    description: dynamicDescription,
-    openGraph: {
-      title: dynamicTitle,
-      description: dynamicDescription,
-      type: 'website',
-      url: `https://www.ktmguide.com.np/${slug}`,
-      images: [
-        {
-          url: dynamicImage,
-          width: 1200,
-          height: 630,
-          alt: `${dynamicTitle} - Ktmguide`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: dynamicTitle,
-      description: dynamicDescription,
-      images: [dynamicImage],
-    },
-  };
 }

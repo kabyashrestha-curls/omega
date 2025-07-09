@@ -1,7 +1,9 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 interface User {
   id: number;
@@ -19,11 +21,22 @@ export default function UserList() {
   const [professionFilter, setProfessionFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
+  const searchParams = useSearchParams()!;
+  const router = useRouter();
+
   const professions = [
     'Agent', 'Amin', 'Engineer', 'Electrician', 'Plumber',
     'Painter', 'Carpenter', 'Mason', 'Welder', 'Loader',
     'Driver', 'Others'
   ];
+
+  // Read URL params (e.g. ?profession=Plumber) on first render
+  useEffect(() => {
+    const professionFromQuery = searchParams.get('profession');
+    if (professionFromQuery) {
+      setProfessionFilter(professionFromQuery);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -44,11 +57,28 @@ export default function UserList() {
   }, []);
 
   const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(search.toLowerCase()) ||
-                          user.profession?.toLowerCase().includes(search.toLowerCase());
-    const matchesProfession = professionFilter ? user.profession === professionFilter : true;
+    const matchesSearch =
+      user.name.toLowerCase().includes(search.toLowerCase()) ||
+      user.profession?.toLowerCase().includes(search.toLowerCase());
+
+    const matchesProfession = professionFilter
+      ? user.profession === professionFilter
+      : true;
+
     return matchesSearch && matchesProfession;
   });
+
+  // Update URL when profession filter changes
+  const handleProfessionChange = (value: string) => {
+    setProfessionFilter(value);
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) {
+      params.set('profession', value);
+    } else {
+      params.delete('profession');
+    }
+    router.push(`/professionals?${params.toString()}`);
+  };
 
   return (
     <div className="max-w-full mx-auto p-4 bg-stone-200 min-h-screen">
@@ -65,12 +95,14 @@ export default function UserList() {
         />
         <select
           value={professionFilter}
-          onChange={(e) => setProfessionFilter(e.target.value)}
+          onChange={(e) => handleProfessionChange(e.target.value)}
           className="w-full md:w-1/3 p-2 border border-gray-300 rounded"
         >
           <option value="">All Professions</option>
-          {professions.map(prof => (
-            <option key={prof} value={prof}>{prof}</option>
+          {professions.map((prof) => (
+            <option key={prof} value={prof}>
+              {prof}
+            </option>
           ))}
         </select>
       </div>
@@ -80,8 +112,8 @@ export default function UserList() {
 
       {/* User Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredUsers.map(user => (
-          <Link key={user.id} href={`/profiles/${user.id}`} passHref>
+        {filteredUsers.map((user) => (
+          <Link key={user.id} href={`/profiles/${user.id}`}>
             <div className="bg-white rounded shadow p-4 hover:shadow-lg transition cursor-pointer">
               <img
                 src={user.profile_image_url || '/uploads/user_nopic.jpg'}
@@ -91,9 +123,7 @@ export default function UserList() {
               <h3 className="text-lg font-semibold text-gray-800">{user.name}</h3>
               {user.profession && <p className="text-sm text-gray-600">{user.profession}</p>}
               {user.bio && (
-                <p className="text-sm text-gray-700 mt-1 line-clamp-3">
-                  {user.bio}
-                </p>
+                <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>
               )}
             </div>
           </Link>
