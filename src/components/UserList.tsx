@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import Link from 'next/link';
 
 interface User {
   id: number;
@@ -9,7 +10,6 @@ interface User {
   phone?: string;
   profession?: string;
   bio?: string;
-  ktmcoins?: number;
   profile_image_url?: string;
 }
 
@@ -30,9 +30,7 @@ export default function UserList() {
       try {
         const token = localStorage.getItem('token');
         const res = await axios.get('/api/get-all-user', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         setUsers(res.data);
       } catch (error) {
@@ -53,7 +51,7 @@ export default function UserList() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto p-4">
+    <div className="max-w-full mx-auto p-4 bg-stone-200 min-h-screen">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">All Users</h2>
 
       {/* Search and Filter */}
@@ -83,21 +81,22 @@ export default function UserList() {
       {/* User Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredUsers.map(user => (
-          <div key={user.id} className="bg-white rounded shadow p-4">
-            <img
-              src={user.profile_image_url || '/uploads/user_nopic.jpg'}
-              alt={user.name}
-              className="w-20 h-20 rounded-full object-cover mb-2"
-            />
-            <h3 className="text-lg font-semibold">{user.name}</h3>
-            {user.profession && <p className="text-sm text-gray-600">{user.profession}</p>}
-            {user.bio && <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>}
-            {user.ktmcoins !== undefined && (
-              <p className="text-sm text-yellow-600 mt-2 font-medium">
-                KTM Coins: {user.ktmcoins}
-              </p>
-            )}
-          </div>
+          <Link key={user.id} href={`/profiles/${user.id}`} passHref>
+            <div className="bg-white rounded shadow p-4 hover:shadow-lg transition cursor-pointer">
+              <img
+                src={user.profile_image_url || '/uploads/user_nopic.jpg'}
+                alt={user.name}
+                className="w-20 h-20 rounded-full object-cover mb-2"
+              />
+              <h3 className="text-lg font-semibold text-gray-800">{user.name}</h3>
+              {user.profession && <p className="text-sm text-gray-600">{user.profession}</p>}
+              {user.bio && (
+                <p className="text-sm text-gray-700 mt-1 line-clamp-3">
+                  {user.bio}
+                </p>
+              )}
+            </div>
+          </Link>
         ))}
       </div>
 
