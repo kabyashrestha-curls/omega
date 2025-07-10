@@ -1,3 +1,5 @@
 User-agent: *
-Disallow: /api/  # Prevent crawling of your API routes
+Disallow: /api/
 Allow: /
+
+Sitemap: https://omegarealhomes.com/sitemap.xml
