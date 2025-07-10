@@ -7,21 +7,21 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
   try {
     // Fetch all listings from your database
-    const result = await query('SELECT slug, updated_at FROM lists');
+    const result = await query('SELECT slug, updated_at FROM properties');
     const listings = result.rows;
 
     // Generate the XML for the sitemap
-    const baseUrl = 'https://www.ktmguide.com.np';
+    const baseUrl = 'https://omegarealhomes.com';
 
     if (listings.length === 0) {
-      res.status(404).send('No listings found');
+      res.status(404).send('No properties found');
       return;
     }
 
     const sitemapEntries = listings
       .map(listing => `
         <url>
-          <loc>${baseUrl}/lists/${listing.slug}</loc>
+          <loc>${baseUrl}/properties/${listing.slug}</loc>
           <lastmod>${listing.updated_at ? new Date(listing.updated_at).toISOString() : new Date().toISOString()}</lastmod>
           <changefreq>weekly</changefreq>
           <priority>0.8</priority>
