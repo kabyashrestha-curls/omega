@@ -35,7 +35,7 @@ const getListBySlug = async (req: NextApiRequest, res: NextApiResponse) => {
     client.release();
 
     // Log the raw database result for debugging purposes
-    console.log('Raw result from database:', result.rows);
+   // console.log('Raw result from database:', result.rows);
 
     if (result.rows.length > 0) {
       const listing = result.rows[0];

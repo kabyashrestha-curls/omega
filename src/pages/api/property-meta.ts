@@ -1,16 +1,12 @@
-// pages/api/property-meta.ts 
-
 import { NextApiRequest, NextApiResponse } from 'next';
-import { query } from '../../lib/db'; // Your custom DB query function
+import { query } from '../../lib/db';
 
-// Sanitize HTML and truncate text safely
+const BASE_URL = 'https://omegarealhomes.com';
+
+// Sanitize HTML and truncate
 function sanitizeAndTruncate(description: string, maxLength: number): string {
   if (!description) return '';
-
-  // Remove HTML tags and trim whitespace
   const plainText = description.replace(/<\/?[^>]+(>|$)/g, '').trim();
-
-  // Truncate and add ellipsis if longer than maxLength
   return plainText.length > maxLength
     ? plainText.slice(0, maxLength).trim() + '...'
     : plainText;
@@ -24,7 +20,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    // Query the DB for the property by slug
     const result = await query(
       `SELECT images, description FROM properties WHERE slug = $1 LIMIT 1`,
       [slug]
@@ -34,14 +29,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(404).json({ error: 'No matching slug found' });
     }
 
-    const { image_urls: imageUrls, description } = result.rows[0];
+    const { images, description } = result.rows[0];
 
-    // Sanitize & truncate description to 160 chars max
+   
+
+    // Since images is jsonb, it should already be an array
+    const imagesArray: string[] = Array.isArray(images) ? images : [];
+
     const sanitizedDescription = sanitizeAndTruncate(description, 160);
 
-    // Return first image (if exists) and sanitized description
+    const imageUrl = imagesArray.length > 0 ? imagesArray[0] : null;
+
     res.status(200).json({
-      imageUrl: imageUrls && imageUrls.length > 0 ? imageUrls[0] : null,
+      imageUrl,
       description: sanitizedDescription || null,
     });
   } catch (error) {

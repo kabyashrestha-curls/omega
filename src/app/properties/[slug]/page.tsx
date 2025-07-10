@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import PropertyDetail from '../../../components/PropertyDetail';
 
 const BASE_URL = 'https://omegarealhomes.com';
-const DEFAULT_IMAGE = `${BASE_URL}/uploads/default-property.jpg`;
+const DEFAULT_IMAGE = `${BASE_URL}/uploads/omega-realestate.png`;
 const DEFAULT_DESCRIPTION =
   'Discover homes, lands, and real estate services in Nepal. Omega Real Homes makes buying and selling simple and free.';
 
@@ -20,6 +20,10 @@ async function fetchPropertyMeta(slug: string) {
     });
     if (!res.ok) throw new Error('Invalid response');
     return await res.json();
+
+
+
+
   } catch (err) {
     console.error('Error fetching metadata:', err);
     return null;
@@ -37,7 +41,10 @@ export async function generateMetadata({
 
   const title = data?.title || toTitleCase(slug);
   const description = data?.description || DEFAULT_DESCRIPTION;
-  const image = data?.image || DEFAULT_IMAGE;
+  const image = data?.imageUrl || DEFAULT_IMAGE;
+
+ 
+
 
   return {
     title,
