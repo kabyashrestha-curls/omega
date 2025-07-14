@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 interface ImageUploaderProps {
   images: File[];
   setImages: React.Dispatch<React.SetStateAction<File[]>>;
-  imagePreviews: { [key: string]: string };
+  imagePreviews: { [key: string]: string }; // Store previews by file name
   setImagePreviews: React.Dispatch<React.SetStateAction<{ [key: string]: string }>>;
 }
 
@@ -16,112 +16,123 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
 
+  // Remove an image and its progress at the specified index
   const removeImage = (index: number) => {
     const imageToRemove = images[index];
     const newImages = images.filter((_, i) => i !== index);
+
+    // Create a new preview object without the removed image's preview
     const newPreviews = { ...imagePreviews };
     delete newPreviews[imageToRemove.name];
-    const newProgress = { ...uploadProgress };
-    delete newProgress[imageToRemove.name];
 
     setImages(newImages);
     setImagePreviews(newPreviews);
+
+    // Remove progress tracking for the removed file
+    const newProgress = { ...uploadProgress };
+    delete newProgress[imageToRemove.name];
     setUploadProgress(newProgress);
   };
 
+  // Handle image upload with progress tracking
   const uploadImage = async (file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
-
+    formData.append('file', file); // Change 'image' to 'file'
+  
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/upload-image');
-
+  
+    // Track upload progress
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         const progress = (event.loaded / event.total) * 100;
-        setUploadProgress((prev) => ({
-          ...prev,
+        setUploadProgress((prevProgress) => ({
+          ...prevProgress,
           [file.name]: progress,
         }));
       }
     };
-
+  
     xhr.onload = () => {
-      if (xhr.status !== 200) {
+      if (xhr.status === 200) {
+        setImages((prevImages) => [...prevImages, file]);
+      } else {
         console.error('Failed to upload image');
       }
     };
-
+  
     xhr.onerror = () => {
       console.error('Error uploading image');
     };
-
+  
     xhr.send(formData);
   };
 
-  const handleHEICPreview = async (file: File): Promise<{ previewURL: string; convertedFile: File } | null> => {
-    const isHEIC =
-      file.type === 'image/heic' ||
-      file.type === 'image/heif' ||
-      file.name.toLowerCase().endsWith('.heic') ||
-      file.name.toLowerCase().endsWith('.heif');
-
-    if (isHEIC) {
+  // Convert HEIC files to a supported format (e.g., JPEG/PNG)
+  const handleHEICPreview = async (file: File) => {
+    if (file.type === 'image/heic' || file.type === 'image/heif') {
       try {
         const { default: heic2any } = await import('heic2any');
-        const result = await heic2any({ blob: file, toType: 'image/jpeg' });
-        const newName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
-
-        const blob = Array.isArray(result) ? result[0] : result;
-        const previewURL = URL.createObjectURL(blob);
-        const convertedFile = new File([blob], newName, {
-          type: 'image/jpeg',
-          lastModified: Date.now(),
-        });
-
+        const heicFiles = await heic2any({ blob: file, toType: 'image/jpeg' });
+  
+        // Check if heicFiles is an array, then access the first item
+        if (Array.isArray(heicFiles)) {
+          const previewURL = URL.createObjectURL(heicFiles[0]);
+  
+          // Convert the Blob to a File object with a name and lastModified date
+          const convertedFile = new File([heicFiles[0]], file.name, { type: 'image/jpeg', lastModified: Date.now() });
+  
+          return { previewURL, convertedFile };
+        }
+  
+        // If it's not an array, it must be a single Blob
+        const previewURL = URL.createObjectURL(heicFiles);
+        const convertedFile = new File([heicFiles], file.name, { type: 'image/jpeg', lastModified: Date.now() });
+  
         return { previewURL, convertedFile };
       } catch (error) {
         console.error('Error converting HEIC file:', error);
-        return null;
       }
     }
-
-    const previewURL = URL.createObjectURL(file);
-    return { previewURL, convertedFile: file };
+    return { previewURL: URL.createObjectURL(file), convertedFile: file }; // For non-HEIC files, return the default object URL and file
   };
+  
 
+  // Handle adding new images and previews
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
+    const newFiles = files.filter(file => !images.some(image => image.name === file.name));
+
+    // Generate previews and upload each file
     const newPreviews: { [key: string]: string } = {};
 
-    for (const file of files) {
-      const result = await handleHEICPreview(file);
-      if (!result) continue;
+    for (const file of newFiles) {
+      const { previewURL, convertedFile } = await handleHEICPreview(file);
+      newPreviews[file.name] = previewURL;
 
-      const { previewURL, convertedFile } = result;
-
-      // Prevent duplicates *after* conversion
-      if (images.some(img => img.name === convertedFile.name)) continue;
-
-      newPreviews[convertedFile.name] = previewURL;
-      setImages((prev) => [...prev, convertedFile]);
+      // Upload the converted file, not the original
       uploadImage(convertedFile);
     }
 
     setImagePreviews((prev) => ({ ...prev, ...newPreviews }));
   };
 
+  // Handle the start of dragging
   const handleDragStart = (index: number) => setDragIndex(index);
 
+  // Handle dropping an image into a new position
   const handleDrop = (index: number) => {
     if (dragIndex === null) return;
-    const reordered = [...images];
-    const [dragged] = reordered.splice(dragIndex, 1);
-    reordered.splice(index, 0, dragged);
-    setImages(reordered);
+
+    const reorderedImages = [...images];
+    const [draggedImage] = reorderedImages.splice(dragIndex, 1);
+    reorderedImages.splice(index, 0, draggedImage);
+
+    setImages(reorderedImages);
     setDragIndex(null);
   };
 
+  // Clean up object URLs on unmount or preview change
   useEffect(() => {
     return () => {
       Object.values(imagePreviews).forEach((preview) => {
@@ -132,7 +143,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   return (
     <div className="flex flex-col space-y-2">
-      <label className="block text-lg font-medium text-gray-700" htmlFor="images">
+      <label className="block text-lg font-medium  text-gray-700" htmlFor="images">
         Add Images
       </label>
       <input
