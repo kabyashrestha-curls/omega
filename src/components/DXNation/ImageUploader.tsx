@@ -48,7 +48,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
         const progress = (event.loaded / event.total) * 100;
         setUploadProgress((prevProgress) => ({
           ...prevProgress,
-          [file.name]: progress,
+          [`${file.name}`]: progress
+
         }));
       }
     };
@@ -118,12 +119,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
     for (const file of newFiles) {
       const { previewURL, convertedFile } = await handleHEICPreview(file);
     
-      // Use convertedFile's name for preview and upload
+      if (!convertedFile) continue;
+    
       newPreviews[convertedFile.name] = previewURL;
     
-      uploadImage(convertedFile);
-      setImages((prevImages) => [...prevImages, convertedFile]);
+      setImages((prevImages) => [...prevImages, convertedFile]); // ✅ push converted image
+      uploadImage(convertedFile); // ✅ upload converted file
     }
+    
     
 
     setImagePreviews((prev) => ({ ...prev, ...newPreviews }));
