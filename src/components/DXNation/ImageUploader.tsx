@@ -55,7 +55,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   
     xhr.onload = () => {
       if (xhr.status === 200) {
-        setImages((prevImages) => [...prevImages, file]);
+       
       } else {
         console.error('Failed to upload image');
       }
@@ -75,27 +75,36 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
         const { default: heic2any } = await import('heic2any');
         const heicFiles = await heic2any({ blob: file, toType: 'image/jpeg' });
   
-        // Check if heicFiles is an array, then access the first item
+        const newName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+  
         if (Array.isArray(heicFiles)) {
           const previewURL = URL.createObjectURL(heicFiles[0]);
-  
-          // Convert the Blob to a File object with a name and lastModified date
-          const convertedFile = new File([heicFiles[0]], file.name, { type: 'image/jpeg', lastModified: Date.now() });
-  
+          const convertedFile = new File(
+            [heicFiles[0]],
+            newName,
+            { type: 'image/jpeg', lastModified: Date.now() }
+          );
           return { previewURL, convertedFile };
         }
   
-        // If it's not an array, it must be a single Blob
         const previewURL = URL.createObjectURL(heicFiles);
-        const convertedFile = new File([heicFiles], file.name, { type: 'image/jpeg', lastModified: Date.now() });
-  
+        const convertedFile = new File(
+          [heicFiles],
+          newName,
+          { type: 'image/jpeg', lastModified: Date.now() }
+        );
         return { previewURL, convertedFile };
       } catch (error) {
         console.error('Error converting HEIC file:', error);
       }
     }
-    return { previewURL: URL.createObjectURL(file), convertedFile: file }; // For non-HEIC files, return the default object URL and file
+  
+    return {
+      previewURL: URL.createObjectURL(file),
+      convertedFile: file,
+    };
   };
+  
   
 
   // Handle adding new images and previews
@@ -108,11 +117,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     for (const file of newFiles) {
       const { previewURL, convertedFile } = await handleHEICPreview(file);
-      newPreviews[file.name] = previewURL;
-
-      // Upload the converted file, not the original
+    
+      // Use convertedFile's name for preview and upload
+      newPreviews[convertedFile.name] = previewURL;
+    
       uploadImage(convertedFile);
+      setImages((prevImages) => [...prevImages, convertedFile]);
     }
+    
 
     setImagePreviews((prev) => ({ ...prev, ...newPreviews }));
   };
