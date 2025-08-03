@@ -1,7 +1,14 @@
-module.exports = { 
-	reactStrictMode: true, 
-	eslint: { 
-	  ignoreDuringBuilds: true, 
+const withPWA = require('next-pwa')({
+	dest: 'public',
+	disable: process.env.NODE_ENV === 'development', // disables PWA in dev automatically
+	register: true,
+	skipWaiting: true,
+  });
+  
+  module.exports = withPWA({
+	reactStrictMode: true,
+	eslint: {
+	  ignoreDuringBuilds: true,
 	},
 	images: {
 	  remotePatterns: [
@@ -56,13 +63,13 @@ module.exports = {
 	  return [
 		{
 		  source: '/sitemap.xml',
-		  destination: '/api/sitemap.xml', // Redirects to your API route
+		  destination: '/api/sitemap.xml',
 		},
 		{
 		  source: '/robots.txt',
-		  destination: '/api/robots.txt', // Redirects to your API route
+		  destination: '/api/robots.txt',
 		},
 	  ];
 	},
-  };
+  });
   
