@@ -37,7 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           from: process.env.SMTP_USER,
           to: email,
           subject: 'Email Verification',
-          text: `Hello ${existingUser.name},\n\nIt looks like you have already registered but haven't verified your email. Please verify your email by clicking the link: \nhttps://omegarealhomes.com/verify-email?token=${verificationToken}\n\nThank you.`,
+          text: `Hello ${existingUser.name},\n\nIt looks like you have already registered but haven't verified your email. Please verify your email by clicking the link: \nhttps://omegarealhomes.com/verify-email?token=${verificationToken}\n\nThank you!`,
         };
         await transporter.sendMail(mailOptions);
 
@@ -66,7 +66,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       from: process.env.SMTP_USER,
       to: email,
       subject: 'Email Verification',
-      text: `Hello ${name},\n\nThank you for registering. Please verify your email by clicking the link: \nhttps://ktmguide.com.np/verify-email?token=${verificationToken}\n\nThank you!`,
+      text: `Hello ${name},\n\nThank you for registering. Please verify your email by clicking the link: \nhttps://omegarealhomes.com/verify-email?token=${verificationToken}\n\nThank you!`,
     };
     await transporter.sendMail(mailOptions);
 
