@@ -19,7 +19,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const mailOptions = {
       from: email,
       to: recipientEmail,
-      cc: 'nabin@curllabs.com', // Send a copy to nabin@curllabs.com
+      cc: 'system@curllabs.com', // Send a copy to nabin@curllabs.com
       subject: `Contact Form Submission from ${name}`,
       text: message,
     };

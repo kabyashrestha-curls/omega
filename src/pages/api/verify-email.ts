@@ -42,7 +42,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const mailOptions = {
       from: process.env.SMTP_USER,
       to: decoded.email,
-      subject: 'Welcome to Ktmguide',
+      subject: 'Welcome to Omega Real Homes',
       text: `Hello ${userName}!\n\nThank you for verifying your email address. We're glad to have you on board!\n\nBest regards,\nYour Company Name`,
       html: `<p>Hello ${userName}!</p><p>Thank you for verifying your email address. We're glad to have you on board!</p><p>Best regards,<br>Ktmguide</p>`,
     };

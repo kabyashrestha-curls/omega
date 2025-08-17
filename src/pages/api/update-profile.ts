@@ -4,28 +4,26 @@ import { query } from '../../lib/dbs';
 import bcrypt from 'bcrypt';
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
-
+import fs from 'fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 
-// Configure multer to handle file uploads
+// Multer config
 const storage = multer.memoryStorage();
 const upload = multer({
   storage,
   limits: {
-    fieldSize: 25 * 1024 * 1024, // 25MB field size limit
+    fieldSize: 25 * 1024 * 1024, // 25MB
   },
 });
-const uploadMiddleware = upload.single('profilePicture'); // Expect the file to be named "profilePicture"
+const uploadMiddleware = upload.single('profilePicture');
 
-// Extend NextApiRequest type to include file property
 interface NextApiRequestWithFile extends NextApiRequest {
-  file: Express.Multer.File;
+  file?: Express.Multer.File;
 }
 
 export const config = {
   api: {
-    bodyParser: false, // Disable default body parser to allow multer to handle FormData
+    bodyParser: false,
   },
 };
 
@@ -42,71 +40,75 @@ const runMiddleware = (req: NextApiRequest, res: NextApiResponse, fn: any) => {
 
 export default async function handler(req: NextApiRequestWithFile, res: NextApiResponse) {
   if (req.method !== 'PUT') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Only PUT method is allowed' });
   }
 
   const authHeader = req.headers.authorization;
   if (!authHeader) {
-    return res.status(401).json({ error: 'Authorization header is required' });
+    return res.status(401).json({ error: 'Authorization header missing' });
   }
 
   const token = authHeader.split(' ')[1];
-
   if (!token) {
-    return res.status(401).json({ error: 'Authentication token is required' });
+    return res.status(401).json({ error: 'Authentication token missing' });
   }
 
   const decoded = verifyToken(token);
-
   if (!decoded || typeof decoded === 'string') {
-    console.log('Token verification failed:', decoded);
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 
   const userId = decoded.userId;
 
   try {
-    // Run multer middleware to handle file upload
+    // Run multer
     await runMiddleware(req, res, uploadMiddleware);
 
-    // Extract other fields from the request body
     const { email, name, currentPassword, newPassword, phone, profession, bio } = req.body;
+
     const fieldsToUpdate: string[] = [];
     const queryParams: (string | number)[] = [];
 
-    // Check for email
+    // === Email uniqueness check ===
     if (email) {
+      const emailCheck = await query('SELECT id FROM users WHERE email = $1 AND id != $2', [email, userId]);
+      if (emailCheck.rows.length > 0) {
+        return res.status(400).json({ error: 'Email already in use by another account' });
+      }
       fieldsToUpdate.push(`email = $${fieldsToUpdate.length + 1}`);
       queryParams.push(email);
     }
 
-    // Check for name
+    // === Phone uniqueness check ===
+    if (phone) {
+      const phoneCheck = await query('SELECT id FROM users WHERE phone = $1 AND id != $2', [phone, userId]);
+      if (phoneCheck.rows.length > 0) {
+        return res.status(400).json({ error: 'Phone number already in use by another account' });
+      }
+      fieldsToUpdate.push(`phone = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(phone);
+    }
+
+    // === Other fields ===
     if (name) {
       fieldsToUpdate.push(`name = $${fieldsToUpdate.length + 1}`);
       queryParams.push(name);
-    }
-
-     // Check for phone
-     if (phone) {
-      fieldsToUpdate.push(`phone = $${fieldsToUpdate.length + 1}`);
-      queryParams.push(phone);
     }
 
     if (profession) {
       fieldsToUpdate.push(`profession = $${fieldsToUpdate.length + 1}`);
       queryParams.push(profession);
     }
-    
+
     if (bio) {
       fieldsToUpdate.push(`bio = $${fieldsToUpdate.length + 1}`);
       queryParams.push(bio);
     }
-    
 
-    // Handle password change
+    // === Password update ===
     if (newPassword) {
       if (!currentPassword) {
-        return res.status(401).json({ error: 'Current password is required to set a new password' });
+        return res.status(400).json({ error: 'Current password is required to change password' });
       }
 
       const result = await query('SELECT password FROM users WHERE id = $1', [userId]);
@@ -121,36 +123,44 @@ export default async function handler(req: NextApiRequestWithFile, res: NextApiR
       queryParams.push(hashedPassword);
     }
 
-    // Handle file upload if present
+    // === Profile image upload ===
     if (req.file) {
-      const fileExtension = path.extname(req.file.originalname); // Get the file extension
-      const fileName = `${uuidv4()}${fileExtension}`; // Generate a unique file name
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(req.file.mimetype)) {
+        return res.status(400).json({ error: 'Invalid file type. Only JPG, PNG, and WebP allowed' });
+      }
+
+      const fileExtension = path.extname(req.file.originalname).toLowerCase();
+      const fileName = `${uuidv4()}${fileExtension}`;
       const filePath = path.join('/var/www/ktmguide/images', fileName);
-      console.log('Saving file to:', filePath);
-    
-      // Convert Buffer to Uint8Array explicitly for fs.writeFileSync
-      fs.writeFileSync(filePath, new Uint8Array(req.file.buffer));  // Cast Buffer to Uint8Array
 
-      // Create the full URL for the uploaded image
-      const imageUrl = `https://images.ktmguide.com.np/${fileName}`; // Full URL
+      await fs.writeFile(filePath, new Uint8Array(req.file.buffer)); // Cast fixes TS error
 
+      const imageUrl = `https://images.ktmguide.com.np/${fileName}`;
       fieldsToUpdate.push(`profile_image_url = $${fieldsToUpdate.length + 1}`);
       queryParams.push(imageUrl);
     }
 
     if (fieldsToUpdate.length === 0) {
-      return res.status(400).json({ error: 'No fields provided for update' });
+      return res.status(400).json({ error: 'No valid fields provided for update' });
     }
 
+    // === Update query ===
     queryParams.push(userId);
-    const updateQuery = `UPDATE users SET ${fieldsToUpdate.join(', ')} WHERE id = $${queryParams.length}`;
+    const updateQuery = `
+      UPDATE users
+      SET ${fieldsToUpdate.join(', ')}
+      WHERE id = $${queryParams.length}
+      RETURNING id, email, name, phone, profession, bio, profile_image_url
+    `;
 
-    // Update the user profile in the database
-    await query(updateQuery, queryParams);
+    const updatedUser = await query(updateQuery, queryParams);
 
-    res.status(200).json({ message: 'Profile updated successfully' });
-  } catch (error) {
+    return res.status(200).json({
+      message: 'Profile updated successfully',
+      user: updatedUser.rows[0],
+    });
+  } catch (error: any) {
     console.error('Error updating profile:', error);
-    res.status(500).json({ error: 'Failed to update profile' });
+    return res.status(500).json({ error: error.message || 'Internal server error' });
   }
 }
