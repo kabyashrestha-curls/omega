@@ -34,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       from: process.env.SMTP_USER,
       to: email,
       subject: 'Password Reset Request',
-      text: `To reset your password, click the link: https://ktmguide.com.np/reset-password?token=${token}\n\nThank you!`,
+      text: `To reset your password, click the link: https://omegarealhomes.com/reset-password?token=${token}\n\nThank you!`,
     };
     await transporter.sendMail(mailOptions);
 
