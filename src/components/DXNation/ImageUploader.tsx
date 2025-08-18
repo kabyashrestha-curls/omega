@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 interface ImageUploaderProps {
   images: File[];
@@ -99,22 +101,26 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   
 
   // Handle adding new images and previews
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    const newFiles = files.filter(file => !images.some(image => image.name === file.name));
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif"]; // HEIC removed
 
-    // Generate previews and upload each file
-    const newPreviews: { [key: string]: string } = {};
+    const validFiles = files.filter((file) => {
+      if (!allowedTypes.includes(file.type)) {
+        toast.error(
+          `File type ${file.type} not supported. Please upload JPG, PNG, or GIF.`,
+          { position: "top-right", autoClose: 3000 }
+        );
+        return false;
+      }
+      return true;
+    });
 
-    for (const file of newFiles) {
-      const { previewURL, convertedFile } = await handleHEICPreview(file);
-      newPreviews[file.name] = previewURL;
-
-      // Upload the converted file, not the original
-      uploadImage(convertedFile);
-    }
-
-    setImagePreviews((prev) => ({ ...prev, ...newPreviews }));
+    setImages([...images, ...validFiles]);
+    validFiles.forEach((file) => {
+      const previewURL = URL.createObjectURL(file);
+      setImagePreviews((prev) => ({ ...prev, [file.name]: previewURL }));
+    });
   };
 
   // Handle the start of dragging

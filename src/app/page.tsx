@@ -10,13 +10,13 @@ export default function Home() {
   return (
     <>
       <AuthProvider>
-      <Suspense fallback={<p>Loading...</p>}>
-      <RealEstateHero></RealEstateHero>
-        <PropertyReviewCTA></PropertyReviewCTA>
-    </Suspense>
+        <Suspense fallback={<p>Loading...</p>}>
+          <RealEstateHero></RealEstateHero>
+          <PropertyReviewCTA></PropertyReviewCTA>
+        </Suspense>
 
 
-   
+
 
       </AuthProvider>
     </>
