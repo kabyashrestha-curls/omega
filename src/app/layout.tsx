@@ -4,6 +4,7 @@ import { Footer } from '@/components/footer';
 import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
 import { AnalyticsTracker } from '@/components/AnalyticsProvider';
+import ConditionalBreadcrumbs from '@/components/ConditionalBreadcrumbs';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -46,6 +47,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <Nav />
+          <ConditionalBreadcrumbs />
           <AnalyticsTracker />
           <main className="w-full bg-slate-100">{children}</main>
         </AuthProvider>

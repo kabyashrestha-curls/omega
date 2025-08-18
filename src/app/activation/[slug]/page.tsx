@@ -7,6 +7,7 @@ import ImageSection from '@/components/ImageSection';
 import DescriptionSection from '@/components/DescriptionSection';
 import YouTubeSection from '@/components/YoutubeSection';
 import FeaturedLists from '@/components/FeaturedListsSidebar';
+import ListingBreadcrumbs from '@/components/ListingBreadcrumbs';
 import { FaInfoCircle, FaEnvelope } from 'react-icons/fa';
 import ActivationsList from '@/components/ActivationList';
 import FlagCounter from '@/components/FlagCounter';
@@ -85,19 +86,25 @@ const ActivationDetail: React.FC<{ params: { slug: string } }> = ({ params }) =>
     return new Date(date).toLocaleDateString(); // Format to only show the date
   };
 
-    
+
 
   return (
     <section>
+      {/* Breadcrumbs */}
+      <ListingBreadcrumbs
+        listingTitle={activation.title}
+        listingType="activation"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-3">
         {/* Left Section */}
         <div className="col-span-2 bg-slate-200 shadow-md">
           <div className="max-w-full mx-auto shadow-lg ">
             <ImageSection images={images} title={activation.title} />
-           
+
           </div>
           <div className="max-w-full mx-auto shadow-lg ">
-           
+
             <DescriptionSection description={activation.description} />
           </div>
           <OpenLayersMap
@@ -137,10 +144,10 @@ const ActivationDetail: React.FC<{ params: { slug: string } }> = ({ params }) =>
             )}
           </div>
           <DonorList />
-        
-<FlagCounter></FlagCounter>
 
-    
+          <FlagCounter></FlagCounter>
+
+
         </div>
       </div>
     </section>

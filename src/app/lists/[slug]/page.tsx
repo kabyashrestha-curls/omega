@@ -9,6 +9,7 @@ import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
 import NearbyListings from '@/components/NearbyListings';
 import ListingContactForm from '@/components/ListingContactForm';
+import ListingBreadcrumbs from '@/components/ListingBreadcrumbs';
 import { FaInfoCircle, FaEnvelope, FaUtensils, FaShoppingBag, FaBed, FaCar, FaHiking, FaBell, FaBox, FaSun } from 'react-icons/fa';
 
 import FeaturedLists from '@/components/FeaturedListsSidebar';
@@ -97,8 +98,8 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
         const res = await fetch(`/api/get-listing-user?userId=${userId}`);
         if (res.ok) {
           const data = await res.json();
-          setUserName(data.name || ""); 
-          setUserProfileImage(data.profile_image_url); 
+          setUserName(data.name || "");
+          setUserProfileImage(data.profile_image_url);
           setUserEmail(data.email || "");
         } else {
           console.warn('User profile data could not be retrieved');
@@ -126,7 +127,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
       return listings
         .map((otherListing) => {
-          const R = 6371; 
+          const R = 6371;
           const dLat = toRad(otherListing.latitude - latitude);
           const dLon = toRad(otherListing.longitude - longitude);
           const a =
@@ -138,7 +139,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           return { ...otherListing, distance };
         })
         .sort((a, b) => a.distance - b.distance)
-        .slice(0, 5); 
+        .slice(0, 5);
     };
 
     if (slug) {
@@ -167,6 +168,13 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
   return (
     <section>
+      {/* Breadcrumbs */}
+      <ListingBreadcrumbs
+        listingTitle={listing.title}
+        category={listing.category}
+        listingType="list"
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-3 ">
         {/* Left Section */}
         <div className="col-span-2 bg-slate-200 shadow-md">
@@ -177,7 +185,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           {listing.youtube_link && <YouTubeSection youtubeLink={listing.youtube_link} />}
           <MapSection latitude={listing.latitude} longitude={listing.longitude} />
         </div>
-  
+
         {/* Right Section */}
         <div className="col-span-1 bg-slate-800 p-6 text-white shadow-lg">
           <UserProfile userName={userName} userProfileImage={userProfileImage} />
@@ -205,7 +213,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
           <div className="space-y-4">
             {activeTab === 'details' && (
               <>
-                <CategorySection category={category}  />
+                <CategorySection category={category} />
                 {listing.website_link && <WebsiteLinkSection websiteLink={listing.website_link} />}
                 {listing.phone_number && <PhoneNumberSection isLoggedIn={isLoggedIn} phoneNumber={listing.phone_number} />}
               </>
