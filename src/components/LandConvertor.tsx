@@ -25,7 +25,7 @@ const LandConversion: React.FC = () => {
   }, [inputValue, selectedUnit]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-950 p-4">
+    <div className="w-full flex justify-center p-4">
       <div className="w-full max-w-md p-8 bg-gray-900 rounded-3xl shadow-lg flex flex-col gap-6 border border-gray-800">
         <h2 className="text-3xl font-semibold text-gray-100 text-center tracking-wide">
           Land Area Conversion
@@ -59,7 +59,7 @@ const LandConversion: React.FC = () => {
 
         {/* Result */}
         {totalArea !== null && (
-          <div className="mt-4 p-6 rounded-2xl bg-gray-800 text-gray-100 text-center font-semibold shadow-inner text-xl border border-gray-700">
+          <div className="mt-2 p-4 rounded-2xl bg-gray-800 text-gray-100 text-center font-semibold shadow-inner text-xl border border-gray-700">
             Total Area:{" "}
             <span className="text-sky-400 font-bold">{totalArea.toFixed(2)} m²</span>
           </div>
