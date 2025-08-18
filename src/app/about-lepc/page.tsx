@@ -9,7 +9,7 @@ const AboutUs: React.FC = () => {
         {/* Header Section */}
         <div className="text-center">
           <h1 className="text-3xl font-bold text-blue-800">
-            LEPC: Your Strategic Partner for Market Expansion and Procurement
+            LEPC: Your Strategic Partner for Market Expansion 
           </h1>
           <p className="mt-2 text-base text-gray-700">
             Connecting businesses with new markets, customers, and suppliers for growth.
