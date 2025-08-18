@@ -8,6 +8,7 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -20,6 +21,12 @@ export default function Register() {
     }
     if (password.length < 6) {
       toast.error('Password must be at least 6 characters long');
+      return false;
+    }
+    // basic phone validation (digits, 7-15 chars)
+    const phoneDigits = phone.replace(/\D+/g, '');
+    if (!phoneDigits || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      toast.error('Please enter a valid phone number');
       return false;
     }
     return true;
@@ -35,7 +42,7 @@ export default function Register() {
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, phone }),
     });
 
     setIsSubmitting(false);
@@ -45,7 +52,9 @@ export default function Register() {
       router.push('/register-success');
     } else {
       const result = await res.json();
-      if (result.message === 'User already registered, please verify your email') {
+      if (res.status === 409 || result.message === 'Phone number already registered' || result.error === 'Phone or email already registered') {
+        toast.error('Phone number or email already registered.');
+      } else if (result.message === 'User already registered, please verify your email') {
         toast.error('User already registered. Please verify your email.');
       } else if (result.message === 'User already registered') {
         toast.error('User already registered.');
@@ -107,6 +116,20 @@ export default function Register() {
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="phone" className="sr-only">Phone</label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                required
+                className="appearance-none rounded-md block w-full px-3 py-2 border border-slate-700 placeholder-slate-500 text-slate-100 bg-slate-900 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition duration-200"
+                placeholder="Phone number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
               />
             </div>
           </div>

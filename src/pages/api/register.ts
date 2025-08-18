@@ -15,19 +15,33 @@ const transporter = nodemailer.createTransport({
 });
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { name, email, password } = req.body;
+  const { name, email, password, phone } = req.body;
 
-  if (!name || !email || !password) {
-    return res.status(400).json({ error: 'Name, email, and password are required' });
+  if (!name || !email || !password || !phone) {
+    return res.status(400).json({ error: 'Name, email, password and phone are required' });
+  }
+
+  // normalize phone by removing non-digits
+  const normalizedPhone = String(phone).replace(/\D+/g, '');
+  if (!normalizedPhone) {
+    return res.status(400).json({ error: 'Phone number is invalid' });
   }
 
   try {
+    // Check if phone is already used by any account
+    const existingPhoneResult = await query('SELECT * FROM users WHERE phone = $1', [normalizedPhone]);
+    const phoneUser = existingPhoneResult.rows[0];
+
+    if (phoneUser) {
+      return res.status(409).json({ message: 'Phone number already registered' });
+    }
+
     // Check if user with the given email already exists
     const existingUserResult = await query('SELECT * FROM users WHERE email = $1', [email]);
     const existingUser = existingUserResult.rows[0];
 
     if (existingUser) {
-      if (!existingUser.is_verified) {
+      if (!existingUser.verified) {
         // If the user exists but hasn't verified their email, resend verification email
         const secretKey = process.env.JWT_SECRET || 'nabinkp';
         const verificationToken = jwt.sign({ email: existingUser.email }, secretKey, { expiresIn: '1h' });
@@ -52,8 +66,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Insert new user into the database
     const result = await query(
-      'INSERT INTO users (name, email, password, verified) VALUES ($1, $2, $3, $4) RETURNING id, name, email',
-      [name, email, hashedPassword, false]
+      'INSERT INTO users (name, email, password, verified, phone) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, phone',
+      [name, email, hashedPassword, false, normalizedPhone]
     );
     const newUser = result.rows[0];
 
@@ -74,6 +88,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(201).json(newUser);
   } catch (error) {
     console.error('Error registering user:', error);
+    // Postgres unique violation code
+    // If the phone or email column has a unique constraint in the DB, return a conflict
+    // (underlying DB client may surface code as string '23505')
+    // @ts-ignore
+    if (error && (error.code === '23505' || error.code === 23505)) {
+      return res.status(409).json({ error: 'Phone or email already registered' });
+    }
+
     res.status(500).json({ error: 'User registration failed' });
   }
 }
