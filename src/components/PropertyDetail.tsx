@@ -17,6 +17,7 @@ import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
 import UserProfile from '@/components/UserProfile';
 import LatestProfessionals from '@/components/LatestProfessionals';
+import LandConversion from './LandConvertor';
 
 
 interface Property {
@@ -321,8 +322,8 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
 
 
           <LatestProfessionals />
-
-
+     
+     
         </div>
       </div>
       {listing && (
