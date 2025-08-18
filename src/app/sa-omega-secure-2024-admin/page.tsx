@@ -30,7 +30,7 @@ const SuperAdminLogin = () => {
           'Authorization': `Bearer ${token}`
         }
       });
-      
+
       if (response.ok) {
         router.push('/dashboard/super-admin');
       }
@@ -64,7 +64,7 @@ const SuperAdminLogin = () => {
       }
 
       const loginData = await loginResponse.json();
-      
+
       // Then verify admin privileges
       const adminResponse = await fetch('/api/admin/verify-super-admin', {
         method: 'POST',
@@ -85,7 +85,7 @@ const SuperAdminLogin = () => {
       // Store token and redirect
       localStorage.setItem('token', loginData.token);
       router.push('/dashboard/super-admin');
-      
+
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Login failed');
     } finally {

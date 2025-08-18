@@ -10,7 +10,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const token = req.headers.authorization?.split(' ')[1];
     const { adminKey } = req.body;
-    
+
     if (!token) {
       return res.status(401).json({ error: 'Authentication token required' });
     }
@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Verify the admin key (should be set in environment variables)
     const SUPER_ADMIN_KEY = process.env.SUPER_ADMIN_KEY || 'omega-super-admin-2024-secure';
-    
+
     if (adminKey !== SUPER_ADMIN_KEY) {
       // Log failed attempt for security
       console.warn(`Failed super admin access attempt with key: ${adminKey.substring(0, 5)}... at ${new Date().toISOString()}`);
@@ -57,19 +57,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!adminUser) {
       // Get or create super admin role
       let roleResult = await query('SELECT id FROM admin_roles WHERE name = $1', ['Super Admin']);
-      
+
       if (roleResult.rows.length === 0) {
         roleResult = await query(`
           INSERT INTO admin_roles (name, permissions) 
           VALUES ($1, $2) 
           RETURNING id
         `, [
-          'Super Admin', 
+          'Super Admin',
           JSON.stringify({
-            "users": {"read": true, "create": true, "update": true, "delete": true},
-            "content": {"read": true, "create": true, "update": true, "delete": true, "moderate": true},
-            "system": {"read": true, "update": true},
-            "logs": {"read": true}
+            "users": { "read": true, "create": true, "update": true, "delete": true },
+            "content": { "read": true, "create": true, "update": true, "delete": true, "moderate": true },
+            "system": { "read": true, "update": true },
+            "logs": { "read": true }
           })
         ]);
       }
@@ -112,7 +112,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.error('Failed to create audit log:', auditError);
     }
 
-    res.status(200).json({ 
+    res.status(200).json({
       message: 'Super admin access granted',
       adminUser: {
         id: adminUser.id,

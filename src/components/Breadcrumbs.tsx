@@ -97,43 +97,58 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
     }
 
     return (
-        <nav className={`breadcrumbs bg-white border-b border-gray-200 py-3 px-4 sm:px-6 ${className}`} aria-label="Breadcrumb">
-            <ol className="flex items-center space-x-1 sm:space-x-3 text-sm text-gray-600">
-                {breadcrumbs.map((crumb, index) => {
-                    const isLast = index === breadcrumbs.length - 1;
+        <nav className={`breadcrumbs relative bg-gradient-to-r from-slate-50 to-slate-100 border-b border-slate-200 shadow-sm py-4 px-4 sm:px-6 ${className}`} aria-label="Breadcrumb">
+            {/* Subtle background pattern */}
+            <div className="absolute inset-0 opacity-30 pointer-events-none">
+                <div className="w-full h-full bg-gradient-to-r from-blue-50 via-transparent to-red-50"></div>
+            </div>
 
-                    return (
-                        <li key={crumb.href} className="flex items-center">
-                            {index === 0 && crumb.label === 'Home' ? (
-                                <Link
-                                    href={crumb.href}
-                                    className="flex items-center text-blue-600 hover:text-blue-800 transition-colors duration-200"
-                                    title="Go to Home"
-                                >
-                                    <FaHome className="h-4 w-4" />
-                                    <span className="ml-1 hidden sm:inline">{crumb.label}</span>
-                                </Link>
-                            ) : isLast ? (
-                                <span className="text-gray-800 font-medium truncate max-w-xs sm:max-w-none">
-                                    {crumb.label}
-                                </span>
-                            ) : (
-                                <Link
-                                    href={crumb.href}
-                                    className="text-blue-600 hover:text-blue-800 transition-colors duration-200 truncate max-w-xs sm:max-w-none"
-                                    title={`Go to ${crumb.label}`}
-                                >
-                                    {crumb.label}
-                                </Link>
-                            )}
+            <div className="max-w-7xl mx-auto relative z-10">
+                <ol className="flex items-center space-x-1 sm:space-x-2 text-sm">
+                    {breadcrumbs.map((crumb, index) => {
+                        const isLast = index === breadcrumbs.length - 1;
 
-                            {!isLast && (
-                                <FaChevronRight className="h-3 w-3 text-gray-400 mx-2 flex-shrink-0" />
-                            )}
-                        </li>
-                    );
-                })}
-            </ol>
+                        return (
+                            <li key={crumb.href} className="flex items-center">
+                                {index === 0 && crumb.label === 'Home' ? (
+                                    <Link
+                                        href={crumb.href}
+                                        className="group flex items-center text-blue-700 hover:text-red-600 transition-all duration-300 ease-in-out transform hover:scale-105"
+                                        title="Go to Home"
+                                    >
+                                        <div className="bg-blue-100 group-hover:bg-red-100 p-2 rounded-full transition-colors duration-300 shadow-sm">
+                                            <FaHome className="h-4 w-4" />
+                                        </div>
+                                        <span className="ml-2 font-medium hidden sm:inline group-hover:text-red-600">
+                                            {crumb.label}
+                                        </span>
+                                    </Link>
+                                ) : isLast ? (
+                                    <div className="flex items-center bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-2 rounded-full border border-blue-200 shadow-sm">
+                                        <span className="text-gray-800 font-semibold text-sm truncate max-w-xs sm:max-w-none">
+                                            {crumb.label}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <Link
+                                        href={crumb.href}
+                                        className="group px-3 py-2 rounded-lg text-blue-700 hover:text-red-600 hover:bg-white hover:shadow-md transition-all duration-300 ease-in-out transform hover:scale-105 font-medium truncate max-w-xs sm:max-w-none"
+                                        title={`Go to ${crumb.label}`}
+                                    >
+                                        {crumb.label}
+                                    </Link>
+                                )}
+
+                                {!isLast && (
+                                    <div className="mx-3 flex-shrink-0">
+                                        <FaChevronRight className="h-3 w-3 text-slate-400 transition-colors duration-300 group-hover:text-slate-600" />
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
         </nav>
     );
 };

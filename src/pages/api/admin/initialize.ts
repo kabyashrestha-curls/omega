@@ -9,7 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Security check - only allow in development or with special key
   const { initKey } = req.body;
   const INIT_KEY = process.env.ADMIN_INIT_KEY || 'omega-init-2024';
-  
+
   if (initKey !== INIT_KEY) {
     return res.status(403).json({ error: 'Invalid initialization key' });
   }
@@ -183,7 +183,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     await client.query(insertDefaultSettings);
 
-    res.status(200).json({ 
+    res.status(200).json({
       message: 'Super admin system initialized successfully',
       instructions: {
         loginUrl: '/sa-omega-secure-2024-admin',
@@ -192,7 +192,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       },
       tables: [
         'admin_roles',
-        'admin_users', 
+        'admin_users',
         'audit_logs',
         'system_settings',
         'content_moderation',
