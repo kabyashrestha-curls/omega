@@ -72,18 +72,16 @@ const Nav = () => {
       {items.map((item) => (
         <li key={item.id} className="relative">
           <div
-            className={`${audiowide.className} block px-3 py-2 rounded-md cursor-pointer ${
-              isMobile ? 'text-white hover:bg-gray-700' : 'text-blue-800 hover:text-red-600'
-            }`}
+            className={`${audiowide.className} block px-3 py-2 rounded-md cursor-pointer ${isMobile ? 'text-white hover:bg-gray-700' : 'text-blue-800 hover:text-red-600'
+              }`}
             onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
           >
             {item.title}
           </div>
           {item.children && (
             <div
-              className={`bg-gray-800 p-2 rounded-md shadow-lg ${
-                openDropdowns.has(item.id) ? 'block' : 'hidden'
-              } ${isMobile ? 'w-full' : 'absolute w-64'}`}
+              className={`bg-gray-800 p-2 rounded-md shadow-lg ${openDropdowns.has(item.id) ? 'block' : 'hidden'
+                } ${isMobile ? 'w-full' : 'absolute w-64'}`}
               style={isMobile ? {} : { top: '100%', left: '0' }}
             >
               <ul className="list-none space-y-2">
@@ -104,55 +102,55 @@ const Nav = () => {
       ))}
     </ul>
   );
-  
+
 
   return (
     <nav className="bg-slate-100 p-2 relative z-50 pr-8">
       <div className="max-w-full mx-auto flex justify-between items-center relative">
-   {/* Logo on the left */}
-<div className="flex items-center flex-col">
-  {/* Logo Image */}
-  <img 
-    src="/uploads/logo.png" 
-    alt="Logo" 
-    className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain" // Adjust size as needed
-  />
-
-
-</div>
+        {/* Logo on the left */}
+        <div className="flex items-center flex-col">
+          {/* Logo Image */}
+          <Link href="/" className="cursor-pointer">
+            <img
+              src="/uploads/logo.png"
+              alt="Logo"
+              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain hover:opacity-80 transition-opacity" // Adjust size as needed
+            />
+          </Link>
+        </div>
 
 
 
 
         {/* Right-side elements: Search, nav items, login/logout */}
         <div className="flex items-center space-x-4">
-          
 
-         {/* Desktop Navigation */}
-<div className="hidden sm:flex items-center space-x-8 ml-4">
-  {renderMenuItems(staticMenuItems)}
 
-  {!isLoggedIn ? (
-    <Link href="/login">
-      <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Login</p>
-    </Link>
-  ) : (
-    <>
-      <Link href="/dashboard">
-        <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Dashboard</p>
-      </Link>
-      <button 
-        className={`${audiowide.className} text-blue-800 hover:text-red-600 focus:outline-none`} 
-        onClick={handleLogout}
-      >
-        Logout
-      </button>
-    </>
-  )}
-</div>
+          {/* Desktop Navigation */}
+          <div className="hidden sm:flex items-center space-x-8 ml-4">
+            {renderMenuItems(staticMenuItems)}
 
-{/* Search Icon */}
-{isSearchVisible && (
+            {!isLoggedIn ? (
+              <Link href="/login">
+                <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Login</p>
+              </Link>
+            ) : (
+              <>
+                <Link href="/dashboard">
+                  <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Dashboard</p>
+                </Link>
+                <button
+                  className={`${audiowide.className} text-blue-800 hover:text-red-600 focus:outline-none`}
+                  onClick={handleLogout}
+                >
+                  Logout
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Search Icon */}
+          {isSearchVisible && (
             <form onSubmit={handleSearchSubmit} className="flex items-center ml-2">
               <input
                 type="text"
@@ -188,7 +186,7 @@ const Nav = () => {
       {/* Mobile Menu */}
       <div className={`sm:hidden bg-gray-800 ${isMobileMenuOpen ? 'block' : 'hidden'}`}>
         {renderMenuItems(staticMenuItems, true)}
-       
+
         {!isLoggedIn ? (
           <Link href="/login">
             <p className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2  w-full text-left`}>Login</p>
@@ -197,14 +195,14 @@ const Nav = () => {
         ) : (
           <>
             <Link href="/dashboard">
-            <p className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2  w-full text-left`}>Dashboard</p>
+              <p className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2  w-full text-left`}>Dashboard</p>
             </Link>
             <button
-  className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2 w-full text-left`}
-  onClick={handleLogout}
->
-  Logout
-</button>
+              className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2 w-full text-left`}
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
 
           </>
         )}
