@@ -83,6 +83,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       return res.status(401).json({ error: 'Unauthorized: Missing or invalid token' });
     }
 
+    
     let userId;
     try {
       const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
