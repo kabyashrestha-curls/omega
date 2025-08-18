@@ -147,11 +147,18 @@ const Profile = () => {
       } else {
         toast.error('Failed to update profile');
       }
-    } catch (error) {
-      toast.error('Failed to update profile');
-    } finally {
-      setIsFormSubmitting(false);
-    }
+    } catch (error: any) {
+  if (error.response?.data?.error === 'Current password is incorrect') {
+    toast.error('Current password does not match');
+  } else if (error.response?.data?.error) {
+    toast.error(error.response.data.error);
+  } else {
+    toast.error('Failed to update profile');
+  }
+} finally {
+  setIsFormSubmitting(false);
+}
+
   };
 
   const handleIconClick = () => {
