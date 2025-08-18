@@ -3,49 +3,49 @@ import { withAdminAuth, AuthenticatedRequest } from '../../../middleware/adminAu
 import { query } from '../../../lib/dbs';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  try {
-    const { 
-      page = 1, 
-      limit = 20, 
-      search = '', 
-      status = '', 
-      sortBy = 'created_at',
-      sortOrder = 'DESC'
-    } = req.query;
-
-    const offset = (Number(page) - 1) * Number(limit);
-    let whereClause = 'WHERE u.status != $1';
-    const queryParams: any[] = ['deleted'];
-    let paramCount = 1;
-
-    if (search) {
-      paramCount++;
-      whereClause += ` AND (u.name ILIKE $${paramCount} OR u.email ILIKE $${paramCount})`;
-      queryParams.push(`%${search}%`);
+    if (req.method !== 'GET') {
+        return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    if (status) {
-      paramCount++;
-      whereClause += ` AND u.status = $${paramCount}`;
-      queryParams.push(status);
-    }
+    try {
+        const {
+            page = 1,
+            limit = 20,
+            search = '',
+            status = '',
+            sortBy = 'created_at',
+            sortOrder = 'DESC'
+        } = req.query;
 
-    // Get total count
-    const countResult = await query(`
+        const offset = (Number(page) - 1) * Number(limit);
+        let whereClause = 'WHERE u.status != $1';
+        const queryParams: any[] = ['deleted'];
+        let paramCount = 1;
+
+        if (search) {
+            paramCount++;
+            whereClause += ` AND (u.name ILIKE $${paramCount} OR u.email ILIKE $${paramCount})`;
+            queryParams.push(`%${search}%`);
+        }
+
+        if (status) {
+            paramCount++;
+            whereClause += ` AND u.status = $${paramCount}`;
+            queryParams.push(status);
+        }
+
+        // Get total count
+        const countResult = await query(`
       SELECT COUNT(*) as total FROM users u ${whereClause}
     `, queryParams);
 
-    // Get users with ban status and admin status
-    paramCount++;
-    const offsetParam = paramCount;
-    paramCount++;
-    const limitParam = paramCount;
+        // Get users with ban status and admin status
+        paramCount++;
+        const offsetParam = paramCount;
+        paramCount++;
+        const limitParam = paramCount;
 
-    const usersResult = await query(`
+        const usersResult = await query(`
       SELECT 
         u.id,
         u.name,
@@ -71,23 +71,23 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
       LIMIT $${limitParam} OFFSET $${offsetParam}
     `, [...queryParams, Number(limit), offset]);
 
-    const totalUsers = parseInt(countResult.rows[0].total);
-    const totalPages = Math.ceil(totalUsers / Number(limit));
+        const totalUsers = parseInt(countResult.rows[0].total);
+        const totalPages = Math.ceil(totalUsers / Number(limit));
 
-    res.status(200).json({
-      users: usersResult.rows,
-      pagination: {
-        currentPage: Number(page),
-        totalPages,
-        totalUsers,
-        hasNext: Number(page) < totalPages,
-        hasPrev: Number(page) > 1
-      }
-    });
-  } catch (error) {
-    console.error('Error fetching users:', error);
-    res.status(500).json({ error: 'Failed to fetch users' });
-  }
+        res.status(200).json({
+            users: usersResult.rows,
+            pagination: {
+                currentPage: Number(page),
+                totalPages,
+                totalUsers,
+                hasNext: Number(page) < totalPages,
+                hasPrev: Number(page) > 1
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching users:', error);
+        res.status(500).json({ error: 'Failed to fetch users' });
+    }
 }
 
 export default withAdminAuth(handler, ['users.read']);

@@ -1,5 +1,18 @@
 # Super Admin Dashboard System - Setup Guide
 
+## 🔒 SECURE LOGIN ACCESS
+
+### Super Admin Login URL
+**`/sa-omega-secure-2024-admin`**
+
+Full URL: `http://localhost:3000/sa-omega-secure-2024-admin`
+
+⚠️ **IMPORTANT**: This URL is intentionally obscure for security. Do not share it publicly.
+
+### Login Credentials Required
+1. **Regular user email and password** (from your existing users table)
+2. **Super Admin Key**: `omega-super-admin-2024-secure`
+
 ## Overview
 This comprehensive Super Admin Dashboard System provides complete administrative control over the Omega Real Estate platform. It includes user management, content moderation, system settings, audit logging, and security features.
 

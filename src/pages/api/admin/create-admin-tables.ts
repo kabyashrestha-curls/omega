@@ -2,19 +2,19 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { Client } from 'pg';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method not allowed' });
+    }
 
-  const client = new Client({
-    connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URLS,
-  });
+    const client = new Client({
+        connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URLS,
+    });
 
-  try {
-    await client.connect();
+    try {
+        await client.connect();
 
-    // Create admin roles table
-    const createAdminRolesTable = `
+        // Create admin roles table
+        const createAdminRolesTable = `
       CREATE TABLE IF NOT EXISTS admin_roles (
         id SERIAL PRIMARY KEY,
         name VARCHAR(50) UNIQUE NOT NULL,
@@ -24,8 +24,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create admin users table
-    const createAdminUsersTable = `
+        // Create admin users table
+        const createAdminUsersTable = `
       CREATE TABLE IF NOT EXISTS admin_users (
         id SERIAL PRIMARY KEY,
         user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -37,8 +37,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create audit logs table
-    const createAuditLogsTable = `
+        // Create audit logs table
+        const createAuditLogsTable = `
       CREATE TABLE IF NOT EXISTS audit_logs (
         id SERIAL PRIMARY KEY,
         admin_user_id INTEGER REFERENCES admin_users(id) ON DELETE SET NULL,
@@ -53,8 +53,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create system settings table
-    const createSystemSettingsTable = `
+        // Create system settings table
+        const createSystemSettingsTable = `
       CREATE TABLE IF NOT EXISTS system_settings (
         id SERIAL PRIMARY KEY,
         key VARCHAR(100) UNIQUE NOT NULL,
@@ -67,8 +67,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create content moderation table
-    const createContentModerationTable = `
+        // Create content moderation table
+        const createContentModerationTable = `
       CREATE TABLE IF NOT EXISTS content_moderation (
         id SERIAL PRIMARY KEY,
         content_type VARCHAR(50) NOT NULL,
@@ -81,8 +81,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create pages table for dynamic page management
-    const createPagesTable = `
+        // Create pages table for dynamic page management
+        const createPagesTable = `
       CREATE TABLE IF NOT EXISTS pages (
         id SERIAL PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
@@ -100,8 +100,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Create user bans table
-    const createUserBansTable = `
+        // Create user bans table
+        const createUserBansTable = `
       CREATE TABLE IF NOT EXISTS user_bans (
         id SERIAL PRIMARY KEY,
         user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -113,8 +113,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
     `;
 
-    // Add new columns to existing users table if they don't exist
-    const addUserColumns = `
+        // Add new columns to existing users table if they don't exist
+        const addUserColumns = `
       DO $$
       BEGIN
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='status') THEN
@@ -135,18 +135,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       END $$;
     `;
 
-    // Execute all table creation queries
-    await client.query(createAdminRolesTable);
-    await client.query(createAdminUsersTable);
-    await client.query(createAuditLogsTable);
-    await client.query(createSystemSettingsTable);
-    await client.query(createContentModerationTable);
-    await client.query(createPagesTable);
-    await client.query(createUserBansTable);
-    await client.query(addUserColumns);
+        // Execute all table creation queries
+        await client.query(createAdminRolesTable);
+        await client.query(createAdminUsersTable);
+        await client.query(createAuditLogsTable);
+        await client.query(createSystemSettingsTable);
+        await client.query(createContentModerationTable);
+        await client.query(createPagesTable);
+        await client.query(createUserBansTable);
+        await client.query(addUserColumns);
 
-    // Insert default admin roles
-    const insertDefaultRoles = `
+        // Insert default admin roles
+        const insertDefaultRoles = `
       INSERT INTO admin_roles (name, permissions) VALUES
         ('Super Admin', '{"users": {"read": true, "create": true, "update": true, "delete": true}, "content": {"read": true, "create": true, "update": true, "delete": true, "moderate": true}, "system": {"read": true, "update": true}, "logs": {"read": true}}'),
         ('Admin', '{"users": {"read": true, "create": true, "update": true}, "content": {"read": true, "create": true, "update": true, "moderate": true}, "system": {"read": true}}'),
@@ -154,10 +154,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       ON CONFLICT (name) DO NOTHING;
     `;
 
-    await client.query(insertDefaultRoles);
+        await client.query(insertDefaultRoles);
 
-    // Insert default system settings
-    const insertDefaultSettings = `
+        // Insert default system settings
+        const insertDefaultSettings = `
       INSERT INTO system_settings (key, value, type, category, description) VALUES
         ('site_name', 'Omega Real Estate', 'string', 'general', 'Site name'),
         ('site_description', 'Premium real estate platform', 'string', 'general', 'Site description'),
@@ -169,24 +169,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       ON CONFLICT (key) DO NOTHING;
     `;
 
-    await client.query(insertDefaultSettings);
+        await client.query(insertDefaultSettings);
 
-    res.status(200).json({ 
-      message: 'Super admin tables created successfully',
-      tables: [
-        'admin_roles',
-        'admin_users', 
-        'audit_logs',
-        'system_settings',
-        'content_moderation',
-        'pages',
-        'user_bans'
-      ]
-    });
-  } catch (error) {
-    console.error('Error creating super admin tables:', error);
-    res.status(500).json({ error: 'Failed to create super admin tables' });
-  } finally {
-    await client.end();
-  }
+        res.status(200).json({
+            message: 'Super admin tables created successfully',
+            tables: [
+                'admin_roles',
+                'admin_users',
+                'audit_logs',
+                'system_settings',
+                'content_moderation',
+                'pages',
+                'user_bans'
+            ]
+        });
+    } catch (error) {
+        console.error('Error creating super admin tables:', error);
+        res.status(500).json({ error: 'Failed to create super admin tables' });
+    } finally {
+        await client.end();
+    }
 }

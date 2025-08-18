@@ -4,13 +4,13 @@ import { AdminProvider } from '@/context/AdminContext';
 import { ReactNode } from 'react';
 
 export default function SuperAdminLayout({
-  children,
+    children,
 }: {
-  children: ReactNode;
+    children: ReactNode;
 }) {
-  return (
-    <AdminProvider>
-      {children}
-    </AdminProvider>
-  );
+    return (
+        <AdminProvider>
+            {children}
+        </AdminProvider>
+    );
 }
