@@ -13,6 +13,7 @@ import ItinerarySection from '@/components/ItinerarySection';
 import PackageExcludesSection from '@/components/PackageExcludesSection';
 import PackageIncludesSection from '@/components/PackageIncludesSection';
 import BookingComponent from '@/components/BookingComponent';
+import ListingBreadcrumbs from '@/components/ListingBreadcrumbs';
 
 
 interface Activity {
@@ -148,6 +149,13 @@ const ListingDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
       </Head>
 
       <section>
+        {/* Breadcrumbs */}
+        <ListingBreadcrumbs
+          listingTitle={listing.title}
+          category={listing.categories}
+          listingType="activity"
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-3 ">
           <div className="col-span-2 bg-slate-300 ">
             <div className="max-w-full mx-auto shadow-lg">

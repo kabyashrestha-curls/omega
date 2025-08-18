@@ -260,27 +260,55 @@ const PropertiesPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                 {properties.map((property) => (
                   <Link key={property.id} href={`/properties/${property.slug}`} passHref>
-                    <div className="border p-4 rounded-lg bg-white shadow-md hover:shadow-xl transform hover:scale-[1.02] transition-transform duration-300">
-                      {property.images?.[0] && (
-                        <img
-                          src={property.images[0]}
-                          alt={property.title}
-                          className="w-full h-48 object-cover rounded-md mb-2"
-                        />
-                      )}
-                      <h3 className="text-lg font-bold mb-1 text-lime-700">{property.title}</h3>
-                      <p className="text-sm text-gray-700 mb-2">
-                        {stripHtml(property.description).split(' ').slice(0, 20).join(' ')}...
-                      </p>
-                      <div className="text-sm text-gray-600 flex items-center gap-1 mb-1">
-                        <span>💰</span> <span className="font-medium">Rs. {property.price}</span>
+                    <div className="border p-4 rounded-lg bg-white shadow-md hover:shadow-xl transform hover:scale-[1.02] transition-transform duration-300 flex flex-col h-[400px]">
+                      {/* Image / Placeholder */}
+                      <div className="w-full h-52 mb-3"> {/* 🔼 increased height */}
+                        {property.images?.[0] ? (
+                          <img
+                            src={property.images[0]}
+                            alt={property.title}
+                            className="w-full h-full object-cover rounded-md"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-sm">
+                            No Image
+                          </div>
+                        )}
                       </div>
-                      <div className="text-sm text-gray-600 flex items-center gap-1 mb-1">
-                        <span>📍</span>
-                        <span>{property.location.split(' ').slice(0, 7).join(' ')}...</span>
+
+                      {/* Title + Description */}
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-lime-700 line-clamp-1 mb-1">
+                          {property.title}
+                        </h3>
+                        <p className="text-sm text-gray-700 line-clamp-2 min-h-[40px]">
+                          {stripHtml(property.description)}
+                        </p>
                       </div>
-                      <div className="text-sm text-gray-600 flex items-center gap-1">
-                        <span>📐</span> <span>{property.area} m²</span>
+
+                      {/* Bottom section fixed to bottom */}
+                      <div className="mt-auto space-y-1 pt-2 border-t">
+                        {/* Price */}
+                        <div className="text-sm text-gray-600 flex items-center gap-1">
+                          <span>💰</span>
+                          <span className="font-semibold text-gray-800">
+                            Rs. {property.price}
+                          </span>
+                        </div>
+
+                        {/* Location */}
+                        <div className="text-sm text-gray-600 flex items-center gap-1">
+                          <span>📍</span>
+                          <span className="truncate">
+                            {property.location.split(' ').slice(0, 7).join(' ')}...
+                          </span>
+                        </div>
+
+                        {/* Area */}
+                        <div className="text-sm text-gray-600 flex items-center gap-1">
+                          <span>📐</span>
+                          <span>{property.area} m²</span>
+                        </div>
                       </div>
                     </div>
                   </Link>
@@ -295,8 +323,5 @@ const PropertiesPage: React.FC = () => {
     );
     
 };
-
-
-
 export default PropertiesPage;
 
