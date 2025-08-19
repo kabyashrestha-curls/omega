@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaHome, FaChevronRight, FaUser } from 'react-icons/fa';
+import { extractIdFromSlug, extractNameFromSlug } from '@/utils/slugUtils';
 
 interface User {
     id: number;
@@ -20,9 +21,22 @@ export default function ProfileBreadcrumbs({ className = '' }: ProfileBreadcrumb
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    // Extract user ID from pathname like /profiles/123
-    const userIdMatch = pathname?.match(/^\/profiles\/(\d+)$/);
-    const userId = userIdMatch ? userIdMatch[1] : null;
+    // Extract user ID and name from pathname like /profiles/john-doe-123 or legacy /profiles/123
+    const legacyIdMatch = pathname?.match(/^\/profiles\/(\d+)$/);
+    const slugMatch = pathname?.match(/^\/profiles\/(.+)$/);
+
+    let userId: string | null = null;
+    let initialUserName: string | null = null;
+
+    if (legacyIdMatch) {
+        // Legacy numeric ID format
+        userId = legacyIdMatch[1];
+    } else if (slugMatch) {
+        // New slug format
+        const slug = slugMatch[1];
+        userId = extractIdFromSlug(slug)?.toString() || null;
+        initialUserName = extractNameFromSlug(slug);
+    }
 
     useEffect(() => {
         if (!userId) {
@@ -35,27 +49,27 @@ export default function ProfileBreadcrumbs({ className = '' }: ProfileBreadcrumb
                 console.log('Fetching user data for ID:', userId);
                 const res = await fetch(`/api/get-user-by-id/${userId}`);
                 console.log('Response status:', res.status);
-                
+
                 if (res.ok) {
                     const userData = await res.json();
                     console.log('User data:', userData);
                     setUser(userData);
                 } else {
                     console.error('Response not ok:', await res.text());
-                    // Set a fallback user to show something meaningful
-                    setUser({ 
-                        id: parseInt(userId || '0'), 
-                        name: 'Professional Profile',
-                        profession: 'Loading...' 
+                    // Set a fallback user using the name from slug if available
+                    setUser({
+                        id: parseInt(userId || '0'),
+                        name: initialUserName || 'Professional Profile',
+                        profession: 'Loading...'
                     });
                 }
             } catch (error) {
                 console.error('Failed to fetch user data for breadcrumbs:', error);
-                // Set a fallback user to show something meaningful
-                setUser({ 
-                    id: parseInt(userId || '0'), 
-                    name: 'Professional Profile',
-                    profession: 'Profile' 
+                // Set a fallback user using the name from slug if available
+                setUser({
+                    id: parseInt(userId || '0'),
+                    name: initialUserName || 'Professional Profile',
+                    profession: 'Profile'
                 });
             } finally {
                 setLoading(false);
@@ -63,7 +77,7 @@ export default function ProfileBreadcrumbs({ className = '' }: ProfileBreadcrumb
         }
 
         fetchUserData();
-    }, [userId]);
+    }, [userId, initialUserName]);
 
     // If no userId found, fallback to regular breadcrumbs
     if (!userId) {
@@ -77,7 +91,7 @@ export default function ProfileBreadcrumbs({ className = '' }: ProfileBreadcrumb
                 <div className="absolute inset-0 opacity-30 pointer-events-none">
                     <div className="w-full h-full bg-gradient-to-r from-blue-50 via-transparent to-red-50"></div>
                 </div>
-                
+
                 <div className="max-w-7xl mx-auto relative z-10">
                     <ol className="flex items-center space-x-1 sm:space-x-2 text-sm">
                         {breadcrumbs.map((crumb, index) => (
