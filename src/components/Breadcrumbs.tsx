@@ -97,9 +97,12 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
     }
 
     return (
-        <nav className={`breadcrumbs relative bg-gradient-to-r from-slate-50 to-slate-100 border-b border-slate-200 shadow-sm py-4 px-4 sm:px-6 ${className}`} aria-label="Breadcrumb">
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 opacity-30 pointer-events-none">
+        <nav
+            className={`breadcrumbs relative bg-gradient-to-r from-slate-50 to-slate-100 border-b border-slate-200 shadow-sm py-4 px-4 sm:px-6 ${className} backdrop-blur-sm`}
+            aria-label="Breadcrumb"
+        >
+            {/* Enhanced background pattern */}
+            <div className="absolute inset-0 opacity-20 pointer-events-none overflow-hidden">
                 <div className="w-full h-full bg-gradient-to-r from-blue-50 via-transparent to-red-50"></div>
             </div>
 
@@ -113,41 +116,53 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                                 {index === 0 && crumb.label === 'Home' ? (
                                     <Link
                                         href={crumb.href}
-                                        className="group flex items-center text-blue-700 hover:text-red-600 transition-all duration-300 ease-in-out transform hover:scale-105"
+                                        className="group flex items-center text-blue-700 hover:text-red-600 transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-lg p-1"
                                         title="Go to Home"
                                     >
-                                        <div className="bg-blue-100 group-hover:bg-red-100 p-2 rounded-full transition-colors duration-300 shadow-sm">
-                                            <FaHome className="h-4 w-4" />
+                                        <div className="bg-blue-100 group-hover:bg-red-100 p-2.5 rounded-full transition-all duration-300 shadow-sm group-hover:shadow-md transform group-hover:rotate-3">
+                                            <FaHome className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
                                         </div>
-                                        <span className="ml-2 font-medium hidden sm:inline group-hover:text-red-600">
+                                        <span className="ml-3 font-medium hidden sm:inline group-hover:text-red-600 transition-colors duration-300">
                                             {crumb.label}
                                         </span>
                                     </Link>
                                 ) : isLast ? (
-                                    <div className="flex items-center bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-2 rounded-full border border-blue-200 shadow-sm">
-                                        <span className="text-gray-800 font-semibold text-sm truncate max-w-xs sm:max-w-none">
+                                    <div className="flex items-center bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-2.5 rounded-full border border-blue-200 shadow-sm backdrop-blur-sm">
+                                        <span className="text-gray-800 font-semibold text-sm truncate max-w-xs sm:max-w-none relative">
                                             {crumb.label}
+                                            <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full transform scale-x-100 transition-transform duration-300"></div>
                                         </span>
                                     </div>
                                 ) : (
                                     <Link
                                         href={crumb.href}
-                                        className="group px-3 py-2 rounded-lg text-blue-700 hover:text-red-600 hover:bg-white hover:shadow-md transition-all duration-300 ease-in-out transform hover:scale-105 font-medium truncate max-w-xs sm:max-w-none"
+                                        className="group px-3 py-2.5 rounded-lg text-blue-700 hover:text-red-600 hover:bg-white hover:shadow-md transition-all duration-300 ease-in-out transform hover:scale-105 font-medium truncate max-w-xs sm:max-w-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 relative overflow-hidden"
                                         title={`Go to ${crumb.label}`}
                                     >
-                                        {crumb.label}
+                                        <span className="relative z-10">{crumb.label}</span>
+                                        <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-red-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                                     </Link>
                                 )}
 
                                 {!isLast && (
-                                    <div className="mx-3 flex-shrink-0">
-                                        <FaChevronRight className="h-3 w-3 text-slate-400 transition-colors duration-300 group-hover:text-slate-600" />
+                                    <div className="mx-3 flex-shrink-0 group">
+                                        <FaChevronRight className="h-3 w-3 text-slate-400 transition-all duration-300 group-hover:text-slate-600 group-hover:scale-110" />
                                     </div>
                                 )}
                             </li>
                         );
                     })}
                 </ol>
+
+                {/* Progress indicator for deep navigation */}
+                {breadcrumbs.length > 2 && (
+                    <div className="mt-3 w-full bg-slate-200 rounded-full h-1 overflow-hidden">
+                        <div
+                            className="bg-gradient-to-r from-blue-500 to-indigo-500 h-1 rounded-full transition-all duration-500 ease-out"
+                            style={{ width: `${Math.min((breadcrumbs.length - 1) * 25, 100)}%` }}
+                        ></div>
+                    </div>
+                )}
             </div>
         </nav>
     );
