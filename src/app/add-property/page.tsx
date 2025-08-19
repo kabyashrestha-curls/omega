@@ -187,65 +187,54 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
   };
 
   return (
-<div className="container mx-auto px-4 py-8 bg-gray-100">
-  <ToastContainer />
-  <h1 className="text-3xl font-bold mb-8">Add Property</h1>
+    <div className="container mx-auto px-4 py-8 bg-gray-100">
+    <ToastContainer />
+    <h1 className="text-3xl font-bold mb-8">Add Property</h1>
+    <form onSubmit={handleSubmit} className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 flex flex-col space-y-3">
+        <FormInput id="title" label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter property title" required />
+        
+        <label className="block text-lg font-medium text-gray-700">Description</label>
+        <div className="bg-white rounded-lg shadow-md">
+          <QuillEditor onChange={setDescription} />
+        </div>
 
-  <form onSubmit={handleSubmit} className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6 text-sm">
-    {/* Left Section */}
-    <div className="lg:col-span-2 flex flex-col space-y-3">
-      <FormInput
-        id="title"
-        label="Title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Enter property title"
-        required
-        className="text-sm p-2 h-10"
-      />
-
-      <label className="block font-medium text-gray-700">Description</label>
-      <div className="bg-white rounded-lg shadow-md h-40">
-        <QuillEditor onChange={setDescription} />
+        <LocationSection
+          latitude={latitude}
+          longitude={longitude}
+          setLatitude={setLatitude}
+          setLongitude={setLongitude}
+          handleLocationSelect={(lat, lon) => {
+            setLatitude(lat);
+            setLongitude(lon);
+          }}
+          handleSearchLocationChange={setSearchLocation}
+        />
       </div>
 
-      <LocationSection
-        latitude={latitude}
-        longitude={longitude}
-        setLatitude={setLatitude}
-        setLongitude={setLongitude}
-        handleLocationSelect={(lat, lon) => {
-          setLatitude(lat);
-          setLongitude(lon);
-        }}
-        handleSearchLocationChange={setSearchLocation}
-      />
-    </div>
+      <div className="flex flex-col space-y-3">
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Property Type</label>
+          <select className="p-2 rounded border w-full" value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
+            <option value="Land">Land</option>
+            <option value="House">House</option>
+          </select>
+        </div>
 
-    {/* Right Section */}
-    <div className="flex flex-col space-y-3">
-      {/* Property Type */}
-      <div className="flex flex-col">
-        <label className="block font-medium mb-1 text-gray-700">Property Type</label>
-        <select className="p-2 rounded border w-full h-10 text-sm" value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
-          <option value="Land">Land</option>
-          <option value="House">House</option>
-        </select>
-      </div>
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Transaction Type</label>
+          <select className="p-2 rounded border w-full" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
+            <option value="For Sale">For Sale</option>
+            <option value="For Lease">For Lease</option>
+          </select>
+        </div>
 
-      {/* Transaction Type */}
-      <div className="flex flex-col">
-        <label className="block font-medium mb-1 text-gray-700">Transaction Type</label>
-        <select className="p-2 rounded border w-full h-10 text-sm" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
-          <option value="For Sale">For Sale</option>
-          <option value="For Lease">For Lease</option>
-        </select>
-      </div>
-
-      {/* Area & Unit */}
       <div className="grid grid-cols-2 gap-2">
+        {/* Area */}
         <div className="flex flex-col">
-          <label htmlFor="propertyArea" className="block font-medium mb-1 text-gray-700">Area *</label>
+          <label htmlFor="propertyArea" className="block text-sm font-medium text-gray-700 mb-1">
+            Area *
+          </label>
           <input
             id="propertyArea"
             type="number"
@@ -253,17 +242,20 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
             onChange={(e) => setPropertyArea(e.target.value)}
             placeholder="Enter area"
             required
-            className="p-2 rounded border w-full h-10 text-sm"
+            className="p-2 rounded border w-full h-10"
           />
         </div>
 
+        {/* Unit */}
         <div className="flex flex-col">
-          <label htmlFor="areaUnit" className="block font-medium mb-1 text-gray-700">Unit</label>
+          <label htmlFor="areaUnit" className="block text-sm font-medium text-gray-700 mb-1">
+            Unit
+          </label>
           <select
             id="areaUnit"
             value={areaUnit}
             onChange={(e) => setAreaUnit(e.target.value)}
-            className="p-2 rounded border w-full h-10 text-sm"
+            className="p-2 rounded border w-full h-10"
           >
             <option value="Ropani">Ropani</option>
             <option value="Anna">Anna</option>
@@ -275,59 +267,37 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
         </div>
       </div>
 
-      {/* Price */}
-      <FormInput
-        id="price"
-        label="Price"
-        value={price}
-        onChange={(e) => setPrice(e.target.value)}
-        placeholder="Enter price"
-        required
-        type="number"
-        className="p-2 h-10 text-sm"
-      />
 
-      {/* YouTube Link */}
-      <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
+        <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
+        
+        <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
+        
+        <div>
+          <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
+          <Select
+            value={category}
+            onChange={handleCategoryChange}
+            options={categories}
+            placeholder="Select or type"
+            isClearable
+            getOptionLabel={(e) => e.label}
+            getOptionValue={(e) => e.value}
+            onInputChange={handleInputChange}
+            onKeyDown={handleCategoryKeyDown}
+            onBlur={handleCategoryBlur}
+          />
+        </div>
+        
+        <div>
+          <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
+        </div>
 
-      {/* Category */}
-      <div className="flex flex-col">
-        <label className="block font-medium mb-1 text-gray-700">Category</label>
-        <Select
-          value={category}
-          onChange={handleCategoryChange}
-          options={categories}
-          placeholder="Select or type"
-          isClearable
-          getOptionLabel={(e) => e.label}
-          getOptionValue={(e) => e.value}
-          onInputChange={handleInputChange}
-          onKeyDown={handleCategoryKeyDown}
-          onBlur={handleCategoryBlur}
-          className="text-sm"
-          styles={{
-            control: (base) => ({ ...base, minHeight: 40 }) // same height as h-10
-          }}
-        />
+        <button type="submit" className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${loading ? "opacity-50 cursor-not-allowed" : ""}`} disabled={loading}>
+          {loading ? "Adding..." : "Add Property"}
+        </button>
       </div>
-
-      {/* Image Uploader */}
-      <div>
-        <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
-      </div>
-
-      {/* Submit Button */}
-      <button
-        type="submit"
-        className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md text-sm ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
-        disabled={loading}
-      >
-        {loading ? "Adding..." : "Add Property"}
-      </button>
-    </div>
-  </form>
-</div>
-
+    </form>
+  </div>
   );
 };
 
