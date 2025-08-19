@@ -81,7 +81,7 @@ export default function Profile() {
         setProfileImagePreview(u.profile_image_url || "/uploads/user_nopic.jpg");
         setCoverImagePreview(
           u.cover_image_url ||
-            "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?q=80&w=1200&auto=format&fit=crop"
+            "/uploads/default-project-image.jpg"
         );
       } catch {
         toast.error("Failed to fetch user data");
