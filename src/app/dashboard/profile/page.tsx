@@ -195,40 +195,65 @@ export default function Profile() {
   if (loading) return <div className="p-6 text-gray-600">Loading profile…</div>;
 
   return (
-    <div className="max-w-5xl mx-auto p-0 md:p-6">
+    <div className="max-w-5xl mx-auto p-0 md:p-0 bg-slate-100">
       {/* COVER + PROFILE IMAGE HEADER */}
-      <div className="relative rounded-b-xl overflow-hidden shadow">
-        <div className="h-44 md:h-56 w-full bg-gray-300">
-          {coverImagePreview && (
-            <img src={coverImagePreview} alt="Cover" className="w-full h-full object-cover" />
-          )}
-        </div>
-        <button
-          onClick={() => coverInputRef.current?.click()}
-          className="absolute top-3 right-3 bg-black/60 text-white text-sm px-3 py-1 rounded-full flex items-center gap-2"
-        >
-          <FaPen /> Edit Cover
-        </button>
-        <input type="file" ref={coverInputRef} accept="image/*" onChange={handleCoverFile} className="hidden" />
+      <div className="relative">
+  {/* Cover Image */}
+  <div className="h-44 md:h-56 w-full shadow overflow-hidden ">
+    <img
+      src={coverImagePreview || "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?q=80&w=1200&auto=format&fit=crop"}
+      alt="Cover"
+      className="w-full h-full object-cover"
+    />
+    <button
+      onClick={() => coverInputRef.current?.click()}
+      className="absolute top-3 right-3 bg-black/60 text-white text-sm px-3 py-1 rounded-full flex items-center gap-2"
+    >
+      <FaPen /> Edit Cover
+    </button>
+    <input
+      type="file"
+      accept="image/*"
+      ref={coverInputRef}
+      onChange={handleCoverFile}
+      className="hidden"
+    />
+  </div>
 
-        <div className="absolute -bottom-12 left-5">
-          <div className="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white overflow-hidden shadow-lg">
-            <img src={profileImagePreview || "/uploads/user_nopic.jpg"} alt="Profile" className="w-full h-full object-cover" />
-            <button
-              onClick={() => profileInputRef.current?.click()}
-              className="absolute bottom-1 right-1 bg-black/70 text-white p-1 rounded-full"
-              title="Edit profile photo"
-            >
-              <FaPen size={12} />
-            </button>
-            <input type="file" ref={profileInputRef} accept="image/*" onChange={handleProfileFile} className="hidden" />
-          </div>
-        </div>
-      </div>
+  {/* Profile Image */}
+<div className="absolute -bottom-12 left-5">
+  <div className="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white overflow-hidden shadow-lg bg-white">
+    <img
+      src={profileImagePreview || "/uploads/user_nopic.jpg"}
+      alt="Profile"
+      className="w-full h-full object-cover"
+    />
+  </div>
+
+  {/* Edit button outside of circle */}
+  <button
+    onClick={() => profileInputRef.current?.click()}
+    className="absolute bottom-2 right-2 bg-black/70 text-white p-2 rounded-full shadow-md"
+    title="Edit profile photo"
+  >
+    <FaPen size={14} />
+  </button>
+
+  <input
+    type="file"
+    accept="image/*"
+    ref={profileInputRef}
+    onChange={handleProfileFile}
+    className="hidden"
+  />
+</div>
+
+</div>
+
 
       {/* EDIT FORM */}
-      <div className="bg-slate-100 mt-16 rounded-xl shadow p-4 md:p-6">
-        <div className="flex gap-2 mb-4">
+      <div className="bg-slate-100  pt-6 shadow p-4 md:p-6 mt-6">
+        <div className="flex gap-2 mb-4 mt-6">
           <button
             onClick={() => setActiveTab("profile")}
             className={`px-4 py-2 rounded-lg text-sm md:text-base ${
