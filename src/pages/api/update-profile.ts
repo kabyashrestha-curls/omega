@@ -111,7 +111,7 @@ export default async function handler(
       phone,
       profession,
       bio,
-      youtube_url,
+      youtube_url, // <-- new field
     } = req.body as Record<string, string | undefined>;
 
     // ---------- Validation ----------
