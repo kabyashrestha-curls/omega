@@ -32,10 +32,28 @@ const AddProperty: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+ 
+const [areaUnit, setAreaUnit] = useState("Sq. Meter");
+
+
   
 
   const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
   const [categoryInput, setCategoryInput] = useState("");
+
+  const convertToSqMeters = (value: number, unit: string): number => {
+    const conversions: { [key: string]: number } = {
+      "Ropani": 508.72,
+      "Anna": 31.80,
+      "Bigha": 6772.63,
+      "Kattha": 338.63,
+      "Sq. Ft.": 0.092903,
+      "Sq. Meter": 1,
+    };
+    return value * (conversions[unit] || 1);
+  };
+  
+
   // Fetch categories on load
   useEffect(() => {
     const fetchCategories = async () => {
@@ -72,7 +90,7 @@ const AddProperty: React.FC = () => {
       });
       return;
     }
-
+    const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit);
     const formData = new FormData();
     setLoading(true);
 
@@ -88,7 +106,9 @@ const AddProperty: React.FC = () => {
       formData.append('latitude', latitude?.toString() || '');
       formData.append('longitude', longitude?.toString() || '');
       formData.append("propertyArea", propertyArea);
-
+   
+      formData.append("propertyArea", areaInSqM.toString());
+      
 
     if (images.length === 0) {
       formData.append("images", "/uploads/default-property-image.jpg");
@@ -212,7 +232,34 @@ const AddProperty: React.FC = () => {
           </select>
         </div>
 
-        <FormInput id="propertyArea" label="Area" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area in square meters" required type="number" />
+        <div className="grid grid-cols-2 gap-2">
+  <FormInput
+    id="propertyArea"
+    label="Area"
+    value={propertyArea}
+    onChange={(e) => setPropertyArea(e.target.value)}
+    placeholder="Enter area"
+    required
+    type="number"
+  />
+  
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+    <select
+      className="p-2 rounded border w-full"
+      value={areaUnit}
+      onChange={(e) => setAreaUnit(e.target.value)}
+    >
+      <option value="Ropani">Ropani</option>
+      <option value="Anna">Anna</option>
+      <option value="Bigha">Bigha</option>
+      <option value="Kattha">Kattha</option>
+      <option value="Sq. Ft.">Sq. Ft.</option>
+      <option value="Sq. Meter">Sq. Meter</option>
+    </select>
+  </div>
+</div>
+
         <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
         
         <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />

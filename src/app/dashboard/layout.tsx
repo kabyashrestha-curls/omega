@@ -9,6 +9,7 @@ import Categories from "@/components/Categories";
 import RecentPosts from "@/components/RecentPosts";
 import UserSidebar from "@/components/UserSidebar";
 import PopularPosts from "@/components/PopularPosts";
+import DashboardBreadcrumbs from "@/components/DashboardBreadcrumbs";
 
 
 
@@ -61,6 +62,7 @@ export default function RootLayout({
 
   return (
     <section>
+      <DashboardBreadcrumbs />
       <div className="grid grid-cols-1 md:grid-cols-4">
         <div className="col-span-1 bg-slate-700 p-3">
           <UserSidebar />
