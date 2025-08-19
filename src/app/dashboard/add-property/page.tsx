@@ -229,33 +229,44 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-  <FormInput
-    id="propertyArea"
-    label="Area"
-    value={propertyArea}
-    onChange={(e) => setPropertyArea(e.target.value)}
-    placeholder="Enter area"
-    required
-    type="number"
-  />
-  
-  <div>
-    <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-    <select
-      className="p-2 rounded border w-full"
-      value={areaUnit}
-      onChange={(e) => setAreaUnit(e.target.value)}
-    >
-      <option value="Ropani">Ropani</option>
-      <option value="Anna">Anna</option>
-      <option value="Bigha">Bigha</option>
-      <option value="Kattha">Kattha</option>
-      <option value="Sq. Ft.">Sq. Ft.</option>
-      <option value="Sq. Meter">Sq. Meter</option>
-    </select>
-  </div>
-</div>
+      <div className="grid grid-cols-2 gap-2">
+        {/* Area */}
+        <div className="flex flex-col">
+          <label htmlFor="propertyArea" className="block text-sm font-medium text-gray-700 mb-1">
+            Area *
+          </label>
+          <input
+            id="propertyArea"
+            type="number"
+            value={propertyArea}
+            onChange={(e) => setPropertyArea(e.target.value)}
+            placeholder="Enter area"
+            required
+            className="p-2 rounded border w-full h-10"
+          />
+        </div>
+
+        {/* Unit */}
+        <div className="flex flex-col">
+          <label htmlFor="areaUnit" className="block text-sm font-medium text-gray-700 mb-1">
+            Unit
+          </label>
+          <select
+            id="areaUnit"
+            value={areaUnit}
+            onChange={(e) => setAreaUnit(e.target.value)}
+            className="p-2 rounded border w-full h-10"
+          >
+            <option value="Ropani">Ropani</option>
+            <option value="Anna">Anna</option>
+            <option value="Bigha">Bigha</option>
+            <option value="Kattha">Kattha</option>
+            <option value="Sq. Ft.">Sq. Ft.</option>
+            <option value="Sq. Meter">Sq. Meter</option>
+          </select>
+        </div>
+      </div>
+
 
         <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
         
@@ -291,5 +302,3 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
 };
 
 export default AddProperty;
-
-
