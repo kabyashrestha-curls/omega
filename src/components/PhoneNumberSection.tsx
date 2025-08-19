@@ -37,12 +37,11 @@ const PhoneNumberSection: React.FC<PhoneNumberSectionProps> = ({ phoneNumber }) 
         )}
       </div>
 
-      {/* QR Code and Payment Button, centered */}
-      {showQR && !paymentDone && (
-        <div className="flex flex-col items-center mt-6 space-y-4">
-          <div className="bg-white p-4 rounded-xl shadow-lg">
-            <QRCode value="https://esewa.com.np/?" size={180} />
-          </div>
+      {/* QR Code and Payment Button, centered */} 
+      {showQR && !paymentDone && ( <div className="flex flex-col items-center mt-6 space-y-4"> 
+        <div className="bg-white p-4 rounded-xl shadow-lg">
+           <img src="/uploads/qrcode.jpg" alt="Payment QR Code" className="w-44 h-44 object-contain" />
+       </div>
 
           <button
             onClick={() => setPaymentDone(true)}
