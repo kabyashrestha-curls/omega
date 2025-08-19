@@ -1,40 +1,59 @@
-import { FaPhoneSquareAlt, FaLock } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
+import { FaPhoneSquareAlt } from 'react-icons/fa';
+import QRCode from 'react-qr-code';
+import { useState } from 'react';
 
 interface PhoneNumberSectionProps {
-  isLoggedIn: boolean;
   phoneNumber: string;
 }
 
-const PhoneNumberSection: React.FC<PhoneNumberSectionProps> = ({ isLoggedIn, phoneNumber }) => {
-  const router = useRouter();
+const PhoneNumberSection: React.FC<PhoneNumberSectionProps> = ({ phoneNumber }) => {
+  const [showQR, setShowQR] = useState(false);
+  const [paymentDone, setPaymentDone] = useState(false);
 
-  // Check for `null` or `"null"` values
-  if (!phoneNumber || phoneNumber === "null") {
-    return null; // Don't render the section if there's no valid phone number
-  }
+  if (!phoneNumber || phoneNumber === "null") return null;
 
-  if (isLoggedIn) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-gray-700">
-        <FaPhoneSquareAlt className="text-lg text-slate-400" />
-        <span className="font-semibold text-sm text-slate-400">{phoneNumber}</span>
-      </p>
-    );
-  } else {
-    return (
-      <div className="flex items-center gap-2 text-sm text-gray-700">
-        <FaLock className="text-sm text-slate-400" />
-        <p className="text-gray-600">Please log in to view the phone number</p>
-        <button
-          className="inline-flex items-center gap-2 px-4 py-2 mt-2 text-sm font-semibold text-teal-500 border border-teal-500 rounded-lg hover:bg-teal-500 hover:text-white transition-all duration-300 ease-in-out"
-          onClick={() => router.push('/login')}
-        >
-          <span>Log In</span>
-        </button>
+  return (
+    <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 rounded-2xl shadow-xl mt-6 text-white flex flex-col transition-transform transform hover:scale-105">
+      
+      {/* Header with left-aligned text and right-aligned button */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <FaPhoneSquareAlt className="w-8 h-8 animate-pulse flex-shrink-0" />
+          <div className="flex flex-col">
+            <p className="text-sm font-medium tracking-wide">Call the Property Owner</p>
+            {paymentDone && (
+              <p className="text-xl font-bold mt-1">{phoneNumber}</p>
+            )}
+          </div>
+        </div>
+
+        {!showQR && !paymentDone && (
+          <button
+            onClick={() => setShowQR(true)}
+            className="bg-white text-blue-600 font-semibold px-5 py-2 rounded-lg shadow hover:shadow-md hover:bg-gray-100 transition-all duration-300"
+          >
+            Scan to View
+          </button>
+        )}
       </div>
-    );
-  }
+
+      {/* QR Code and Payment Button, centered */}
+      {showQR && !paymentDone && (
+        <div className="flex flex-col items-center mt-6 space-y-4">
+          <div className="bg-white p-4 rounded-xl shadow-lg">
+            <QRCode value="https://esewa.com.np/?" size={180} />
+          </div>
+
+          <button
+            onClick={() => setPaymentDone(true)}
+            className="bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg hover:bg-green-600 hover:shadow-xl transition-all duration-300"
+          >
+            Confirm Payment
+          </button>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default PhoneNumberSection;
