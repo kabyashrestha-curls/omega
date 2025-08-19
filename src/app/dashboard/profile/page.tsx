@@ -221,27 +221,33 @@ export default function Profile() {
   </div>
 
   {/* Profile Image */}
-  <div className="absolute -bottom-12 left-5 w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white overflow-hidden shadow-lg bg-white">
+<div className="absolute -bottom-12 left-5">
+  <div className="relative w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white overflow-hidden shadow-lg bg-white">
     <img
       src={profileImagePreview || "/uploads/user_nopic.jpg"}
       alt="Profile"
       className="w-full h-full object-cover"
     />
-    <button
-      onClick={() => profileInputRef.current?.click()}
-      className="absolute bottom-1 right-1 bg-black/70 text-white p-1 rounded-full"
-      title="Edit profile photo"
-    >
-      <FaPen size={12} />
-    </button>
-    <input
-      type="file"
-      accept="image/*"
-      ref={profileInputRef}
-      onChange={handleProfileFile}
-      className="hidden"
-    />
   </div>
+
+  {/* Edit button outside of circle */}
+  <button
+    onClick={() => profileInputRef.current?.click()}
+    className="absolute bottom-2 right-2 bg-black/70 text-white p-2 rounded-full shadow-md"
+    title="Edit profile photo"
+  >
+    <FaPen size={14} />
+  </button>
+
+  <input
+    type="file"
+    accept="image/*"
+    ref={profileInputRef}
+    onChange={handleProfileFile}
+    className="hidden"
+  />
+</div>
+
 </div>
 
 
