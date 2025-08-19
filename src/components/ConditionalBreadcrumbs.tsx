@@ -19,7 +19,7 @@ const ConditionalBreadcrumbs: React.FC = () => {
     }
 
     // Use specialized breadcrumb components for specific page types
-    if (pathname.match(/^\/profiles\/\d+$/)) {
+    if (pathname.match(/^\/profiles\/.+$/)) {
         return <ProfileBreadcrumbs />;
     }
 
@@ -28,7 +28,9 @@ const ConditionalBreadcrumbs: React.FC = () => {
         pathname.match(/^\/properties\/[^\/]+$/) ||  // Property detail pages
         pathname.match(/^\/lists\/[^\/]+$/) ||      // List detail pages  
         pathname.match(/^\/activities\/[^\/]+$/) || // Activity detail pages
-        pathname.match(/^\/activation\/[^\/]+$/)    // Activation detail pages
+        pathname.match(/^\/activation\/[^\/]+$/) || // Activation detail pages
+        pathname.match(/^\/projects\/[^\/]+$/) ||   // Project detail pages
+        pathname.match(/^\/blog\/posts\/[^\/]+$/)   // Blog post detail pages
     ) {
         return null;
     }
