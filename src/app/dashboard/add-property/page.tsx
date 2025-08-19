@@ -105,10 +105,7 @@ const [areaUnit, setAreaUnit] = useState("Sq. Meter");
     formData.append('address', searchLocation);
       formData.append('latitude', latitude?.toString() || '');
       formData.append('longitude', longitude?.toString() || '');
-      formData.append("propertyArea", propertyArea);
-   
       formData.append("propertyArea", areaInSqM.toString());
-      
 
     if (images.length === 0) {
       formData.append("images", "/uploads/default-property-image.jpg");

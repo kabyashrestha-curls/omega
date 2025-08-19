@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { verify } from 'jsonwebtoken';
-import { query } from '../../lib/dbs'; // Ensure this connects to your database
+import { query } from '../../lib/dbs';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -8,44 +8,48 @@ import { v4 as uuidv4 } from 'uuid';
 
 export const config = {
   api: {
-    bodyParser: false, // Disable body parsing for file uploads
+    bodyParser: false,
   },
 };
 
 const storage = multer.memoryStorage();
 const upload = multer({
   storage,
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
-  },
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/heic', 'image/heif'];
-    if (allowedTypes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type') as any, false);
-    }
+    if (allowedTypes.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Invalid file type') as any, false);
   },
 });
 
 const uploadMiddleware = upload.array('images', 10);
 
-const runMiddleware = (req: NextApiRequest, res: NextApiResponse, fn: any) => {
-  return new Promise((resolve, reject) => {
+const runMiddleware = (req: NextApiRequest, res: NextApiResponse, fn: any) =>
+  new Promise((resolve, reject) => {
     fn(req, res, (result: any) => {
-      if (result instanceof Error) {
-        return reject(result);
-      }
-      return resolve(result);
+      if (result instanceof Error) return reject(result);
+      resolve(result);
     });
   });
-};
 
 interface NextApiRequestWithFiles extends NextApiRequest {
   files: Express.Multer.File[];
 }
 
-async function generateUniqueSlug(title: string): Promise<string> {
+const convertToSqMeters = (value: number, unit: string) => {
+  const conversions: Record<string, number> = {
+    Ropani: 508.72,
+    Anna: 31.80,
+    Bigha: 6772.63,
+    Kattha: 338.63,
+    'Sq. Ft.': 0.092903,
+    'Sq. Meter': 1,
+  };
+  return value * (conversions[unit] || 1);
+};
+
+async function generateUniqueSlug(title: string) {
   let baseSlug = title
     .toLowerCase()
     .trim()
@@ -65,30 +69,38 @@ async function generateUniqueSlug(title: string): Promise<string> {
 }
 
 export default async function handler(req: NextApiRequestWithFiles, res: NextApiResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: `Method '${req.method}' Not Allowed` });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: `Method '${req.method}' Not Allowed` });
 
   try {
     await runMiddleware(req, res, uploadMiddleware);
 
-    const { title, description, propertyType, transactionType, address, price, videoLink, category, latitude, longitude, propertyArea } = req.body;
+    const {
+      title,
+      description,
+      propertyType,
+      transactionType,
+      address,
+      price,
+      videoLink,
+      category,
+      latitude,
+      longitude,
+      propertyArea,
+      areaUnit,
+    } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
-      return res.status(400).json({ error: 'Missing required fields: title, location, price, category, latitude, or longitude' });
+      return res.status(400).json({ error: 'Missing required fields' });
     }
 
     const token = req.headers.authorization?.split(' ')[1];
-    if (!token) {
-      return res.status(401).json({ error: 'Unauthorized: Missing or invalid token' });
-    }
+    if (!token) return res.status(401).json({ error: 'Unauthorized: Missing token' });
 
-    
     let userId;
     try {
       const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
       userId = decoded.userId;
-    } catch (err) {
+    } catch {
       return res.status(401).json({ error: 'Unauthorized: Invalid token' });
     }
 
@@ -99,24 +111,40 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
 
     if (files && files.length > 0) {
       const imagesDir = '/var/www/ktmguide/images/properties';
-      if (!fs.existsSync(imagesDir)) {
-        fs.mkdirSync(imagesDir, { recursive: true });
-      }
+      if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
 
       for (const file of files) {
-        const fileExtension = path.extname(file.originalname) || '.jpg';
-        const fileName = `${uuidv4()}${fileExtension}`;
-        const filePath = path.join(imagesDir, fileName);
-        fs.writeFileSync(filePath, new Uint8Array(file.buffer));
-        const imageUrl = `https://images.ktmguide.com.np/properties/${fileName}`;
-        imageUrls.push(imageUrl);
+        const ext = path.extname(file.originalname) || '.jpg';
+        const filename = `${uuidv4()}${ext}`;
+        const filepath = path.join(imagesDir, filename);
+        fs.writeFileSync(filepath, new Uint8Array(file.buffer)); // <-- here
+        imageUrls.push(`https://images.ktmguide.com.np/properties/${filename}`);
       }
+      
     }
 
+    const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit || 'Sq. Meter');
+
     const result = await query(
-      `INSERT INTO properties (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, created_at, updated_at) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12, $13, $14, NOW(), NOW()) RETURNING *`,
-      [title, description, propertyType, transactionType, address, price, videoLink, category, JSON.stringify(imageUrls), userId, slug, latitude, longitude, propertyArea]
+      `INSERT INTO properties 
+      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, created_at, updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,NOW(),NOW()) RETURNING *`,
+      [
+        title,
+        description,
+        propertyType,
+        transactionType,
+        address,
+        Number(price),
+        videoLink,
+        category,
+        JSON.stringify(imageUrls),
+        userId,
+        slug,
+        parseFloat(latitude),
+        parseFloat(longitude),
+        areaInSqM,
+      ]
     );
 
     res.status(201).json({ success: true, property: result.rows[0] });
