@@ -1,18 +1,8 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from "react";
-import {
-  PhoneIcon,
-  UserIcon,
-  EnvelopeIcon,
-  BriefcaseIcon,
-  SparklesIcon,
-  PaperAirplaneIcon,
-  UsersIcon
-} from "@heroicons/react/24/solid";
-
+import { EnvelopeIcon, UsersIcon, PhoneIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
-
 
 interface User {
   id: number;
@@ -20,9 +10,10 @@ interface User {
   profession?: string;
   bio?: string;
   profile_image_url?: string;
+  cover_image_url?: string;
+  youtube_url?: string;
   ktmcoins?: number;
   email?: string;
-  phone?: string;
 }
 
 interface Props {
@@ -36,50 +27,42 @@ interface SimilarUser {
   profile_image_url?: string;
 }
 
-export default function UserProfileDetail({ params }: Props) {
-  const { id } = params;
+export default function UserProfilePage({ params }: Props) {
+  const userId = params.id;
 
   const [user, setUser] = useState<User | null>(null);
   const [similarUsers, setSimilarUsers] = useState<SimilarUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Contact form state
+  const [showContactForm, setShowContactForm] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [contactMessage, setContactMessage] = useState("");
   const [contactStatus, setContactStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    setIsLoggedIn(!!localStorage.getItem("token"));
-  }, []);
-
-  useEffect(() => {
-    if (!id) return;
+    if (!userId) {
+      setError("Invalid profile URL");
+      setLoading(false);
+      return;
+    }
 
     async function fetchUser() {
       try {
-        const res = await fetch(`/api/get-user-by-id/${id}`);
-
+        const res = await fetch(`/api/get-user-by-id/${userId}`);
         if (!res.ok) {
-          if (res.status === 404) setError("User not found");
-          else setError("Failed to fetch user data");
+          setError("User not found");
           setUser(null);
           setLoading(false);
           return;
         }
-
         const data = await res.json();
         setUser(data);
-        setError(null);
 
-        if (data.profession) {
-          fetchSimilarUsers(data.profession, data.id);
-        }
-      } catch (err) {
+        if (data.profession) fetchSimilarUsers(data.profession, data.id);
+      } catch {
         setError("Error fetching user data");
-        setUser(null);
       } finally {
         setLoading(false);
       }
@@ -100,170 +83,206 @@ export default function UserProfileDetail({ params }: Props) {
     }
 
     fetchUser();
-  }, [id]);
+  }, [userId]);
 
-  async function handleContactSubmit(e: React.FormEvent) {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-  
     if (!senderName.trim() || !senderEmail.trim() || !contactMessage.trim()) {
-      setContactStatus("Please fill in all fields.");
+      setContactStatus("Please fill in all fields");
       return;
     }
-  
+
     try {
-      const res = await fetch("/api/send-contact-message", {
+      const response = await fetch("/api/send-contact-message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: senderName,                  // ✅ must match what API expects
-          email: senderEmail,                // ✅ must match what API expects
-          message: contactMessage,
-          recipientEmail: user?.email,       // ✅ pass recipient's email
+          recipientId: user?.id,
+          senderName: senderName.trim(),
+          senderEmail: senderEmail.trim(),
+          message: contactMessage.trim(),
         }),
       });
-  
-      if (res.ok) {
+
+      if (response.ok) {
         setContactStatus("Message sent successfully!");
         setSenderName("");
         setSenderEmail("");
         setContactMessage("");
       } else {
-        setContactStatus("Failed to send message.");
+        setContactStatus("Failed to send message. Please try again.");
       }
-    } catch {
-      setContactStatus("Error sending message.");
+    } catch (error) {
+      console.error("Error sending message:", error);
+      setContactStatus("An error occurred. Please try again.");
     }
-  }
-  
+  };
 
-  if (loading) return <div className="p-4 text-center">Loading...</div>;
-  if (error) return <div className="p-4 text-center text-red-600">{error}</div>;
-  if (!user) return <div className="p-4 text-center">No user data</div>;
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+        <span className="ml-3 text-gray-600">Loading profile...</span>
+      </div>
+    );
+
+  if (error || !user)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-center">
+        <div>
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h1 className="text-2xl font-bold mb-2">{error || "User Not Found"}</h1>
+          <p className="text-gray-600 mb-6">This profile does not exist or has been removed.</p>
+          <Link
+            href="/profiles"
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Professionals
+          </Link>
+        </div>
+      </div>
+    );
 
   return (
-    <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 p-6 animate-fade-in">
-      {/* Left: Main profile */}
-      <div className="md:col-span-2 backdrop-blur-md bg-white/70 rounded-xl shadow-lg p-8">
-        <div className="flex flex-col items-center text-center">
+    <div className="min-h-screen bg-gray-50">
+      {/* Cover Section */}
+      <div
+        className="h-60 w-full relative bg-gray-200"
+        style={{
+          backgroundImage: `url(${user.cover_image_url || "/uploads/cover_default.jpg"})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {/* Profile Image */}
+        <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-16 md:left-20 md:translate-x-0">
           <img
             src={user.profile_image_url || "/uploads/user_nopic.jpg"}
-            alt={`${user.name} profile`}
-            className="w-36 h-36 rounded-full object-cover border-4 border-blue-500 shadow-md transition hover:scale-105"
+            alt={user.name}
+            className="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover"
           />
-          <h1 className="text-4xl font-extrabold text-gray-900 mt-4 flex items-center gap-2">
-           
-            {user.name}
-          </h1>
-          {user.profession && (
-            <p className="mt-1 text-lg text-blue-800 flex items-center gap-2">
-              <BriefcaseIcon className="w-5 h-5" />
-              {user.profession}
-            </p>
-          )}
-      
         </div>
-  
-        {user.bio && (
-          <div className="mt-8">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-2">Bio</h2>
-            <p className="whitespace-pre-line text-gray-700 text-lg leading-relaxed">
-              {user.bio}
-            </p>
-          </div>
-        )}
       </div>
-  
-      {/* Right: Sidebar */}
-      <aside className="bg-gradient-to-b from-blue-100 via-white to-blue-50 p-6 rounded-xl shadow-xl space-y-8">
-        {/* Contact Info */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <PhoneIcon className="w-5 h-5 text-blue-700" />
-            Call
-          </h3>
-          {isLoggedIn && user.phone ? (
-            <p className="text-gray-800">{user.phone}</p>
-          ) : (
-            <p className="text-sm text-gray-500 italic">Please login to view phone number</p>
-          )}
-        </div>
-  
-        {/* Contact Form */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <EnvelopeIcon className="w-5 h-5 text-blue-700" />
-            Send a message to {user.name}
-          </h3>
-          <form onSubmit={handleContactSubmit} className="space-y-3">
-            <input
-              type="text"
-              placeholder="Your Name"
-              value={senderName}
-              onChange={(e) => setSenderName(e.target.value)}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
-            />
-            <input
-              type="email"
-              placeholder="Your Email"
-              value={senderEmail}
-              onChange={(e) => setSenderEmail(e.target.value)}
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
-            />
-            <textarea
-              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
-              placeholder="Write your message here..."
-              value={contactMessage}
-              onChange={(e) => setContactMessage(e.target.value)}
-              rows={4}
-            />
-            <button
-              type="submit"
-              className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition flex justify-center items-center gap-2"
-            >
-              <PaperAirplaneIcon className="w-5 h-5" />
-              Send Message
+
+      <div className="max-w-6xl mx-auto px-6 mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+        {/* Left Column: Info box + Contact Form */}
+        <div className="space-y-6">
+          <div className="bg-white p-6 rounded-lg shadow space-y-3">
+            <h1 className="text-2xl font-bold">{user.name}</h1>
+            {user.profession && <p className="text-blue-600 font-semibold">{user.profession}</p>}
+
+            <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors w-full flex items-center justify-center gap-2">
+              <PhoneIcon className="h-5 w-5" /> Contact Me
             </button>
-          </form>
-          {contactStatus && (
-            <p className="mt-2 text-sm text-blue-600">{contactStatus}</p>
-          )}
-        </div>
-  
-        {/* Similar Professionals */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <UsersIcon className="w-5 h-5 text-blue-700" />
-            Similar Professionals
-          </h3>
-          {similarUsers.length > 0 ? (
-  <ul className="space-y-4 max-h-64 overflow-y-auto pr-2">
-    {similarUsers.map((simUser) => (
-      <li key={simUser.id}>
-        <Link
-          href={`/profiles/${simUser.id}`}
-          className="flex items-center gap-4 hover:bg-blue-50 p-2 rounded-md transition"
-        >
-          <img
-            src={simUser.profile_image_url || "/uploads/user_nopic.jpg"}
-            alt={simUser.name}
-            className="w-12 h-12 rounded-full object-cover border border-blue-200"
-          />
-          <div>
-            <p className="font-medium text-gray-900">{simUser.name}</p>
-            {simUser.profession && (
-              <p className="text-sm text-gray-600">{simUser.profession}</p>
+
+            {user.email && (
+              <button
+                onClick={() => setShowContactForm(!showContactForm)}
+                className="flex items-center text-blue-600 hover:underline mt-2"
+              >
+                <EnvelopeIcon className="h-5 w-5 mr-2" /> {user.email}
+              </button>
             )}
           </div>
-        </Link>
-      </li>
-    ))}
-  </ul>
-) : (
-  <p className="text-gray-500">No similar professionals found.</p>
-)}
 
+          {showContactForm && (
+            <div className="bg-white p-6 rounded-lg shadow space-y-4">
+              <h2 className="text-xl font-bold mb-4">Contact {user.name}</h2>
+              <form onSubmit={handleSendMessage} className="space-y-4">
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Your Name"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <input
+                  type="email"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder="Your Email"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <textarea
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  rows={4}
+                  placeholder="Your Message"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors"
+                >
+                  Send Message
+                </button>
+              </form>
+              {contactStatus && (
+                <p
+                  className={`mt-2 p-2 rounded ${
+                    contactStatus.includes("successfully")
+                      ? "bg-green-50 text-green-800"
+                      : "bg-red-50 text-red-800"
+                  }`}
+                >
+                  {contactStatus}
+                </p>
+              )}
+            </div>
+          )}
         </div>
-      </aside>
+
+        {/* Right Column: About + YouTube + Similar Professionals */}
+        <div className="space-y-6 lg:col-span-2">
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-3">About</h2>
+            <p className="text-gray-600">{user.bio || "No bio available for this professional."}</p>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-4">Intro Video</h2>
+            <div className="aspect-w-16 aspect-h-9">
+              <iframe
+                className="w-full h-64 rounded-lg"
+                src={user.youtube_url?.replace("watch?v=", "embed/") || "https://www.youtube.com/embed/dQw4w9WgXcQ"}
+                title="YouTube video"
+                frameBorder="0"
+                allowFullScreen
+              />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center">
+              <UsersIcon className="h-5 w-5 mr-2" /> Similar Professionals
+            </h2>
+            {similarUsers.length > 0 ? (
+              <div className="space-y-4">
+                {similarUsers.slice(0, 5).map((su) => (
+                  <Link key={su.id} href={`/profiles/${su.id}`}>
+                    <div className="flex items-center cursor-pointer hover:bg-gray-50 p-3 rounded transition">
+                      <img
+                        src={su.profile_image_url || "/uploads/user_nopic.jpg"}
+                        alt={su.name}
+                        className="w-12 h-12 rounded-full mr-4 object-cover"
+                      />
+                      <div>
+                        <p className="font-semibold">{su.name}</p>
+                        {su.profession && <p className="text-sm text-gray-600">{su.profession}</p>}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-4">No similar professionals found</p>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
