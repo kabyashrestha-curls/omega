@@ -4,22 +4,20 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import FormInput from "../../components/DXNation/FormInput";
-import ImageUploader from "../../components/DXNation/ImageUploader";
-import LocationSection from "../../components/List/AddList/LocationSection";
+import FormInput from "../../components/AddProperty/FormInput";
+import ImageUploader from "../../components/AddProperty/ImageUploader";
+import LocationSection from "../../components/AddProperty/LocationSection";
 import Select from "react-select";
-import YouTubeLinkInput from "../../components/List/AddList/YouTubeLink";
+import YouTubeLinkInput from "../../components/AddProperty/YouTubeLink";
 
-const QuillEditor = dynamic(() => import("../../components/QuillEditor"), {
-  ssr: false,
-});
+const QuillEditor = dynamic(() => import("../../components/AddProperty/QuillEditor"), { ssr: false });
 
 const AddProperty: React.FC = () => {
   const [step, setStep] = useState(1);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [propertyType, setPropertyType] = useState("Land");
-  const [transactionType, setTransactionType] = useState("For Sale");
+  const [propertyType, setPropertyType] = useState("");
+  const [transactionType, setTransactionType] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [searchLocation, setSearchLocation] = useState("");
@@ -29,14 +27,12 @@ const AddProperty: React.FC = () => {
   const [videoLink, setVideoLink] = useState("");
   const [category, setCategory] = useState<any | null>(null);
   const [images, setImages] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<{ [key: string]: string }>(
-    {}
-  );
+  const [imagePreviews, setImagePreviews] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
   const [categoryInput, setCategoryInput] = useState("");
+  const [submitClicked, setSubmitClicked] = useState(false);
+
   const router = useRouter();
 
   const convertToSqMeters = (value: number, unit: string) => {
@@ -51,7 +47,7 @@ const AddProperty: React.FC = () => {
     return value * (conversions[unit] || 1);
   };
 
-  // Fetch categories
+
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -59,9 +55,7 @@ const AddProperty: React.FC = () => {
         const data = await res.json();
         if (res.ok && Array.isArray(data)) {
           setCategories(
-            data
-              .filter((cat) => cat.category)
-              .map((cat) => ({ label: cat.category, value: cat.category }))
+            data.filter((cat) => cat.category).map((cat) => ({ label: cat.category, value: cat.category }))
           );
         }
       } catch (error) {
@@ -71,16 +65,10 @@ const AddProperty: React.FC = () => {
     fetchCategories();
   }, []);
 
-  // Category Handlers
-  const handleCategoryChange = (selectedOption: any) =>
-    setCategory(selectedOption);
+  const handleCategoryChange = (selectedOption: any) => setCategory(selectedOption);
   const handleCreateNewCategory = (inputValue: string) => {
     if (!inputValue.trim()) return;
-    if (
-      !categories.some(
-        (cat) => cat.value.toLowerCase() === inputValue.toLowerCase()
-      )
-    ) {
+    if (!categories.some((cat) => cat.value.toLowerCase() === inputValue.toLowerCase())) {
       const newCategory = { label: inputValue, value: inputValue };
       setCategories([...categories, newCategory]);
       setCategory(newCategory);
@@ -106,10 +94,10 @@ const AddProperty: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitClicked(true);
+
     if (!title || !price || !latitude || !longitude || images.length === 0) {
-      toast.error("Title, location, price, category, and images are required", {
-        autoClose: 3000,
-      });
+      toast.error("Title, location, price, and images are required", { autoClose: 3000 });
       return;
     }
 
@@ -142,48 +130,38 @@ const AddProperty: React.FC = () => {
         toast.success("Property added successfully", { autoClose: 3000 });
         router.push("/dashboard/manage-properties");
       } else {
-        toast.error("Failed to add property, please try again", {
-          autoClose: 3000,
-        });
+        toast.error("Failed to add property, please try again", { autoClose: 3000 });
       }
     } catch (error) {
       setLoading(false);
       console.error(error);
-      toast.error("Failed to add property, please try again", {
-        autoClose: 3000,
-      });
+      toast.error("Failed to add property, please try again", { autoClose: 3000 });
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="w-full max-w-2xl bg-white shadow-lg rounded-2xl p-8">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 py-16 px-4">
+      <div className="w-full max-w-2xl bg-white rounded-2xl p-8 shadow-lg" style={{ boxShadow: "0 10px 30px rgba(0, 0, 139, 0.3)" }}>
         <ToastContainer />
+        <h1 className="text-2xl font-bold mb-6 text-center text-gray-800">Add Property</h1>
 
-        <h1 className="text-2xl font-bold mb-6 text-center text-gray-800">
-          Add Property
-        </h1>
-
-        {/* Step Navigation Tabs */}
-        <div className="flex justify-between mb-6">
+        {/* Step Tabs */}
+        <div className="flex justify-between items-center mb-4 bg-gray-50 p-2 rounded-lg shadow-sm">
           {[1, 2, 3].map((num) => (
             <button
               key={num}
               type="button"
               onClick={() => setStep(num)}
-              className={`px-4 py-2 border-b-2 ${
-                step === num
-                  ? "border-blue-600 text-blue-600 font-semibold"
-                  : "border-transparent text-gray-500"
-              }`}
+              className={`flex-1 text-center py-2 rounded-md transition-colors duration-200 ${step === num ? "bg-blue-100 text-blue-700 font-semibold" : "text-gray-500 hover:bg-gray-100"}`}
             >
               Step {num}
             </button>
           ))}
         </div>
 
+        <div className="h-px bg-gray-100 mb-6"></div>
+
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Step 1: Title, Image, Description */}
           {step === 1 && (
             <div className="space-y-4">
               <FormInput
@@ -192,23 +170,20 @@ const AddProperty: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter property title"
-                required
+                className={submitClicked && !title ? "border-red-700" : ""}
               />
+              {submitClicked && !title && <p className="text-red-700 text-sm mt-1">Title is required</p>}
 
-              <ImageUploader
-                images={images}
-                setImages={setImages}
-                imagePreviews={imagePreviews}
-                setImagePreviews={setImagePreviews}
-              />
+              <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
+              {submitClicked && images.length === 0 && <p className="text-red-700 text-sm mt-1">At least one image is required</p>}
 
+              <label htmlFor="description" className="block text-lg font-medium text-gray-700">Description</label>
               <QuillEditor onChange={setDescription} />
             </div>
           )}
 
-          {/* Step 2: Address + Location */}
           {step === 2 && (
-            <div>
+            <>
               <LocationSection
                 latitude={latitude}
                 longitude={longitude}
@@ -220,10 +195,12 @@ const AddProperty: React.FC = () => {
                 }}
                 handleSearchLocationChange={setSearchLocation}
               />
-            </div>
+              {submitClicked && (!latitude || !longitude || !searchLocation) && (
+                <p className="text-red-700 text-sm mt-1">Address is required</p>
+              )}
+            </>
           )}
 
-          {/* Step 3: Other details */}
           {step === 3 && (
             <div className="space-y-4">
               <FormInput
@@ -233,46 +210,28 @@ const AddProperty: React.FC = () => {
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="Enter price"
                 type="number"
-                required
+                className={submitClicked && !price ? "border-red-700" : ""}
               />
+              {submitClicked && !price && <p className="text-red-700 text-sm mt-1">Price is required</p>}
 
-              <label className="block text-gray-700 font-medium">
-                Property Type
-              </label>
-              <select
-                value={propertyType}
-                onChange={(e) => setPropertyType(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
-              >
+              <label className="block text-gray-700 font-medium text-lg">Property Type</label>
+              <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className="w-full border rounded-lg px-3 py-2">
+                <option value="" disabled>Select Property Type</option>
                 <option value="Land">Land</option>
                 <option value="House">House</option>
               </select>
 
-              <label className="block text-gray-700 font-medium">
-                Transaction Type
-              </label>
-              <select
-                value={transactionType}
-                onChange={(e) => setTransactionType(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
-              >
+              <label className="block text-gray-700 font-medium text-lg">Transaction Type</label>
+              <select value={transactionType} onChange={(e) => setTransactionType(e.target.value)} className="w-full border rounded-lg px-3 py-2">
+                <option value="" disabled>Select Transaction Type</option>
                 <option value="For Sale">For Sale</option>
                 <option value="For Lease">For Lease</option>
               </select>
 
+              <label className="block text-gray-700 font-medium text-lg">Property Area</label>
               <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  value={propertyArea}
-                  onChange={(e) => setPropertyArea(e.target.value)}
-                  placeholder="Enter area"
-                  className="w-full border rounded-lg px-3 py-2"
-                />
-                <select
-                  value={areaUnit}
-                  onChange={(e) => setAreaUnit(e.target.value)}
-                  className="w-full border rounded-lg px-3 py-2"
-                >
+                <input type="number" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area" className="w-full border rounded-lg px-3 py-2" />
+                <select value={areaUnit} onChange={(e) => setAreaUnit(e.target.value)} className="w-full border rounded-lg px-3 py-2">
                   <option value="Ropani">Ropani</option>
                   <option value="Anna">Anna</option>
                   <option value="Bigha">Bigha</option>
@@ -282,11 +241,9 @@ const AddProperty: React.FC = () => {
                 </select>
               </div>
 
-              <YouTubeLinkInput
-                youtubeLink={videoLink}
-                setYoutubeLink={setVideoLink}
-              />
+              <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
 
+              <label className="block text-gray-700 font-medium text-lg">Category</label>
               <Select
                 value={category}
                 onChange={handleCategoryChange}
@@ -302,34 +259,15 @@ const AddProperty: React.FC = () => {
             </div>
           )}
 
-          {/* Navigation Buttons */}
           <div className="flex justify-between mt-6">
             {step > 1 ? (
-              <button
-                type="button"
-                onClick={prevStep}
-                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
-              >
-                Back
-              </button>
-            ) : (
-              <div />
-            )}
+              <button type="button" onClick={prevStep} className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">Back</button>
+            ) : <div />}
 
             {step < 3 ? (
-              <button
-                type="button"
-                onClick={nextStep}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-              >
-                Next
-              </button>
+              <button type="button" onClick={nextStep} className="px-4 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800">Next</button>
             ) : (
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
-              >
+              <button type="submit" disabled={loading} className="px-4 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800">
                 {loading ? "Adding..." : "Submit"}
               </button>
             )}
