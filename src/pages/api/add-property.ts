@@ -5,6 +5,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
+import { notifyAdmin } from '@/components/NotifyAdmin';
 
 export const config = {
   api: {
@@ -146,8 +147,15 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         areaInSqM,
       ]
     );
+    const newProperty = result.rows[0];
 
-    res.status(201).json({ success: true, property: result.rows[0] });
+    // ✅ Notify admin about new property
+    await notifyAdmin(
+      'New Property Added',
+      `A new property has been added.\n\nUser ID: ${userId}\nTitle: ${title}\nDescription: ${description || 'N/A'}\nPrice: ${price}\nLocation: ${address}\nCategory: ${category}\nProperty ID: ${newProperty.id}`
+    );
+
+    res.status(201).json({ success: true, property: newProperty });
   } catch (error) {
     console.error('Error adding property:', error);
     res.status(500).json({ error: 'Error adding property' });
