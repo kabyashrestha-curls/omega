@@ -14,7 +14,7 @@ import {
     FiLogOut,
     FiMenu,
     FiX,
-    FiBarChart3,
+    FiBarChart,
     FiDatabase,
     FiMail,
     FiBell,
@@ -61,7 +61,7 @@ const AdminLayout = ({ children, title = "Super Admin Dashboard" }: AdminLayoutP
             title: "Overview",
             items: [
                 { name: 'Dashboard', href: '/dashboard/super-admin', icon: FiHome, description: 'Main overview' },
-                { name: 'Analytics', href: '/dashboard/super-admin/analytics', icon: FiBarChart3, description: 'System metrics' },
+                { name: 'Analytics', href: '/dashboard/super-admin/analytics', icon: FiBarChart, description: 'System metrics' },
             ]
         },
         {
