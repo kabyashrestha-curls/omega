@@ -24,20 +24,21 @@ const LocationSearch: React.FC<LocationSearchProps> = ({
   }, [initialAddress]);
 
   const handleSearchChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const searchQuery = e.target.value;
-    setQuery(searchQuery);
-    setError(null); // Reset error on input change
+  const searchQuery = e.target.value;
+  setQuery(searchQuery);
+  setError(null);
 
-    if (searchQuery.length > 2) {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${searchQuery}`
-      );
-      const data = await response.json();
-      setSuggestions(data);
-    } else {
-      setSuggestions([]);
-    }
-  };
+  if (searchQuery.length > 2) {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=np&q=${searchQuery}`
+    );
+    const data = await response.json();
+    setSuggestions(data);
+  } else {
+    setSuggestions([]);
+  }
+};
+
 
   const handleSelect = (latitude: number, longitude: number, displayName: string) => {
     onLocationSelect(latitude, longitude);
