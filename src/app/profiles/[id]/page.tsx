@@ -14,6 +14,7 @@ interface User {
   youtube_url?: string;
   ktmcoins?: number;
   email?: string;
+  phone?: string; // kept for future use, but won’t display
 }
 
 interface Props {
@@ -171,18 +172,30 @@ export default function UserProfilePage({ params }: Props) {
             <h1 className="text-2xl font-bold">{user.name}</h1>
             {user.profession && <p className="text-blue-600 font-semibold">{user.profession}</p>}
 
-            <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors w-full flex items-center justify-center gap-2">
-              <PhoneIcon className="h-5 w-5" /> Contact Me
-            </button>
-
-            {user.email && (
+            {/* Toggle Buttons */}
+            <div className="flex gap-3">
               <button
-                onClick={() => setShowContactForm(!showContactForm)}
-                className="flex items-center text-blue-600 hover:underline mt-2"
+                onClick={() => setShowContactForm(false)}
+                className={`flex-1 px-4 py-2 rounded flex items-center justify-center gap-2 transition-colors ${
+                  !showContactForm
+                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                    : "bg-gray-100 text-blue-600 border border-blue-600 hover:bg-blue-50"
+                }`}
               >
-                <EnvelopeIcon className="h-5 w-5 mr-2" /> {user.email}
+                <PhoneIcon className="h-5 w-5" /> Phone
               </button>
-            )}
+
+              <button
+                onClick={() => setShowContactForm(true)}
+                className={`flex-1 px-4 py-2 rounded flex items-center justify-center gap-2 transition-colors ${
+                  showContactForm
+                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                    : "bg-gray-100 text-blue-600 border border-blue-600 hover:bg-blue-50"
+                }`}
+              >
+                <EnvelopeIcon className="h-5 w-5" /> Contact
+              </button>
+            </div>
           </div>
 
           {showContactForm && (
