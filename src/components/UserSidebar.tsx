@@ -61,40 +61,21 @@ const UserSidebar: React.FC = () => {
   }, []);
 
   const navigationSections = [
-    {
-      title: 'Dashboard',
-      items: [
-        { href: '/dashboard', icon: <FaChartBar className="w-5 h-5" />, label: 'Overview' },
-      ]
-    },
+  
     {
       title: 'Properties',
       items: [
         { href: '/dashboard/manage-properties', icon: <FaHome className="w-5 h-5" />, label: 'My Properties' },
-        { href: '/add-property', icon: <FaPlus className="w-5 h-5" />, label: 'Add Property' },
+        { href: '/dashboard/add-property', icon: <FaPlus className="w-5 h-5" />, label: 'Add Property' },
       ]
     },
+    
+   
     {
-      title: 'Listings & Services',
-      items: [
-        { href: '/dashboard/manage-lists', icon: <FaList className="w-5 h-5" />, label: 'My Listings' },
-        { href: '/dashboard/add-list', icon: <FaPlus className="w-5 h-5" />, label: 'Add Listing' },
-        { href: '/dashboard/manage-dxnations', icon: <FaMap className="w-5 h-5" />, label: 'Activations' },
-      ]
-    },
-    {
-      title: 'Content',
-      items: [
-        { href: '/dashboard/add-post', icon: <FaRegNewspaper className="w-5 h-5" />, label: 'Add Article' },
-        { href: '/dashboard/manage-posts', icon: <FaEdit className="w-5 h-5" />, label: 'Manage Articles' },
-        { href: '/dashboard/qsl-gallery', icon: <FaImage className="w-5 h-5" />, label: 'QSL Gallery' },
-      ]
-    },
-    {
-      title: 'Account',
+      title: 'User',
       items: [
         { href: '/dashboard/profile', icon: <FaUser className="w-5 h-5" />, label: 'Profile Settings' },
-        { href: '/dashboard/modules', icon: <FaCog className="w-5 h-5" />, label: 'Preferences' },
+        
       ]
     }
   ];
@@ -132,10 +113,7 @@ const UserSidebar: React.FC = () => {
           <div>
             <p className="text-lg font-bold text-white mb-1">{user.name}</p>
             <p className="text-sm text-slate-400 mb-2">{user.email || 'Professional Member'}</p>
-            <div className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full text-xs font-semibold text-white shadow-lg">
-              <span className="mr-1">🪙</span>
-              {user.ktmcoins} Coins
-            </div>
+            
           </div>
         </div>
       )}
@@ -162,26 +140,7 @@ const UserSidebar: React.FC = () => {
         ))}
       </div>
 
-      {/* Quick Actions */}
-      <div className="mt-8 pt-6 border-t border-slate-600">
-        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 px-2">
-          Quick Actions
-        </h3>
-        <div className="grid grid-cols-2 gap-2">
-          <Link href="/add-property">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-3 rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-300 transform hover:scale-105 text-center cursor-pointer shadow-lg">
-              <FaPlus className="w-4 h-4 mx-auto mb-1" />
-              <span className="text-xs font-medium">Property</span>
-            </div>
-          </Link>
-          <Link href="/dashboard/add-list">
-            <div className="bg-gradient-to-br from-red-600 to-red-700 p-3 rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 transform hover:scale-105 text-center cursor-pointer shadow-lg">
-              <FaList className="w-4 h-4 mx-auto mb-1" />
-              <span className="text-xs font-medium">Service</span>
-            </div>
-          </Link>
-        </div>
-      </div>
+      
     </nav>
   );
 };
