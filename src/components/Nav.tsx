@@ -5,10 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { FiSearch, FiPlus } from 'react-icons/fi';
-import { Audiowide } from "next/font/google";
-import { Roboto } from "next/font/google";
-
-const audiowide = Roboto({ weight: "500", subsets: ["latin"] });
 
 
 
@@ -28,7 +24,6 @@ const staticMenuItems: MenuItem[] = [
   { id: 2, title: 'Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
   { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
-  { id: 5, title: 'Add Property', url: '/add-property', position: 5, parent_id: null, inactive: false },
 ];
 
 const Nav = () => {
@@ -69,28 +64,26 @@ const Nav = () => {
   };
 
   const renderMenuItems = (items: MenuItem[], isMobile: boolean = false) => (
-    <ul className={`${isMobile ? 'space-y-1' : 'flex space-x-8'} list-none`}>
+    <ul className={`${isMobile ? 'space-y-1' : 'flex space-x-6'} list-none`}>
       {items.map((item) => (
         <li key={item.id} className="relative">
           <div
-            className={`${audiowide.className} block px-3 py-2 rounded-md cursor-pointer ${isMobile ? 'text-white hover:bg-gray-700' : 'text-blue-800 hover:text-red-600'
-              }`}
+            className={`block px-3 py-2 cursor-pointer ${isMobile ? 'text-gray-700 hover:text-blue-600' : 'text-gray-700 hover:text-blue-600'}`}
             onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
           >
             {item.title}
           </div>
           {item.children && (
             <div
-              className={`bg-gray-800 p-2 rounded-md shadow-lg ${openDropdowns.has(item.id) ? 'block' : 'hidden'
-                } ${isMobile ? 'w-full' : 'absolute w-64'}`}
+              className={`bg-white border shadow-lg p-2 ${openDropdowns.has(item.id) ? 'block' : 'hidden'} ${isMobile ? 'w-full' : 'absolute w-48'}`}
               style={isMobile ? {} : { top: '100%', left: '0' }}
             >
-              <ul className="list-none space-y-2">
+              <ul className="list-none space-y-1">
                 {item.children.map((subItem) => (
                   <li key={subItem.id}>
                     <Link
                       href={subItem.url}
-                      className={`${audiowide.className} block px-3 py-2 rounded-md text-blue-800 hover:text-red-600`}
+                      className="block px-3 py-2 text-gray-700 hover:text-blue-600"
                     >
                       {subItem.title}
                     </Link>
@@ -106,105 +99,94 @@ const Nav = () => {
 
 
   return (
-    <nav className="bg-slate-100 p-2 relative z-50 pr-8">
-      <div className="max-w-full mx-auto flex justify-between items-center relative">
+    <nav className="bg-white border-b border-gray-200 p-4">
+      <div className="max-w-full mx-auto flex justify-between items-center">
         {/* Logo on the left */}
-        <div className="flex items-center flex-col">
-          {/* Logo Image */}
-          <Link href="/" className="cursor-pointer">
+        <div className="flex items-center">
+          <Link href="/">
             <img
               src="/uploads/logo.png"
               alt="Logo"
-              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain hover:opacity-80 transition-opacity" // Adjust size as needed
+              className="w-12 h-12 object-contain"
             />
           </Link>
         </div>
 
+        {/* Desktop Navigation */}
+        <div className="hidden sm:flex items-center space-x-6">
+          {renderMenuItems(staticMenuItems)}
 
-
-
-        {/* Right-side elements: Search, nav items, login/logout */}
-        <div className="flex items-center space-x-4">
-
-
-          {/* Desktop Navigation */}
-          <div className="hidden sm:flex items-center space-x-8 ml-4">
-            {renderMenuItems(staticMenuItems)}
-
-            {!isLoggedIn ? (
-              <Link href="/login">
-                <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Login</p>
+          {!isLoggedIn ? (
+            <Link href="/login">
+              <span className="text-gray-700 hover:text-blue-600">Login</span>
+            </Link>
+          ) : (
+            <>
+              <Link href="/dashboard">
+                <span className="text-gray-700 hover:text-blue-600">Dashboard</span>
               </Link>
-            ) : (
-              <>
-                <Link href="/dashboard">
-                  <p className={`${audiowide.className} text-blue-800 hover:text-red-600 cursor-pointer`}>Dashboard</p>
-                </Link>
-                <button
-                  className={`${audiowide.className} text-blue-800 hover:text-red-600 focus:outline-none`}
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </>
-            )}
-          </div>
+              <button
+                className="text-gray-700 hover:text-blue-600"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          )}
 
-          {/* Search Icon */}
-          {isSearchVisible && (
-            <form onSubmit={handleSearchSubmit} className="flex items-center ml-2">
+          {/* Search */}
+          {isSearchVisible ? (
+            <form onSubmit={handleSearchSubmit} className="flex items-center">
               <input
                 type="text"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-40 sm:w-56 lg:w-64 px-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-red-600 text-slate-700"
+                className="px-3 py-1 border border-gray-300 rounded text-sm"
               />
             </form>
-          )}
-          <button
-            className="text-blue-800 hover:text-red-600 focus:outline-none"
-            onClick={toggleSearchVisibility}
-          >
-            <FiSearch size={20} />
-          </button>
-
-
-          {/* Hamburger Menu for Mobile */}
-          <div className="sm:hidden flex items-center">
+          ) : (
             <button
-              className="text-blue-800 hover:text-red-600 focus:outline-none mr-0"
-              onClick={toggleMobileMenu}
+              className="text-gray-700 hover:text-blue-600"
+              onClick={toggleSearchVisibility}
             >
-              <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
-              </svg>
+              <FiSearch size={16} />
             </button>
-          </div>
+          )}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <div className="sm:hidden">
+          <button
+            className="text-gray-700"
+            onClick={toggleMobileMenu}
+          >
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+          </button>
         </div>
       </div>
 
       {/* Mobile Menu */}
-      <div className={`sm:hidden bg-gray-800 ${isMobileMenuOpen ? 'block' : 'hidden'}`}>
+      <div className={`sm:hidden ${isMobileMenuOpen ? 'block' : 'hidden'} mt-4 border-t border-gray-200 pt-4`}>
         {renderMenuItems(staticMenuItems, true)}
 
         {!isLoggedIn ? (
           <Link href="/login">
-            <p className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2  w-full text-left`}>Login</p>
-
+            <span className="block text-gray-700 hover:text-blue-600 px-3 py-2">Login</span>
           </Link>
         ) : (
           <>
             <Link href="/dashboard">
-              <p className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2  w-full text-left`}>Dashboard</p>
+              <span className="block text-gray-700 hover:text-blue-600 px-3 py-2">Dashboard</span>
             </Link>
             <button
-              className={`${audiowide.className} text-slate-100 block hover:bg-red-600 px-3 py-2 w-full text-left`}
+              className="block text-gray-700 hover:text-blue-600 px-3 py-2 text-left w-full"
               onClick={handleLogout}
             >
               Logout
             </button>
-
           </>
         )}
       </div>

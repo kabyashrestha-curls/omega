@@ -98,7 +98,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
     return (
         <nav
-            className={`breadcrumbs relative bg-white border-b border-gray-200 py-2 px-4 sm:px-6 ${className}`}
+            className={`breadcrumbs relative bg-gray-50 border-b border-gray-300 py-3 px-4 sm:px-6 ${className}`}
             aria-label="Breadcrumb"
         >
             <div className="max-w-7xl mx-auto">
@@ -111,22 +111,22 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                                 {index === 0 && crumb.label === 'Home' ? (
                                     <Link
                                         href={crumb.href}
-                                        className="flex items-center text-gray-600 hover:text-gray-800 transition-colors duration-200"
+                                        className="flex items-center text-gray-500 hover:text-gray-700 transition-colors duration-200 group"
                                         title="Go to Home"
                                     >
-                                        <FaHome className="h-4 w-4 mr-1" />
+                                        <FaHome className="h-4 w-4 mr-1 text-gray-400 group-hover:text-gray-600" />
                                         <span className="hidden sm:inline">
                                             {crumb.label}
                                         </span>
                                     </Link>
                                 ) : isLast ? (
-                                    <span className="text-gray-800 font-medium text-sm truncate max-w-xs sm:max-w-none">
+                                    <span className="text-gray-800 font-semibold text-sm truncate max-w-xs sm:max-w-none">
                                         {crumb.label}
                                     </span>
                                 ) : (
                                     <Link
                                         href={crumb.href}
-                                        className="text-gray-600 hover:text-gray-800 transition-colors duration-200 font-medium truncate max-w-xs sm:max-w-none"
+                                        className="text-gray-500 hover:text-gray-700 transition-colors duration-200 font-medium truncate max-w-xs sm:max-w-none"
                                         title={`Go to ${crumb.label}`}
                                     >
                                         {crumb.label}
