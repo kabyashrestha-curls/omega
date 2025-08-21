@@ -179,9 +179,31 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
 
     // ✅ Notify admin after successful update
     await notifyAdmin(
-      "Property Edited",
-      `The property "${updatedProperty.title}" (ID: ${updatedProperty.id}) was just edited by user ${userId}.`
-    );
+    '✏️ Property Edited',
+      `
+    Hello Admin,
+
+    A property has been successfully updated. Here are the details:
+
+    ----------------------------------------
+    Property ID: ${updatedProperty.id}
+    Title: ${updatedProperty.title}
+    Description: ${updatedProperty.description || 'N/A'}
+    Category: ${updatedProperty.category || 'N/A'}
+    Transaction Type: ${updatedProperty.transaction_type || 'N/A'}
+    Property Type: ${updatedProperty.property_type || 'N/A'}
+    Price: ${updatedProperty.price || 'N/A'}
+    Location: ${updatedProperty.location || 'N/A'}
+    Area: ${updatedProperty.area || 'N/A'}
+    Updated By User ID: ${userId}
+    Updated At: ${new Date().toLocaleString()}
+    ----------------------------------------
+
+    You can view the updated property here: https://omegarealhomes.com/properties/${updatedProperty.slug}
+
+    Best regards,
+    Your Property Management System
+  `);
 
     res.status(200).json({ 
       message: 'Property updated successfully', 
