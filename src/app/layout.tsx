@@ -3,6 +3,7 @@ import './globals.css';
 import { Footer } from '@/components/footer';
 import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
+import { BookmarkProvider } from '@/context/BookmarkContext';
 import { AnalyticsTracker } from '@/components/AnalyticsProvider';
 import ConditionalBreadcrumbs from '@/components/ConditionalBreadcrumbs';
 
@@ -46,10 +47,12 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <AuthProvider>
-          <Nav />
-          <ConditionalBreadcrumbs />
-          <AnalyticsTracker />
-          <main className="w-full bg-slate-100">{children}</main>
+          <BookmarkProvider>
+            <Nav />
+            <ConditionalBreadcrumbs />
+            <AnalyticsTracker />
+            <main className="w-full bg-slate-100">{children}</main>
+          </BookmarkProvider>
         </AuthProvider>
         <Footer />
 

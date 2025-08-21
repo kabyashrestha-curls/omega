@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { FiSearch, FiPlus } from 'react-icons/fi';
+import { useBookmarks } from '@/context/BookmarkContext';
+import { FiSearch, FiPlus, FiHeart } from 'react-icons/fi';
 
 
 
@@ -25,12 +26,14 @@ const staticMenuItems: MenuItem[] = [
   { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
   { id: 5, title: 'Add Properties', url: '/add-property', position: 5, parent_id: null, inactive: false },
+  { id: 6, title: 'Bookmarks', url: '/bookmarks', position: 6, parent_id: null, inactive: false },
 ];
 
 const Nav = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState<Set<number>>(new Set());
   const { isLoggedIn, logout } = useAuth();
+  const { bookmarkCount } = useBookmarks();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -69,10 +72,15 @@ const Nav = () => {
       {items.map((item) => (
         <li key={item.id} className="relative">
           <div
-            className={`block px-3 py-2 cursor-pointer ${isMobile ? 'text-gray-700 hover:text-blue-600' : 'text-gray-700 hover:text-blue-600'}`}
+            className={`block px-3 py-2 cursor-pointer ${isMobile ? 'text-gray-700 hover:text-blue-600' : 'text-gray-700 hover:text-blue-600'} ${item.title === 'Bookmarks' ? 'flex items-center gap-2' : ''}`}
             onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
           >
-            {item.title}
+            <span>{item.title}</span>
+            {item.title === 'Bookmarks' && bookmarkCount > 0 && (
+              <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                {bookmarkCount > 99 ? '99+' : bookmarkCount}
+              </span>
+            )}
           </div>
           {item.children && (
             <div
