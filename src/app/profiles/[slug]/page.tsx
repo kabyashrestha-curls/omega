@@ -19,7 +19,7 @@ interface User {
 }
 
 interface Props {
-  params: { slug: string }; // single slug now
+  params: { slug: string }; // single slug
 }
 
 interface SimilarUser {
@@ -38,9 +38,8 @@ function getYouTubeEmbedUrl(url?: string): string {
 }
 
 export default function UserProfilePage({ params }: Props) {
-  const professionSlug = params.slug[0];
-  
-  const { slug } = params;
+  const { slug } = params; // slug is already a string
+
   const [user, setUser] = useState<User | null>(null);
   const [similarUsers, setSimilarUsers] = useState<SimilarUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +51,7 @@ export default function UserProfilePage({ params }: Props) {
   const [contactStatus, setContactStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!professionSlug || !slug) {
+    if (!slug) {
       setError("Invalid profile URL");
       setLoading(false);
       return;
@@ -70,7 +69,7 @@ export default function UserProfilePage({ params }: Props) {
         const data: User = await res.json();
         setUser(data);
 
-        // fetch similar users
+        // Fetch similar users
         if (data.profession) fetchSimilarUsers(data.profession, data.id);
       } catch {
         setError("Error fetching user data");
@@ -92,7 +91,7 @@ export default function UserProfilePage({ params }: Props) {
     }
 
     fetchUser();
-  }, [professionSlug, slug]);
+  }, [slug]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
