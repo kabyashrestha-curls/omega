@@ -88,21 +88,28 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       longitude,
       propertyArea,
       areaUnit,
+      status: incomingStatus, // optional, in case frontend sends 'draft' explicitly
     } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const token = req.headers.authorization?.split(' ')[1];
-    if (!token) return res.status(401).json({ error: 'Unauthorized: Missing token' });
+    let userId: number | null = null;
+    let status = 'draft'; // default to draft
 
-    let userId;
-    try {
-      const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
-      userId = decoded.userId;
-    } catch {
-      return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+    const token = req.headers.authorization?.split(' ')[1];
+    if (token) {
+      try {
+        const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
+        userId = decoded.userId;
+        status = 'active'; // logged-in user -> active
+      } catch {
+        console.warn('Invalid token, saving as draft');
+        status = 'draft';
+      }
+    } else if (incomingStatus === 'draft') {
+      status = 'draft';
     }
 
     const slug = await generateUniqueSlug(title);
@@ -118,18 +125,17 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         const ext = path.extname(file.originalname) || '.jpg';
         const filename = `${uuidv4()}${ext}`;
         const filepath = path.join(imagesDir, filename);
-        fs.writeFileSync(filepath, new Uint8Array(file.buffer)); // <-- here
+        fs.writeFileSync(filepath, new Uint8Array(file.buffer));
         imageUrls.push(`https://images.ktmguide.com.np/properties/${filename}`);
       }
-      
     }
 
     const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit || 'Sq. Meter');
 
     const result = await query(
       `INSERT INTO properties 
-      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, created_at, updated_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,NOW(),NOW()) RETURNING *`,
+      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, status, created_at, updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,NOW(),NOW()) RETURNING *`,
       [
         title,
         description,
@@ -145,19 +151,24 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         parseFloat(latitude),
         parseFloat(longitude),
         areaInSqM,
+        status, // <-- save draft or active
       ]
     );
+
     const newProperty = result.rows[0];
 
-    // ✅ Notify admin about new property
-    await notifyAdmin(
-      'New Property Added',
-      `A new property has been added.\n\nUser ID: ${userId}\nTitle: ${title}\nDescription: ${description || 'N/A'}\nPrice: ${price}\nLocation: ${address}\nCategory: ${category}\nProperty ID: ${newProperty.id}`
-    );
+    // ✅ Notify admin only if property is active
+    if (status === 'active') {
+      await notifyAdmin(
+        'New Property Added',
+        `A new property has been added.\n\nUser ID: ${userId}\nTitle: ${title}\nDescription: ${description || 'N/A'}\nPrice: ${price}\nLocation: ${address}\nCategory: ${category}\nProperty ID: ${newProperty.id}`
+      );
+    }
 
-    res.status(201).json({ success: true, property: newProperty });
+    res.status(201).json({ success: true, property: newProperty, status });
   } catch (error) {
     console.error('Error adding property:', error);
     res.status(500).json({ error: 'Error adding property' });
   }
 }
+
