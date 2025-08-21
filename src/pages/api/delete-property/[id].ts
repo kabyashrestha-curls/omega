@@ -24,9 +24,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // 3. Send notification to admin
       await notifyAdmin(
-        "Property Deleted",
-        `The property "${property.title}" (ID: ${property.id}) was deleted by a user.`
-      );
+         '🗑️ Property Deleted',
+        `
+        Hello Admin,
+
+        A property has been deleted from the system. Here are the details:
+
+        ----------------------------------------
+        Property ID: ${property.id}
+        Title: ${property.title}
+        Category: ${property.category || 'N/A'}
+        Transaction Type: ${property.transaction_type || 'N/A'}
+        Property Type: ${property.property_type || 'N/A'}
+        Price: ${property.price || 'N/A'}
+        Location: ${property.location || 'N/A'}
+        Area: ${property.area || 'N/A'}
+        
+        Deleted At: ${new Date().toLocaleString()}
+        ----------------------------------------
+
+        This action is logged in the system audit.
+
+        Best regards,
+        Your Property Management System
+        `
+        );
 
       res.status(200).json({ message: 'Property deleted successfully' });
 
