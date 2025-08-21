@@ -15,11 +15,11 @@ interface User {
   ktmcoins?: number;
   email?: string;
   phone?: string;
-  slug?: string; // new optional slug
+  slug?: string;
 }
 
 interface Props {
-  params: { slug: string[] }; // catch-all slug
+  params: { slug: string }; // single slug now
 }
 
 interface SimilarUser {
@@ -39,8 +39,8 @@ function getYouTubeEmbedUrl(url?: string): string {
 
 export default function UserProfilePage({ params }: Props) {
   const professionSlug = params.slug[0];
-  const nameSlug = params.slug[1];
-
+  
+  const { slug } = params;
   const [user, setUser] = useState<User | null>(null);
   const [similarUsers, setSimilarUsers] = useState<SimilarUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +52,7 @@ export default function UserProfilePage({ params }: Props) {
   const [contactStatus, setContactStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!professionSlug || !nameSlug) {
+    if (!professionSlug || !slug) {
       setError("Invalid profile URL");
       setLoading(false);
       return;
@@ -60,7 +60,7 @@ export default function UserProfilePage({ params }: Props) {
 
     async function fetchUser() {
       try {
-        const res = await fetch(`/api/get-user-by-slug?profession=${professionSlug}&name=${nameSlug}`);
+        const res = await fetch(`/api/get-user-by-slug/${slug}`);
         if (!res.ok) {
           setError("User not found");
           setUser(null);
@@ -70,6 +70,7 @@ export default function UserProfilePage({ params }: Props) {
         const data: User = await res.json();
         setUser(data);
 
+        // fetch similar users
         if (data.profession) fetchSimilarUsers(data.profession, data.id);
       } catch {
         setError("Error fetching user data");
@@ -91,7 +92,7 @@ export default function UserProfilePage({ params }: Props) {
     }
 
     fetchUser();
-  }, [professionSlug, nameSlug]);
+  }, [professionSlug, slug]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
