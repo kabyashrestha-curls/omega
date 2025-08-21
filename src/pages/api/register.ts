@@ -3,6 +3,7 @@ import { query } from '../../lib/dbs';
 import bcrypt from 'bcrypt';
 import nodemailer from 'nodemailer';
 import jwt from 'jsonwebtoken';
+import { notifyAdmin } from '@/components/NotifyAdmin';
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -70,6 +71,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       [name, email, hashedPassword, false, normalizedPhone]
     );
     const newUser = result.rows[0];
+    // ✅ Notify admin about new user
+await notifyAdmin(
+  '🆕 New User Registered',
+  `
+Hello Admin,
+
+A new user has just registered on the system. Here are the details:
+
+----------------------------------------
+User ID: ${newUser.id}
+Name: ${newUser.name}
+Email: ${newUser.email}
+Phone: ${newUser.phone}
+Registered At: ${new Date().toLocaleString()}
+----------------------------------------
+
+Best regards,
+Your System
+`
+);
+
 
     // Create verification token
     const secretKey = process.env.JWT_SECRET || 'nabinkp';
