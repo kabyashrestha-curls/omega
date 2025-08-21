@@ -44,7 +44,7 @@ const PhoneNumberSection: React.FC<PhoneNumberSectionProps> = ({ phoneNumber }) 
           </p>
           <div className="bg-white p-4 rounded-xl shadow-lg">
             <img
-              src="/uploads/qrcode.jpg"
+              src="/uploads/qrcodebank.jpg"
               alt="Payment QR Code"
               className="w-44 h-44 object-contain"
             />
