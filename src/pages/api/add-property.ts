@@ -151,9 +151,31 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     const newProperty = result.rows[0];
 
     // ✅ Notify admin about new property
-    await notifyAdmin(
-      'New Property Added',
-      `A new property has been added.\n\nUser ID: ${userId}\nTitle: ${title}\nDescription: ${description || 'N/A'}\nPrice: ${price}\nLocation: ${address}\nCategory: ${category}\nProperty ID: ${newProperty.id}`
+   await notifyAdmin(
+    '🏡 New Property Added',
+      `
+    Hello Admin,
+
+    A new property has just been added to the system. Here are the details:
+
+    ----------------------------------------
+    Property ID: ${newProperty.id}
+    Title: ${title}
+    Description: ${description || 'N/A'}
+    Category: ${category}
+    Transaction Type: ${transactionType || 'N/A'}
+    Price: ${price}
+    Location: ${address}
+    Area: ${propertyArea} ${areaUnit || 'Sq. Meter'}
+    Added By User ID: ${userId}
+    Created At: ${new Date().toLocaleString()}
+    ----------------------------------------
+
+    You can view the property here: https://omegarealhomes.com/properties/${newProperty.slug}
+
+    Best regards,
+    Your Property Management System
+      `
     );
       /// ✅ Push notification to all users
     await notifyUsers(
