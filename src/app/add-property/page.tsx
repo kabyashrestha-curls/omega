@@ -113,23 +113,18 @@ const AddProperty: React.FC = () => {
   };
 
   // Submit property
-  const handleSubmit = async (e: React.FormEvent, status: 'draft' | 'published' = 'published') => {
+  const handleSubmit = async (e: React.FormEvent, p0: string) => {
     e.preventDefault();
     setSubmitClicked(true);
-
-    if (status === 'published' && (!title || !price || !latitude || !longitude || images.length === 0 || !category)) {
+  
+    if (!title || !price || !latitude || !longitude || images.length === 0 || !category) {
       toast.error('Title, location, price, images, and category are required', { autoClose: 3000 });
       return;
     }
-
+  
     const token = localStorage.getItem('token');
-    if (!token) {
-      savePendingProperty();
-      toast.info("Property saved temporarily. Please log in to publish.", { autoClose: 3000 });
-      setShowLoginModal(true);
-      return;
-    }
-
+    const status = token ? 'active' : 'draft'; // active if logged in, draft if not
+  
     const formData = new FormData();
     formData.append('title', title);
     formData.append('description', description);
@@ -143,20 +138,20 @@ const AddProperty: React.FC = () => {
     formData.append('longitude', longitude?.toString() || '');
     formData.append('propertyArea', propertyArea);
     formData.append('areaUnit', areaUnit);
-    formData.append('status', status);
+    formData.append('status', status); // <--- here
     images.forEach(img => formData.append('images', img));
-
+  
     setLoading(true);
     try {
       const res = await fetch('/api/add-properties/add-property', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: token ? { Authorization: `Bearer ${token}` } : {}, // include token if logged in
         body: formData,
       });
       setLoading(false);
+  
       if (res.ok) {
         toast.success(`Property ${status === 'draft' ? 'saved as draft' : 'added'} successfully!`, { autoClose: 3000 });
-        localStorage.removeItem("pendingProperty");
         router.push('/dashboard/manage-properties');
       } else {
         toast.error('Failed to add property, please try again.', { autoClose: 3000 });
@@ -167,6 +162,7 @@ const AddProperty: React.FC = () => {
       toast.error('Failed to add property, please try again.', { autoClose: 3000 });
     }
   };
+  
 
   const handleLoginRedirect = () => {
     setShowLoginModal(false);
