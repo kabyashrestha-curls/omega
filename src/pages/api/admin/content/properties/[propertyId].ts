@@ -1,6 +1,7 @@
 import { NextApiResponse } from 'next';
 import { withAdminAuth, AuthenticatedRequest, createAuditLog } from '../../../../../middleware/adminAuth';
 import { query } from '../../../../../lib/dbs';
+import { notifyAdmin } from '@/components/NotifyAdmin';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method === 'GET') {
@@ -120,10 +121,14 @@ async function deleteProperty(req: AuthenticatedRequest, res: NextApiResponse) {
             Number(propertyId),
             property,
             null
+        );// ✅ Notify admin
+        await notifyAdmin
+        (
+        "Property Deleted",
+        `The property "${property.title}" (ID: ${property.id}) was deleted by admin user ${req.user.id}.`
         );
 
-        res.status(200).json({ message: 'Property deleted successfully' });
-    } catch (error) {
+res.status(200).json({ message: 'Property deleted successfully' });} catch (error) {
         console.error('Error deleting property:', error);
         res.status(500).json({ error: 'Failed to delete property' });
     }
