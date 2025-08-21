@@ -24,7 +24,7 @@ const staticMenuItems: MenuItem[] = [
   { id: 2, title: 'Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
   { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
-  { id: 5, title: 'Add Properties', url: '/add-property', position: 5, parent_id: null, inactive: false },
+  { id: 5, title: 'Add Property', url: '/add-property', position: 5, parent_id: null, inactive: false },
 ];
 
 const Nav = () => {
