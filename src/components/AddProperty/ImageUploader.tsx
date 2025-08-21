@@ -150,7 +150,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   return (
     <div className="flex flex-col space-y-2">
       <label className="block text-lg font-medium  text-gray-700" htmlFor="images">
-        Add Images
+        Add Images<span className="text-red-500">*</span>
       </label>
       <input
         id="images"

@@ -13,6 +13,7 @@ interface User {
   profession?: string;
   bio?: string;
   profile_image_url?: string;
+  cover_image_url?: string;
 }
 
 export default function UserList() {
@@ -30,12 +31,9 @@ export default function UserList() {
     'Driver', 'Others'
   ];
 
-  // Read URL params (e.g. ?profession=Plumber) on first render
   useEffect(() => {
     const professionFromQuery = searchParams.get('profession');
-    if (professionFromQuery) {
-      setProfessionFilter(professionFromQuery);
-    }
+    if (professionFromQuery) setProfessionFilter(professionFromQuery);
   }, [searchParams]);
 
   useEffect(() => {
@@ -52,9 +50,15 @@ export default function UserList() {
         setLoading(false);
       }
     };
-
     fetchUsers();
   }, []);
+
+  // Generate slug: profession/name
+  const generateSlug = (profession: string, name: string) => {
+    const profSlug = profession.toLowerCase().replace(/\s+/g, '-');
+    const nameSlug = name.toLowerCase().replace(/\s+/g, '-');
+    return `${profSlug}/${nameSlug}`;
+  };
 
   const filteredUsers = users.filter(user => {
     const matchesSearch =
@@ -68,15 +72,11 @@ export default function UserList() {
     return matchesSearch && matchesProfession;
   });
 
-  // Update URL when profession filter changes
   const handleProfessionChange = (value: string) => {
     setProfessionFilter(value);
     const params = new URLSearchParams(searchParams.toString());
-    if (value) {
-      params.set('profession', value);
-    } else {
-      params.delete('profession');
-    }
+    if (value) params.set('profession', value);
+    else params.delete('profession');
     router.push(`/profiles?${params.toString()}`);
   };
 
@@ -107,13 +107,15 @@ export default function UserList() {
         </select>
       </div>
 
-      {/* Loader */}
       {loading && <p className="text-gray-500">Loading users...</p>}
 
       {/* User Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredUsers.map((user) => (
-          <Link key={user.id} href={`/profiles/${user.id}`}>
+          <Link
+            key={user.id}
+            href={`/profiles/${generateSlug(user.profession || 'unknown', user.name)}`}
+          >
             <div className="bg-white rounded shadow p-4 hover:shadow-lg transition cursor-pointer">
               <img
                 src={user.profile_image_url || '/uploads/user_nopic.jpg'}
@@ -122,9 +124,7 @@ export default function UserList() {
               />
               <h3 className="text-lg font-semibold text-gray-800">{user.name}</h3>
               {user.profession && <p className="text-sm text-gray-600">{user.profession}</p>}
-              {user.bio && (
-                <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>
-              )}
+              {user.bio && <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>}
             </div>
           </Link>
         ))}
