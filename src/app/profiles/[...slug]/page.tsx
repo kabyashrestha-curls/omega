@@ -14,11 +14,12 @@ interface User {
   youtube_url?: string;
   ktmcoins?: number;
   email?: string;
-  phone?: string; // kept for future use, but won’t display
+  phone?: string;
+  slug?: string; // new optional slug
 }
 
 interface Props {
-  params: { id: string };
+  params: { slug: string[] }; // catch-all slug
 }
 
 interface SimilarUser {
@@ -26,16 +27,24 @@ interface SimilarUser {
   name: string;
   profession?: string;
   profile_image_url?: string;
+  slug?: string;
+}
+
+// Helper to get YouTube embed URL
+function getYouTubeEmbedUrl(url?: string): string {
+  if (!url) return "https://www.youtube.com/embed/dQw4w9WgXcQ"; // fallback
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match?.[1] ? `https://www.youtube.com/embed/${match[1]}` : "https://www.youtube.com/embed/dQw4w9WgXcQ";
 }
 
 export default function UserProfilePage({ params }: Props) {
-  const userId = params.id;
+  const professionSlug = params.slug[0];
+  const nameSlug = params.slug[1];
 
   const [user, setUser] = useState<User | null>(null);
   const [similarUsers, setSimilarUsers] = useState<SimilarUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
   const [showContactForm, setShowContactForm] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
@@ -43,7 +52,7 @@ export default function UserProfilePage({ params }: Props) {
   const [contactStatus, setContactStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
+    if (!professionSlug || !nameSlug) {
       setError("Invalid profile URL");
       setLoading(false);
       return;
@@ -51,14 +60,14 @@ export default function UserProfilePage({ params }: Props) {
 
     async function fetchUser() {
       try {
-        const res = await fetch(`/api/get-user-by-id/${userId}`);
+        const res = await fetch(`/api/get-user-by-slug?profession=${professionSlug}&name=${nameSlug}`);
         if (!res.ok) {
           setError("User not found");
           setUser(null);
           setLoading(false);
           return;
         }
-        const data = await res.json();
+        const data: User = await res.json();
         setUser(data);
 
         if (data.profession) fetchSimilarUsers(data.profession, data.id);
@@ -71,12 +80,10 @@ export default function UserProfilePage({ params }: Props) {
 
     async function fetchSimilarUsers(profession: string, excludeId: number) {
       try {
-        const res = await fetch(
-          `/api/get-users-by-profession?profession=${encodeURIComponent(profession)}`
-        );
+        const res = await fetch(`/api/get-users-by-profession?profession=${encodeURIComponent(profession)}`);
         if (res.ok) {
           const users: SimilarUser[] = await res.json();
-          setSimilarUsers(users.filter((u) => u.id !== excludeId));
+          setSimilarUsers(users.filter(u => u.id !== excludeId));
         }
       } catch (err) {
         console.error("Failed to fetch similar users", err);
@@ -84,7 +91,7 @@ export default function UserProfilePage({ params }: Props) {
     }
 
     fetchUser();
-  }, [userId]);
+  }, [professionSlug, nameSlug]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,9 +106,9 @@ export default function UserProfilePage({ params }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipientId: user?.id,
-          senderName: senderName.trim(),
-          senderEmail: senderEmail.trim(),
-          message: contactMessage.trim(),
+          senderName,
+          senderEmail,
+          message: contactMessage,
         }),
       });
 
@@ -113,8 +120,7 @@ export default function UserProfilePage({ params }: Props) {
       } else {
         setContactStatus("Failed to send message. Please try again.");
       }
-    } catch (error) {
-      console.error("Error sending message:", error);
+    } catch {
       setContactStatus("An error occurred. Please try again.");
     }
   };
@@ -150,7 +156,7 @@ export default function UserProfilePage({ params }: Props) {
       <div
         className="h-60 w-full relative bg-gray-200"
         style={{
-          backgroundImage: `url(${user.cover_image_url || "/uploads/cover_default.jpg"})`,
+          backgroundImage: `url(${user.cover_image_url || "/uploads/default-project-image.jpg"})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
@@ -260,7 +266,7 @@ export default function UserProfilePage({ params }: Props) {
             <div className="aspect-w-16 aspect-h-9">
               <iframe
                 className="w-full h-64 rounded-lg"
-                src={user.youtube_url?.replace("watch?v=", "embed/") || "https://www.youtube.com/embed/dQw4w9WgXcQ"}
+                src={getYouTubeEmbedUrl(user.youtube_url)}
                 title="YouTube video"
                 frameBorder="0"
                 allowFullScreen
@@ -275,7 +281,7 @@ export default function UserProfilePage({ params }: Props) {
             {similarUsers.length > 0 ? (
               <div className="space-y-4">
                 {similarUsers.slice(0, 5).map((su) => (
-                  <Link key={su.id} href={`/profiles/${su.id}`}>
+                  <Link key={su.id} href={`/profiles/${su.slug || su.id}`}>
                     <div className="flex items-center cursor-pointer hover:bg-gray-50 p-3 rounded transition">
                       <img
                         src={su.profile_image_url || "/uploads/user_nopic.jpg"}

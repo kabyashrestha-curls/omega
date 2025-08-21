@@ -14,7 +14,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         profession,
         bio,
         profile_image_url,
-        ktmcoins
+        ktmcoins,
+        CONCAT(LOWER(REPLACE(name, ' ', '-')), '/', LOWER(REPLACE(profession, ' ', '-'))) AS slug
       FROM users
       WHERE profession IS NOT NULL
       ORDER BY name ASC
