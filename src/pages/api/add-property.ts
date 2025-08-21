@@ -6,6 +6,7 @@ import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { notifyAdmin } from '@/components/NotifyAdmin';
+import { notifyUsers } from '@/components/NotifyUsers';
 
 export const config = {
   api: {
@@ -154,7 +155,13 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       'New Property Added',
       `A new property has been added.\n\nUser ID: ${userId}\nTitle: ${title}\nDescription: ${description || 'N/A'}\nPrice: ${price}\nLocation: ${address}\nCategory: ${category}\nProperty ID: ${newProperty.id}`
     );
-
+      /// ✅ Push notification to all users
+    await notifyUsers(
+    "New Property Listed 🏠",
+    `${title} in ${address} is now available for ${price}.`,
+    `https://omegarealhomes.com/properties/${newProperty.slug}`,
+    imageUrls[0] // first property image
+    );
     res.status(201).json({ success: true, property: newProperty });
   } catch (error) {
     console.error('Error adding property:', error);
