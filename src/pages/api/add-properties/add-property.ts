@@ -171,4 +171,3 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     res.status(500).json({ error: 'Error adding property' });
   }
 }
-
