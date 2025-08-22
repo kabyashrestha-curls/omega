@@ -113,57 +113,63 @@ const AddProperty: React.FC = () => {
   };
 
   // Submit property
-  const handleSubmit = async (e: React.FormEvent, p0: string) => {
-    e.preventDefault();
-    setSubmitClicked(true);
-  
-    if (!title || !price || !latitude || !longitude || images.length === 0 || !category) {
-      toast.error('Title, location, price, images, and category are required', { autoClose: 3000 });
-      return;
-    }
-  
-    const token = localStorage.getItem('token');
-    const status = token ? 'active' : 'draft'; // active if logged in, draft if not
-  
-    const formData = new FormData();
-    formData.append('title', title);
-    formData.append('description', description);
-    formData.append('propertyType', propertyType);
-    formData.append('transactionType', transactionType);
-    formData.append('price', price);
-    formData.append('videoLink', videoLink);
-    formData.append('category', category.value);
-    formData.append('address', searchLocation);
-    formData.append('latitude', latitude?.toString() || '');
-    formData.append('longitude', longitude?.toString() || '');
-    formData.append('propertyArea', propertyArea);
-    formData.append('areaUnit', areaUnit);
-    formData.append('status', status); // <--- here
-    images.forEach(img => formData.append('images', img));
-  
-    setLoading(true);
-    try {
-      const res = await fetch('/api/add-properties/add-property', {
-        method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {}, // include token if logged in
-        body: formData,
-      });
-      setLoading(false);
-  
-      if (res.ok) {
-        toast.success(`Property ${status === 'draft' ? 'saved as draft' : 'added'} successfully!`, { autoClose: 3000 });
-        router.push('/dashboard/manage-properties');
-      } else {
-        toast.error('Failed to add property, please try again.', { autoClose: 3000 });
+  // ...inside your handleSubmit function
+const handleSubmit = async (e: React.FormEvent, p0: string) => {
+  e.preventDefault();
+  setSubmitClicked(true);
+
+  if (!title || !price || !latitude || !longitude || images.length === 0 || !category) {
+    toast.error('Title, location, price, images, and category are required', { autoClose: 3000 });
+    return;
+  }
+
+  const token = localStorage.getItem('token');
+  const status = token ? 'active' : 'draft'; // active if logged in, draft if not
+
+  const formData = new FormData();
+  formData.append('title', title);
+  formData.append('description', description);
+  formData.append('propertyType', propertyType);
+  formData.append('transactionType', transactionType);
+  formData.append('price', price);
+  formData.append('videoLink', videoLink);
+  formData.append('category', category.value);
+  formData.append('address', searchLocation);
+  formData.append('latitude', latitude?.toString() || '');
+  formData.append('longitude', longitude?.toString() || '');
+  formData.append('propertyArea', propertyArea);
+  formData.append('areaUnit', areaUnit);
+  formData.append('status', status); // active or draft
+  images.forEach(img => formData.append('images', img));
+
+  setLoading(true);
+  try {
+    const res = await fetch('/api/add-properties/add-property', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    setLoading(false);
+
+    if (res.ok) {
+      const data = await res.json();
+
+      // Save sessionToken for guest users
+      if (!token && data.sessionToken) {
+        localStorage.setItem('guestSessionToken', data.sessionToken);
       }
-    } catch (err) {
-      setLoading(false);
-      console.error(err);
+
+      toast.success(`Property ${status === 'draft' ? 'saved as draft' : 'added'} successfully!`, { autoClose: 3000 });
+      router.push('/dashboard/manage-properties');
+    } else {
       toast.error('Failed to add property, please try again.', { autoClose: 3000 });
     }
-  };
-  
-
+  } catch (err) {
+    setLoading(false);
+    console.error(err);
+    toast.error('Failed to add property, please try again.', { autoClose: 3000 });
+  }
+};
   const handleLoginRedirect = () => {
     setShowLoginModal(false);
     router.push("/login?redirect=/add-property");

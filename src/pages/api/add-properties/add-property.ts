@@ -88,7 +88,7 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       longitude,
       propertyArea,
       areaUnit,
-      status: incomingStatus, // optional, in case frontend sends 'draft' explicitly
+      status: incomingStatus, // optional
     } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
@@ -96,20 +96,23 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     }
 
     let userId: number | null = null;
-    let status = 'draft'; // default to draft
+    let status = 'draft'; // default
+    let sessionToken: string | null = null;
 
     const token = req.headers.authorization?.split(' ')[1];
     if (token) {
       try {
         const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
         userId = decoded.userId;
-        status = 'active'; // logged-in user -> active
+        status = 'active'; // logged-in user
       } catch {
         console.warn('Invalid token, saving as draft');
         status = 'draft';
+        sessionToken = uuidv4(); // guest token
       }
     } else if (incomingStatus === 'draft') {
       status = 'draft';
+      sessionToken = uuidv4(); // guest token
     }
 
     const slug = await generateUniqueSlug(title);
@@ -134,8 +137,8 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
 
     const result = await query(
       `INSERT INTO properties 
-      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, status, created_at, updated_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,NOW(),NOW()) RETURNING *`,
+      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, status, session_token, created_at, updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,$16,NOW(),NOW()) RETURNING *`,
       [
         title,
         description,
@@ -151,13 +154,14 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         parseFloat(latitude),
         parseFloat(longitude),
         areaInSqM,
-        status, // <-- save draft or active
+        status,
+        sessionToken,
       ]
     );
 
     const newProperty = result.rows[0];
 
-    // ✅ Notify admin only if property is active
+    // Notify admin only if property is active
     if (status === 'active') {
       await notifyAdmin(
         'New Property Added',
@@ -165,10 +169,9 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
       );
     }
 
-    res.status(201).json({ success: true, property: newProperty, status });
+    res.status(201).json({ success: true, property: newProperty, status, sessionToken });
   } catch (error) {
     console.error('Error adding property:', error);
     res.status(500).json({ error: 'Error adding property' });
   }
 }
-

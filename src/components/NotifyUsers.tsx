@@ -16,13 +16,13 @@ export async function notifyUsers(
 
   const body: any = {
     app_id: ONE_SIGNAL_APP_ID,
-    included_segments: ["All"], // send to all subscribed users
+    included_segments: ["All"], // send to all users
     headings: { en: title },
     contents: { en: message },
   };
 
-  if (url) body.url = url;          // opens the property link
-  if (imageUrl) body.big_picture = imageUrl; // show image
+  if (url) body.url = url;
+  if (imageUrl) body.big_picture = imageUrl;
 
   try {
     const response = await fetch("https://onesignal.com/api/v1/notifications", {
