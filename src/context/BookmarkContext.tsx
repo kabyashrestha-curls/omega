@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
 interface Property {
   id: number;
@@ -43,54 +44,71 @@ interface BookmarkProviderProps {
 const STORAGE_KEY = 'omega-property-bookmarks';
 
 export const BookmarkProvider: React.FC<BookmarkProviderProps> = ({ children }) => {
+  const { isLoggedIn } = useAuth();
   const [bookmarkedProperties, setBookmarkedProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  // Load bookmarks from localStorage on mount
+  // Load bookmarks from backend when logged in
   useEffect(() => {
-    try {
-      const savedBookmarks = localStorage.getItem(STORAGE_KEY);
-      if (savedBookmarks) {
-        const parsed = JSON.parse(savedBookmarks);
-        setBookmarkedProperties(parsed);
-      }
-    } catch (error) {
-      console.error('Error loading bookmarks from localStorage:', error);
+    if (!isLoggedIn) {
+      setBookmarkedProperties([]);
+      return;
     }
-  }, []);
-
-  // Save bookmarks to localStorage whenever they change
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarkedProperties));
-    } catch (error) {
-      console.error('Error saving bookmarks to localStorage:', error);
-    }
-  }, [bookmarkedProperties]);
+    setLoading(true);
+    fetch('/api/bookmarks', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        // You may want to fetch full property details for each ID
+        setBookmarkedProperties(data.bookmarks || []);
+      })
+      .catch(() => setBookmarkedProperties([]))
+      .finally(() => setLoading(false));
+  }, [isLoggedIn]);
 
   const isBookmarked = (propertyId: number): boolean => {
     return bookmarkedProperties.some(property => property.id === propertyId);
   };
 
-  const addBookmark = (property: Property) => {
+  const addBookmark = async (property: Property) => {
+    if (!isLoggedIn) return;
+    await fetch('/api/bookmarks', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({ propertyId: property.id, action: 'add' }),
+    });
     setBookmarkedProperties(prev => {
-      if (prev.some(p => p.id === property.id)) {
-        return prev; // Already bookmarked
-      }
+      if (prev.some(p => p.id === property.id)) return prev;
       return [...prev, property];
     });
   };
 
-  const removeBookmark = (propertyId: number) => {
-    setBookmarkedProperties(prev => 
-      prev.filter(property => property.id !== propertyId)
-    );
+  const removeBookmark = async (propertyId: number) => {
+    if (!isLoggedIn) return;
+    await fetch('/api/bookmarks', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({ propertyId, action: 'remove' }),
+    });
+    setBookmarkedProperties(prev => prev.filter(property => property.id !== propertyId));
   };
 
-  const toggleBookmark = (property: Property) => {
+  const toggleBookmark = async (property: Property) => {
     if (isBookmarked(property.id)) {
-      removeBookmark(property.id);
+      await removeBookmark(property.id);
     } else {
-      addBookmark(property);
+      await addBookmark(property);
     }
   };
 

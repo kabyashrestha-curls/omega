@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { useBookmarks } from '@/context/BookmarkContext';
+import { useAuth } from '@/context/AuthContext';
 
 interface Property {
   id: number;
@@ -25,25 +26,26 @@ interface BookmarkButtonProps {
   className?: string;
 }
 
-const BookmarkButton: React.FC<BookmarkButtonProps> = ({ 
-  property, 
-  size = 'md', 
+const BookmarkButton: React.FC<BookmarkButtonProps> = ({
+  property,
+  size = 'md',
   showText = false,
-  className = '' 
+  className = ''
 }) => {
   const { isBookmarked, toggleBookmark } = useBookmarks();
+  const { isLoggedIn } = useAuth();
   const [isAnimating, setIsAnimating] = useState(false);
-  
+
   const bookmarked = isBookmarked(property.id);
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     // Add animation effect
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
-    
+
     toggleBookmark(property);
   };
 
@@ -69,13 +71,14 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
     }
   };
 
+  if (!isLoggedIn) return null;
   return (
     <button
       onClick={handleClick}
       className={`
         ${getSizeClasses()}
-        ${bookmarked 
-          ? 'bg-red-500 text-white hover:bg-red-600' 
+        ${bookmarked
+          ? 'bg-red-500 text-white hover:bg-red-600'
           : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-300'
         }
         ${isAnimating ? 'scale-110' : 'scale-100'}
@@ -94,7 +97,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
       ) : (
         <FaRegHeart className={`${getIconSize()}`} />
       )}
-      
+
       {showText && (
         <span className="font-medium text-sm">
           {bookmarked ? 'Saved' : 'Save'}

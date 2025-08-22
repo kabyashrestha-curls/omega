@@ -28,7 +28,7 @@ export default function Login() {
   useEffect(() => {
     const initializeGoogleSignIn = () => {
       window.google.accounts.id.initialize({
-        client_id: 'YOUR_GOOGLE_CLIENT_ID',
+        client_id: '1074808866443-6370cn0a4vugv0b23gnotee2l6et7jt1.apps.googleusercontent.com',
         callback: handleGoogleResponse,
       });
       window.google.accounts.id.renderButton(
