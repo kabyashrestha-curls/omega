@@ -215,8 +215,7 @@ const ListDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
               <>
                 <CategorySection category={category} />
                 {listing.website_link && <WebsiteLinkSection websiteLink={listing.website_link} />}
-                {listing.phone_number && <PhoneNumberSection phoneNumber={listing.phone_number} />
-              }
+                {listing.phone_number && <PhoneNumberSection phoneNumber={listing.phone_number} />}
               </>
             )}
             {activeTab === 'contact' && listing.contact_email && listing.contact_email !== "null" && (

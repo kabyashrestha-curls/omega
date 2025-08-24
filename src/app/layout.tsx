@@ -3,8 +3,10 @@ import './globals.css';
 import { Footer } from '@/components/footer';
 import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
+import { BookmarkProvider } from '@/context/BookmarkContext';
 import { AnalyticsTracker } from '@/components/AnalyticsProvider';
 import ConditionalBreadcrumbs from '@/components/ConditionalBreadcrumbs';
+import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -46,46 +48,31 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <AuthProvider>
-          <Nav />
-          <ConditionalBreadcrumbs />
-          <AnalyticsTracker />
-          <main className="w-full bg-slate-100">{children}</main>
+          <BookmarkProvider>
+            <Nav />
+            <ConditionalBreadcrumbs />
+            <AnalyticsTracker />
+            <main className="w-full bg-slate-100">{children}</main>
+          </BookmarkProvider>
         </AuthProvider>
         <Footer />
 
-        {/* Keep JSON-LD and analytics here if needed */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              name: siteTitle,
-              url: siteUrl,
-              description: siteDescription,
-              publisher: {
-                '@type': 'Organization',
-                name: siteTitle,
-                url: siteUrl,
-                logo: {
-                  '@type': 'ImageObject',
-                  url: siteImage,
-                },
-              },
-            }),
-          }}
+        {/* ✅ OneSignal Web Push */}
+        <Script
+          src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+          strategy="afterInteractive"
+          defer
         />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-93N9EG1FRL"></script>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-93N9EG1FRL');
-            `,
-          }}
-        />
+        <Script id="onesignal-init" strategy="afterInteractive">
+          {`
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            OneSignalDeferred.push(async function(OneSignal) {
+              await OneSignal.init({
+                appId: "066da817-a348-4eb0-bc7a-05286b37b042",
+              });
+            });
+          `}
+        </Script>
       </body>
     </html>
   );

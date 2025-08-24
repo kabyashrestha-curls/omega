@@ -21,7 +21,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const client = await pool.connect();
 
     const result = await client.query(
-      `SELECT id, name, profession, profile_image_url 
+      `SELECT 
+         id, 
+         name, 
+         profession, 
+         profile_image_url,
+         CONCAT(LOWER(REPLACE(name, ' ', '-')), '-', id) AS slug
        FROM users 
        WHERE profession = $1 
        ORDER BY id DESC 
@@ -30,7 +35,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     );
 
     client.release();
-    res.status(200).json(result.rows);
+    // Make sure slug is included in the response
+    const usersWithSlug = result.rows.map((r) => ({ ...r, slug: r.slug }));
+
+    res.status(200).json(usersWithSlug);
   } catch (error) {
     console.error('Error fetching users by profession:', error);
     res.status(500).json({ error: 'Failed to fetch users' });

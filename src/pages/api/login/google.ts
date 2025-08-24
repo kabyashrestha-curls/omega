@@ -17,16 +17,8 @@ function generateFuturisticName(): string {
 }
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: `Method ${req.method} not allowed` });
-  }
-
   const { idToken } = req.body;
-
-  // Basic validation for idToken
-  if (!idToken || typeof idToken !== 'string') {
-    return res.status(400).json({ error: 'ID token is required and must be a string' });
-  }
+  console.log("Received idToken:", idToken);
 
   try {
     // Verifying the ID token with Google
@@ -34,53 +26,54 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       idToken,
       audience: '1074808866443-6370cn0a4vugv0b23gnotee2l6et7jt1.apps.googleusercontent.com',
     });
+    console.log("Ticket received from Google:", ticket);
 
+    // Extracting the payload
     const payload = ticket.getPayload();
+    console.log("Payload extracted:", payload);
+
     if (!payload) {
-      return res.status(401).json({ error: 'Invalid token payload' });
+      console.log("Payload is null, returning 401.");
+      return res.status(401).json({ error: 'Invalid token' });
     }
 
+    // Extract necessary fields from the payload
     const { email, email_verified } = payload;
+    console.log("User email from payload:", email);
 
-    // Validate email
-    if (!email || typeof email !== 'string') {
-      return res.status(400).json({ error: 'Valid email is required in token' });
+    if (!email) {
+      console.log("Email is missing in the payload, returning 400.");
+      return res.status(400).json({ error: 'Email is required' });
     }
 
-    // Optional: check if email is verified
-    if (!email_verified) {
-      return res.status(403).json({ error: 'Email is not verified by Google' });
-    }
-
-    // Generate a fallback name if needed
+    // Generate a random futuristic name
     const fallbackName = generateFuturisticName();
+    console.log("Generated fallback name:", fallbackName);
 
-    // Check if the user exists
+    // Check if the user exists in the database
     let result = await query('SELECT * FROM users WHERE email = $1', [email]);
+    console.log("Database query result for existing user:", result.rows);
+
     let user = result.rows[0];
 
     if (!user) {
-      // Create new user
+      // Creating a new user if not already in the database
+      console.log("User not found in database. Creating new user.");
       result = await query(
         'INSERT INTO users (name, email, verified) VALUES ($1, $2, $3) RETURNING *',
-        [fallbackName, email, email_verified]
+        [fallbackName, email, email_verified || false]
       );
+      console.log("New user created:", result.rows);
       user = result.rows[0];
     }
 
-    // Generate JWT
+    // Generating JWT token for the user
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '1h' });
+    console.log("JWT token generated for user:", token);
 
-    return res.status(200).json({ token, email: user.email });
-
-  } catch (error: any) {
-    console.error('Error during Google login:', error);
-
-    // Check if error is from Google token verification
-    if (error?.message?.includes('Invalid token')) {
-      return res.status(401).json({ error: 'Google token is invalid or expired' });
-    }
-
-    return res.status(500).json({ error: 'Google login verification failed' });
+    res.status(200).json({ token, email: user.email });
+  } catch (error) {
+    console.error("Error during Google login:", error);
+    res.status(500).json({ error: 'Google login verification failed' });
   }
 };

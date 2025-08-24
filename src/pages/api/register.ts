@@ -1,8 +1,9 @@
-import { NextApiRequest, NextApiResponse } from 'next';
+import { NextApiRequest, NextApiResponse } from 'next'; 
 import { query } from '../../lib/dbs';
 import bcrypt from 'bcrypt';
 import nodemailer from 'nodemailer';
 import jwt from 'jsonwebtoken';
+import { notifyAdmin } from '@/components/NotifyAdmin';
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -13,6 +14,11 @@ const transporter = nodemailer.createTransport({
     pass: process.env.SMTP_PASSWORD,
   },
 });
+
+// Helper to generate unique slug
+function generateSlug(name: string, id: number) {
+  return `${name.trim().toLowerCase().replace(/\s+/g, '-')}-${id}`;
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { name, email, password, phone } = req.body;
@@ -42,7 +48,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (existingUser) {
       if (!existingUser.verified) {
-        // If the user exists but hasn't verified their email, resend verification email
         const secretKey = process.env.JWT_SECRET || 'nabinkp';
         const verificationToken = jwt.sign({ email: existingUser.email }, secretKey, { expiresIn: '1h' });
 
@@ -64,12 +69,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Insert new user into the database
-    const result = await query(
-      'INSERT INTO users (name, email, password, verified, phone) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, phone',
-      [name, email, hashedPassword, false, normalizedPhone]
+    // Generate temporary slug
+const tempSlug = generateSlug(name, 0);
+
+// Insert new user with temporary slug
+const result = await query(
+  'INSERT INTO users (name, email, password, verified, phone, slug) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, phone, slug',
+  [name, email, hashedPassword, false, normalizedPhone, tempSlug]
+);
+
+const newUser = result.rows[0];
+
+// Regenerate slug with actual user ID
+const finalSlug = generateSlug(name, newUser.id);
+await query('UPDATE users SET slug = $1 WHERE id = $2', [finalSlug, newUser.id]);
+newUser.slug = finalSlug; // attach correct slug to returned object
+
+
+    // Notify admin about new user
+    await notifyAdmin(
+      '🆕 New User Registered',
+      `
+Hello Admin,
+
+A new user has just registered on the system. Here are the details:
+
+----------------------------------------
+User ID: ${newUser.id}
+Name: ${newUser.name}
+Email: ${newUser.email}
+Phone: ${newUser.phone}
+Registered At: ${new Date().toLocaleString()}
+----------------------------------------
+
+Best regards,
+Your System
+`
     );
-    const newUser = result.rows[0];
 
     // Create verification token
     const secretKey = process.env.JWT_SECRET || 'nabinkp';
@@ -89,8 +125,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } catch (error) {
     console.error('Error registering user:', error);
     // Postgres unique violation code
-    // If the phone or email column has a unique constraint in the DB, return a conflict
-    // (underlying DB client may surface code as string '23505')
     // @ts-ignore
     if (error && (error.code === '23505' || error.code === 23505)) {
       return res.status(409).json({ error: 'Phone or email already registered' });
@@ -99,4 +133,3 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: 'User registration failed' });
   }
 }
-

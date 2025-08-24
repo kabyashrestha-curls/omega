@@ -10,7 +10,9 @@ import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
-import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt } from 'react-icons/fa';
+import BookmarkButton from '@/components/BookmarkButton';
+import ReportModal from '@/components/ReportModal';
+import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
@@ -54,6 +56,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
   const [userPhone, setUserPhone] = useState<string | null>(null);
   const [userProfileImage, setUserProfileImage] = useState<string | undefined>(undefined);
   const [nearbyListings, setNearbyListings] = useState<Property[]>([]);
+  const [showReportModal, setShowReportModal] = useState(false);
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState('details');
@@ -177,7 +180,41 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         {/* Left Section */}
         <div className="col-span-2 bg-slate-200 shadow-md">
           <div className="max-w-full mx-auto shadow-lg">
-            <ImageSection images={images} title={listing.title} />
+            <ImageSection
+              images={images}
+              title={listing.title}
+              bookmarkButton={
+                <div className="flex items-center gap-2">
+                  <BookmarkButton
+                    property={{
+                      id: listing.id,
+                      title: listing.title,
+                      description: listing.description,
+                      price: listing.price,
+                      location: listing.location,
+                      area: listing.area,
+                      images: listing.images,
+                      slug: listing.slug,
+                      category: listing.category,
+                      property_type: listing.property_type,
+                      transaction_type: listing.transaction_type,
+                    }}
+                    size="lg"
+                    showText={false}
+                  />
+                  <span className="text-gray-700">Save</span>
+                </div>
+              }
+              reportButton={
+                <div className="flex items-center gap-2 text-gray-700 hover:text-red-600 cursor-pointer"
+                  onClick={() => setShowReportModal(true)}
+                  title="Report this property"
+                >
+                  <FaFlag className="text-lg" />
+                  <span>Report</span>
+                </div>
+              }
+            />
             <DescriptionSection description={listing.description} />
           </div>
           {listing.video_link && <YouTubeSection youtubeLink={listing.video_link} />}
@@ -187,6 +224,27 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         {/* Right Section */}
         <div className="col-span-1 bg-slate-800 p-6 text-white shadow-lg">
           <UserProfile userName={userName} userProfileImage={userProfileImage} />
+
+          {/* Bookmark Button */}
+          <div className="mb-6 flex justify-center">
+            <BookmarkButton
+              property={{
+                id: listing.id,
+                title: listing.title,
+                description: listing.description,
+                price: listing.price,
+                location: listing.location,
+                area: listing.area,
+                images: listing.images,
+                slug: listing.slug,
+                category: listing.category,
+                property_type: listing.property_type,
+                transaction_type: listing.transaction_type,
+              }}
+              size="lg"
+              showText={true}
+            />
+          </div>
 
           <div className="flex space-x-4 mb-4">
             <button
@@ -351,6 +409,14 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         />
       )}
 
+      {/* Report Modal */}
+      {showReportModal && (
+        <ReportModal
+          propertyId={listing.id}
+          propertyTitle={listing.title}
+          onClose={() => setShowReportModal(false)}
+        />
+      )}
     </section>
 
   );

@@ -14,7 +14,6 @@ interface LoginResponse {
 
 export default function Login() {
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('phone');
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
@@ -44,6 +43,31 @@ export default function Login() {
     document.body.appendChild(googleScript);
   }, []);
 
+  // Common function to handle post-login tasks
+  const handlePostLogin = async (token: string) => {
+    localStorage.setItem('token', token);
+    login(token);
+
+    const guestSessionToken = localStorage.getItem('guestSessionToken');
+    if (guestSessionToken) {
+      try {
+        await fetch('/api/assign-guest-properties', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ sessionToken: guestSessionToken }),
+        });
+        localStorage.removeItem('guestSessionToken');
+      } catch (err) {
+        console.error('Failed to assign guest properties', err);
+      }
+    }
+
+    router.push('/dashboard');
+  };
+
   // Handle Google login response
   const handleGoogleResponse = async (response: any) => {
     const idToken = response.credential;
@@ -56,9 +80,7 @@ export default function Login() {
 
       if (res.ok) {
         const data: LoginResponse = await res.json();
-        localStorage.setItem('token', data.token);
-        login(data.token);
-        router.push('/dashboard');
+        await handlePostLogin(data.token);
       } else {
         toast.error('Google login failed. Please try again.');
       }
@@ -72,26 +94,30 @@ export default function Login() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
 
-    setIsSubmitting(false);
+      setIsSubmitting(false);
 
-    if (res.ok) {
-      const data: LoginResponse = await res.json();
-      localStorage.setItem('token', data.token);
-      login(data.token);
-      router.push('/dashboard');
-    } else if (res.status === 403) {
-      toast.warning('Please verify your email.');
-      router.push('/verify-email');
-    } else if (res.status === 401) {
-      toast.error('Invalid email or password.');
-    } else {
+      if (res.ok) {
+        const data: LoginResponse = await res.json();
+        await handlePostLogin(data.token);
+      } else if (res.status === 403) {
+        toast.warning('Please verify your email.');
+        router.push('/verify-email');
+      } else if (res.status === 401) {
+        toast.error('Invalid email or password.');
+      } else {
+        toast.error('Login failed. Please try again later.');
+      }
+    } catch (err) {
+      setIsSubmitting(false);
       toast.error('Login failed. Please try again later.');
+      console.error(err);
     }
   };
 
@@ -118,8 +144,8 @@ export default function Login() {
         toast.error('Failed to send OTP. Please try again.');
       }
     } catch (error) {
-      toast.error('Error sending OTP. Try again.');
       setIsSubmitting(false);
+      toast.error('Error sending OTP. Try again.');
     }
   };
 
@@ -141,15 +167,13 @@ export default function Login() {
       setIsSubmitting(false);
       if (res.ok) {
         const data: LoginResponse = await res.json();
-        localStorage.setItem('token', data.token);
-        login(data.token);
-        router.push('/dashboard');
+        await handlePostLogin(data.token);
       } else {
         toast.error('Invalid OTP. Please try again.');
       }
     } catch (error) {
-      toast.error('OTP verification failed. Try again.');
       setIsSubmitting(false);
+      toast.error('OTP verification failed. Try again.');
     }
   };
 
@@ -158,9 +182,8 @@ export default function Login() {
       <div className="max-w-md w-full space-y-6 bg-slate-800 rounded-lg shadow-lg p-6">
         <h2 className="text-center text-2xl font-bold text-emerald-500 mb-4">🚀 Welcome</h2>
 
-        {/* Tab for switching login method */}
         <div className="flex justify-center space-x-4">
-        <button
+          <button
             onClick={() => setLoginMethod('phone')}
             className={`px-4 py-2 rounded ${loginMethod === 'phone' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-gray-300'}`}
           >
@@ -172,10 +195,8 @@ export default function Login() {
           >
             Email Login
           </button>
-       
         </div>
 
-        {/* Email Login Form */}
         {loginMethod === 'email' ? (
           <form className="space-y-6" onSubmit={handleEmailLogin}>
             <input
@@ -228,10 +249,8 @@ export default function Login() {
           </>
         )}
 
-        {/* Google Login Button */}
         <div id="google-login-btn" className="mt-6 flex justify-center"></div>
 
-        {/* Registration and Password Reset Links */}
         <div className="text-center mt-4">
           <Link href="/register" className="text-emerald-500 hover:text-emerald-400">
             Don't have an account? Register here.

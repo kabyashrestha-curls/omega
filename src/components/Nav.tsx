@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { FiSearch, FiPlus } from 'react-icons/fi';
+import { useBookmarks } from '@/context/BookmarkContext';
+import { FiSearch, FiPlus, FiHeart } from 'react-icons/fi';
 
 
 
@@ -19,17 +20,20 @@ interface MenuItem {
 }
 
 // Define static menu items
-const staticMenuItems: MenuItem[] = [
+const getMenuItems = (isLoggedIn: boolean): MenuItem[] => [
   { id: 1, title: 'Home', url: '/', position: 1, parent_id: null, inactive: false },
   { id: 2, title: 'Properties', url: '/find-properties', position: 2, parent_id: null, inactive: false },
   { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
+  { id: 5, title: 'Add Property', url: '/add-property', position: 5, parent_id: null, inactive: false },
+  ...(isLoggedIn ? [{ id: 6, title: 'Bookmarks', url: '/bookmarks', position: 6, parent_id: null, inactive: false }] : []),
 ];
 
 const Nav = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState<Set<number>>(new Set());
   const { isLoggedIn, logout } = useAuth();
+  const { bookmarkCount } = useBookmarks();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -63,39 +67,42 @@ const Nav = () => {
     router.push('/');
   };
 
-  const renderMenuItems = (items: MenuItem[], isMobile: boolean = false) => (
-    <ul className={`${isMobile ? 'space-y-1' : 'flex space-x-6'} list-none`}>
-      {items.map((item) => (
-        <li key={item.id} className="relative">
-          <div
-            className={`block px-3 py-2 cursor-pointer ${isMobile ? 'text-gray-700 hover:text-blue-600' : 'text-gray-700 hover:text-blue-600'}`}
-            onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
-          >
-            {item.title}
-          </div>
-          {item.children && (
+  const renderMenuItems = (isMobile: boolean = false) => {
+    const items = getMenuItems(isLoggedIn);
+    return (
+      <ul className={`${isMobile ? 'space-y-1' : 'flex space-x-6'} list-none`}>
+        {items.map((item) => (
+          <li key={item.id} className="relative">
             <div
-              className={`bg-white border shadow-lg p-2 ${openDropdowns.has(item.id) ? 'block' : 'hidden'} ${isMobile ? 'w-full' : 'absolute w-48'}`}
-              style={isMobile ? {} : { top: '100%', left: '0' }}
+              className={`block px-3 py-2 cursor-pointer ${isMobile ? 'text-gray-700 hover:text-blue-600' : 'text-gray-700 hover:text-blue-600'} ${item.title === 'Bookmarks' ? 'flex items-center gap-2' : ''}`}
+              onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
             >
-              <ul className="list-none space-y-1">
-                {item.children.map((subItem) => (
-                  <li key={subItem.id}>
-                    <Link
-                      href={subItem.url}
-                      className="block px-3 py-2 text-gray-700 hover:text-blue-600"
-                    >
-                      {subItem.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <span>{item.title}</span>
             </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+            {item.children && (
+              <div
+                className={`bg-white border shadow-lg p-2 ${openDropdowns.has(item.id) ? 'block' : 'hidden'} ${isMobile ? 'w-full' : 'absolute w-48'}`}
+                style={isMobile ? {} : { top: '100%', left: '0' }}
+              >
+                <ul className="list-none space-y-1">
+                  {item.children.map((subItem) => (
+                    <li key={subItem.id}>
+                      <Link
+                        href={subItem.url}
+                        className="block px-3 py-2 text-gray-700 hover:text-blue-600"
+                      >
+                        {subItem.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
 
   return (
@@ -114,7 +121,7 @@ const Nav = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden sm:flex items-center space-x-6">
-          {renderMenuItems(staticMenuItems)}
+          {renderMenuItems()}
 
           {!isLoggedIn ? (
             <Link href="/login">
@@ -170,7 +177,7 @@ const Nav = () => {
 
       {/* Mobile Menu */}
       <div className={`sm:hidden ${isMobileMenuOpen ? 'block' : 'hidden'} mt-4 border-t border-gray-200 pt-4`}>
-        {renderMenuItems(staticMenuItems, true)}
+        {renderMenuItems(true)}
 
         {!isLoggedIn ? (
           <Link href="/login">

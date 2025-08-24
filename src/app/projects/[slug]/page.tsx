@@ -2,7 +2,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FaCalendarAlt, FaMoneyBillWave, FaUserTie, FaUserAlt } from 'react-icons/fa';
-import ProjectBreadcrumbs from '@/components/ProjectBreadcrumbs';
 
 interface Project {
   id: number;
@@ -111,12 +110,6 @@ export default function ProjectDetail({ params }: { params: { slug: string } }) 
 
   return loading ? renderSkeleton() : (
     <div className="container mx-auto">
-      {/* Breadcrumbs */}
-      <ProjectBreadcrumbs
-        projectTitle={project?.title}
-        category={project?.category}
-      />
-
       <div className="relative mb-5">
         {project?.image_url && (
           <img
@@ -142,12 +135,12 @@ export default function ProjectDetail({ params }: { params: { slug: string } }) 
                 {project && isProjectOngoing(project.date)
                   ? 'Project Ongoing'
                   : project
-                    ? `Completed: ${new Date(project.date!).toLocaleDateString('en-US', {
+                  ? `Completed: ${new Date(project.date!).toLocaleDateString('en-US', {
                       month: 'long',
                       day: 'numeric',
                       year: 'numeric'
                     })}`
-                    : 'N/A'}
+                  : 'N/A'}
               </p>
               <p className="text-m text-slate-700 mb-2">
                 <FaMoneyBillWave className="inline mr-2" />

@@ -5,7 +5,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
-
+import { notifyAdmin } from '@/components/NotifyAdmin';
 // Helper function to generate a slug from the title
 const generateSlug = (title: string) => {
   return title
@@ -175,10 +175,43 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
     );
 
     if (updateResult.rows.length > 0) {
-      res.status(200).json({ message: 'Property updated successfully', property: updateResult.rows[0] });
-    } else {
-      res.status(404).json({ error: 'Property not found or not authorized' });
-    }
+    const updatedProperty = updateResult.rows[0];
+
+    // ✅ Notify admin after successful update
+    await notifyAdmin(
+    '✏️ Property Edited',
+      `
+    Hello Admin,
+
+    A property has been successfully updated. Here are the details:
+
+    ----------------------------------------
+    Property ID: ${updatedProperty.id}
+    Title: ${updatedProperty.title}
+    Description: ${updatedProperty.description || 'N/A'}
+    Category: ${updatedProperty.category || 'N/A'}
+    Transaction Type: ${updatedProperty.transaction_type || 'N/A'}
+    Property Type: ${updatedProperty.property_type || 'N/A'}
+    Price: ${updatedProperty.price || 'N/A'}
+    Location: ${updatedProperty.location || 'N/A'}
+    Area: ${updatedProperty.area || 'N/A'}
+    Updated By User ID: ${userId}
+    Updated At: ${new Date().toLocaleString()}
+    ----------------------------------------
+
+    You can view the updated property here: https://omegarealhomes.com/properties/${updatedProperty.slug}
+
+    Best regards,
+    Your Property Management System
+  `);
+
+    res.status(200).json({ 
+      message: 'Property updated successfully', 
+      property: updatedProperty 
+    });
+  } else {
+    res.status(404).json({ error: 'Property not found or not authorized' });
+  }
   } catch (error) {
     console.error('Error updating property:', error);
     res.status(500).json({ error: 'Error updating property' });

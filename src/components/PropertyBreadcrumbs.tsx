@@ -54,8 +54,8 @@ const PropertyBreadcrumbs: React.FC<PropertyBreadcrumbsProps> = ({
     }
 
     return (
-        <nav className={`property-breadcrumbs bg-gray-50 border-b border-gray-300 py-3 px-4 sm:px-6 ${className}`} aria-label="Breadcrumb">
-            <ol className="flex items-center space-x-1 sm:space-x-3 text-sm text-gray-500 flex-wrap">
+        <nav className={`property-breadcrumbs bg-white border-b border-gray-200 py-3 px-4 sm:px-6 ${className}`} aria-label="Breadcrumb">
+            <ol className="flex items-center space-x-1 sm:space-x-3 text-sm text-gray-600 flex-wrap">
                 {breadcrumbs.map((crumb, index) => {
                     const isLast = index === breadcrumbs.length - 1;
                     const Icon = crumb.icon;
@@ -63,8 +63,8 @@ const PropertyBreadcrumbs: React.FC<PropertyBreadcrumbsProps> = ({
                     return (
                         <li key={index} className="flex items-center">
                             {isLast ? (
-                                <span className="text-gray-800 font-semibold flex items-center">
-                                    {Icon && <Icon className="h-4 w-4 mr-1 text-gray-600" />}
+                                <span className="text-gray-800 font-medium flex items-center">
+                                    {Icon && <Icon className="h-4 w-4 mr-1" />}
                                     <span className="truncate max-w-xs sm:max-w-md" title={propertyTitle}>
                                         {crumb.label}
                                     </span>
@@ -72,10 +72,10 @@ const PropertyBreadcrumbs: React.FC<PropertyBreadcrumbsProps> = ({
                             ) : (
                                 <Link
                                     href={crumb.href}
-                                    className="text-gray-500 hover:text-gray-700 transition-colors duration-200 flex items-center group"
+                                    className="text-blue-600 hover:text-blue-800 transition-colors duration-200 flex items-center"
                                     title={`Go to ${crumb.label}`}
                                 >
-                                    {Icon && <Icon className="h-4 w-4 mr-1 text-gray-400 group-hover:text-gray-600" />}
+                                    {Icon && <Icon className="h-4 w-4 mr-1" />}
                                     <span className={index === 0 ? "hidden sm:inline ml-1" : ""}>{crumb.label}</span>
                                 </Link>
                             )}

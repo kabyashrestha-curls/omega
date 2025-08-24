@@ -1,172 +1,307 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import axios from 'axios';
-import { FiMail, FiPhone, FiUser, FiArrowLeft } from 'react-icons/fi';
+import { useEffect, useState } from "react";
+import { EnvelopeIcon, UsersIcon, PhoneIcon } from "@heroicons/react/24/solid";
+import Link from "next/link";
 
 interface User {
-    id: number;
-    name: string;
-    email: string;
-    phone?: string;
-    profession?: string;
-    bio?: string;
-    profile_image_url?: string;
+  id: number;
+  name: string;
+  profession?: string;
+  bio?: string;
+  profile_image_url?: string;
+  cover_image_url?: string;
+  youtube_url?: string;
+  ktmcoins?: number;
+  email?: string;
+  phone?: string;
+  slug?: string;
 }
 
-export default function UserProfilePage() {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const params = useParams();
-    const router = useRouter();
-    const userId = params?.slug;
+interface Props {
+  params: { slug: string }; // single slug
+}
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            if (!userId) return;
+interface SimilarUser {
+  id: number;
+  name: string;
+  profession?: string;
+  profile_image_url?: string;
+  slug?: string;
+}
 
-            try {
-                setLoading(true);
-                setError(null);
+// Helper to get YouTube embed URL
+function getYouTubeEmbedUrl(url?: string): string {
+  if (!url) return "https://www.youtube.com/embed/dQw4w9WgXcQ"; // fallback
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match?.[1] ? `https://www.youtube.com/embed/${match[1]}` : "https://www.youtube.com/embed/dQw4w9WgXcQ";
+}
 
-                const response = await axios.get(`/api/get-user-by-id/${userId}`);
-                setUser(response.data);
-            } catch (error: any) {
-                console.error('Error fetching user:', error);
-                if (error.response?.status === 404) {
-                    setError('User not found');
-                } else {
-                    setError('Failed to load user profile');
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
+export default function UserProfilePage({ params }: Props) {
+  const { slug } = params; // slug is already a string
 
-        fetchUser();
-    }, [userId]);
+  const [user, setUser] = useState<User | null>(null);
+  const [similarUsers, setSimilarUsers] = useState<SimilarUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showContactForm, setShowContactForm] = useState(false);
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactStatus, setContactStatus] = useState<string | null>(null);
 
-    if (loading) {
-        return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                    <p className="text-gray-600">Loading profile...</p>
-                </div>
-            </div>
-        );
+  useEffect(() => {
+    if (!slug) {
+      setError("Invalid profile URL");
+      setLoading(false);
+      return;
     }
 
-    if (error || !user) {
-        return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="text-6xl text-gray-400 mb-4">🚫</div>
-                    <h2 className="text-2xl font-bold text-gray-800 mb-2">Profile Not Found</h2>
-                    <p className="text-gray-600 mb-6">{error || 'The user profile you are looking for does not exist.'}</p>
-                    <button
-                        onClick={() => router.back()}
-                        className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center gap-2"
-                    >
-                        <FiArrowLeft size={16} />
-                        Go Back
-                    </button>
-                </div>
-            </div>
-        );
+    async function fetchUser() {
+      try {
+        const res = await fetch(`/api/get-user-by-slug/${slug}`);
+        if (!res.ok) {
+          setError("User not found");
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+        const data: User = await res.json();
+        setUser(data);
+
+        // Fetch similar users
+        if (data.profession) fetchSimilarUsers(data.profession, data.id);
+      } catch {
+        setError("Error fetching user data");
+      } finally {
+        setLoading(false);
+      }
     }
 
+    async function fetchSimilarUsers(profession: string, excludeId: number) {
+      try {
+        const res = await fetch(`/api/get-users-by-profession?profession=${encodeURIComponent(profession)}`);
+        if (res.ok) {
+          const users: SimilarUser[] = await res.json();
+          setSimilarUsers(users.filter(u => u.id !== excludeId));
+        }
+      } catch (err) {
+        console.error("Failed to fetch similar users", err);
+      }
+    }
+
+    fetchUser();
+  }, [slug]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!senderName.trim() || !senderEmail.trim() || !contactMessage.trim()) {
+      setContactStatus("Please fill in all fields");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/send-contact-message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientId: user?.id,
+          senderName,
+          senderEmail,
+          message: contactMessage,
+        }),
+      });
+
+      if (response.ok) {
+        setContactStatus("Message sent successfully!");
+        setSenderName("");
+        setSenderEmail("");
+        setContactMessage("");
+      } else {
+        setContactStatus("Failed to send message. Please try again.");
+      }
+    } catch {
+      setContactStatus("An error occurred. Please try again.");
+    }
+  };
+
+  if (loading)
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
-            <div className="max-w-4xl mx-auto px-4">
-                {/* Back Button */}
-                <button
-                    onClick={() => router.back()}
-                    className="mb-6 text-gray-600 hover:text-gray-800 inline-flex items-center gap-2 transition-colors"
-                >
-                    <FiArrowLeft size={16} />
-                    Back to Profiles
-                </button>
-
-                {/* Profile Card */}
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-                    {/* Header Section */}
-                    <div className="bg-gradient-to-r from-blue-600 to-purple-600 h-32"></div>
-
-                    {/* Profile Info Section */}
-                    <div className="relative px-6 pb-6">
-                        {/* Profile Image */}
-                        <div className="absolute -top-16 left-6">
-                            <img
-                                src={user.profile_image_url || '/uploads/user_nopic.jpg'}
-                                alt={user.name}
-                                className="w-32 h-32 rounded-full border-4 border-white object-cover shadow-lg"
-                            />
-                        </div>
-
-                        {/* User Details */}
-                        <div className="pt-20">
-                            <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                                <div>
-                                    <h1 className="text-3xl font-bold text-gray-900 mb-2">{user.name}</h1>
-                                    {user.profession && (
-                                        <div className="flex items-center gap-2 mb-4">
-                                            <FiUser className="text-gray-500" size={16} />
-                                            <span className="text-lg text-gray-700 font-medium">{user.profession}</span>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Bio Section */}
-                            {user.bio && (
-                                <div className="mb-6">
-                                    <h3 className="text-lg font-semibold text-gray-900 mb-2">About</h3>
-                                    <p className="text-gray-700 leading-relaxed">{user.bio}</p>
-                                </div>
-                            )}
-
-                            {/* Contact Information */}
-                            <div className="border-t pt-6">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {/* Email */}
-                                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                        <FiMail className="text-blue-600" size={20} />
-                                        <div>
-                                            <p className="text-sm text-gray-500">Email</p>
-                                            <a
-                                                href={`mailto:${user.email}`}
-                                                className="text-gray-900 hover:text-blue-600 transition-colors"
-                                            >
-                                                {user.email}
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    {/* Phone */}
-                                    {user.phone && (
-                                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                            <FiPhone className="text-green-600" size={20} />
-                                            <div>
-                                                <p className="text-sm text-gray-500">Phone</p>
-                                                <a
-                                                    href={`tel:${user.phone}`}
-                                                    className="text-gray-900 hover:text-green-600 transition-colors"
-                                                >
-                                                    {user.phone}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+        <span className="ml-3 text-gray-600">Loading profile...</span>
+      </div>
     );
+
+  if (error || !user)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-center">
+        <div>
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h1 className="text-2xl font-bold mb-2">{error || "User Not Found"}</h1>
+          <p className="text-gray-600 mb-6">This profile does not exist or has been removed.</p>
+          <Link
+            href="/profiles"
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Professionals
+          </Link>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Cover Section */}
+      <div
+        className="h-60 w-full relative bg-gray-200"
+        style={{
+          backgroundImage: `url(${user.cover_image_url || "/uploads/default-project-image.jpg"})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {/* Profile Image */}
+        <div className="absolute left-1/2 transform -translate-x-1/2 -bottom-16 md:left-20 md:translate-x-0">
+          <img
+            src={user.profile_image_url || "/uploads/user_nopic.jpg"}
+            alt={user.name}
+            className="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover"
+          />
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+        {/* Left Column: Info box + Contact Form */}
+        <div className="space-y-6">
+          <div className="bg-white p-6 rounded-lg shadow space-y-3">
+            <h1 className="text-2xl font-bold">{user.name}</h1>
+            {user.profession && <p className="text-blue-600 font-semibold">{user.profession}</p>}
+
+            {/* Toggle Buttons */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowContactForm(false)}
+                className={`flex-1 px-4 py-2 rounded flex items-center justify-center gap-2 transition-colors ${
+                  !showContactForm
+                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                    : "bg-gray-100 text-blue-600 border border-blue-600 hover:bg-blue-50"
+                }`}
+              >
+                <PhoneIcon className="h-5 w-5" /> Phone
+              </button>
+
+              <button
+                onClick={() => setShowContactForm(true)}
+                className={`flex-1 px-4 py-2 rounded flex items-center justify-center gap-2 transition-colors ${
+                  showContactForm
+                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                    : "bg-gray-100 text-blue-600 border border-blue-600 hover:bg-blue-50"
+                }`}
+              >
+                <EnvelopeIcon className="h-5 w-5" /> Contact
+              </button>
+            </div>
+          </div>
+
+          {showContactForm && (
+            <div className="bg-white p-6 rounded-lg shadow space-y-4">
+              <h2 className="text-xl font-bold mb-4">Contact {user.name}</h2>
+              <form onSubmit={handleSendMessage} className="space-y-4">
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Your Name"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <input
+                  type="email"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder="Your Email"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <textarea
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  rows={4}
+                  placeholder="Your Message"
+                  className="w-full border px-4 py-2 rounded focus:ring-2 focus:ring-blue-300"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors"
+                >
+                  Send Message
+                </button>
+              </form>
+              {contactStatus && (
+                <p
+                  className={`mt-2 p-2 rounded ${
+                    contactStatus.includes("successfully")
+                      ? "bg-green-50 text-green-800"
+                      : "bg-red-50 text-red-800"
+                  }`}
+                >
+                  {contactStatus}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: About + YouTube + Similar Professionals */}
+        <div className="space-y-6 lg:col-span-2">
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-3">About</h2>
+            <p className="text-gray-600">{user.bio || "No bio available for this professional."}</p>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-4">Intro Video</h2>
+            <div className="aspect-w-16 aspect-h-9">
+              <iframe
+                className="w-full h-64 rounded-lg"
+                src={getYouTubeEmbedUrl(user.youtube_url)}
+                title="YouTube video"
+                frameBorder="0"
+                allowFullScreen
+              />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-bold mb-4 flex items-center">
+              <UsersIcon className="h-5 w-5 mr-2" /> Similar Professionals
+            </h2>
+            {similarUsers.length > 0 ? (
+              <div className="space-y-4">
+                {similarUsers.slice(0, 5).map((su) => (
+                  <Link key={su.id} href={`/profiles/${su.slug || su.id}`}>
+                    <div className="flex items-center cursor-pointer hover:bg-gray-50 p-3 rounded transition">
+                      <img
+                        src={su.profile_image_url || "/uploads/user_nopic.jpg"}
+                        alt={su.name}
+                        className="w-12 h-12 rounded-full mr-4 object-cover"
+                      />
+                      <div>
+                        <p className="font-semibold">{su.name}</p>
+                        {su.profession && <p className="text-sm text-gray-600">{su.profession}</p>}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-4">No similar professionals found</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

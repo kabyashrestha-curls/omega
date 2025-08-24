@@ -1,6 +1,7 @@
 import { NextApiResponse } from 'next';
 import { withAdminAuth, AuthenticatedRequest, createAuditLog } from '../../../../../middleware/adminAuth';
 import { query } from '../../../../../lib/dbs';
+import { notifyAdmin } from '@/components/NotifyAdmin';
 
 async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method === 'GET') {
@@ -120,10 +121,36 @@ async function deleteProperty(req: AuthenticatedRequest, res: NextApiResponse) {
             Number(propertyId),
             property,
             null
+        );// ✅ Notify admin
+        await notifyAdmin
+        (
+         '🗑️ Property Deleted',
+        `
+        Hello Admin,
+
+        A property has been deleted from the system. Here are the details:
+
+        ----------------------------------------
+        Property ID: ${property.id}
+        Title: ${property.title}
+        Category: ${property.category || 'N/A'}
+        Transaction Type: ${property.transaction_type || 'N/A'}
+        Property Type: ${property.property_type || 'N/A'}
+        Price: ${property.price || 'N/A'}
+        Location: ${property.location || 'N/A'}
+        Area: ${property.area || 'N/A'}
+        Deleted By Admin User ID: ${req.user.id}
+        Deleted At: ${new Date().toLocaleString()}
+        ----------------------------------------
+
+        This action is logged in the system audit.
+
+        Best regards,
+        Your Property Management System
+        `
         );
 
-        res.status(200).json({ message: 'Property deleted successfully' });
-    } catch (error) {
+res.status(200).json({ message: 'Property deleted successfully' });} catch (error) {
         console.error('Error deleting property:', error);
         res.status(500).json({ error: 'Failed to delete property' });
     }

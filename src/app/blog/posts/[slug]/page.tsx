@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ImageSection from "@/components/ImageSection";
-import BlogBreadcrumbs from "@/components/BlogBreadcrumbs";
 import 'react-image-gallery/styles/css/image-gallery.css';
 
 interface Post {
@@ -64,12 +63,6 @@ const PostDetail: React.FC<{ params: { slug: string } }> = ({ params }) => {
 
   return (
     <section className="w-full">
-      {/* Breadcrumbs */}
-      <BlogBreadcrumbs
-        postTitle={post.title}
-        category={post.category}
-      />
-
       {/* Image Gallery - Full width */}
       <div className="w-full mb-0">
         <ImageSection images={images} title={post.title} />
