@@ -11,7 +11,7 @@ import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
 import BookmarkButton from '@/components/BookmarkButton';
-import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt } from 'react-icons/fa';
+import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
@@ -178,7 +178,41 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         {/* Left Section */}
         <div className="col-span-2 bg-slate-200 shadow-md">
           <div className="max-w-full mx-auto shadow-lg">
-            <ImageSection images={images} title={listing.title} />
+            <ImageSection
+              images={images}
+              title={listing.title}
+              bookmarkButton={
+                <div className="flex items-center gap-2">
+                  <BookmarkButton
+                    property={{
+                      id: listing.id,
+                      title: listing.title,
+                      description: listing.description,
+                      price: listing.price,
+                      location: listing.location,
+                      area: listing.area,
+                      images: listing.images,
+                      slug: listing.slug,
+                      category: listing.category,
+                      property_type: listing.property_type,
+                      transaction_type: listing.transaction_type,
+                    }}
+                    size="lg"
+                    showText={false}
+                  />
+                  <span className="text-gray-700">Save</span>
+                </div>
+              }
+              reportButton={
+                <div className="flex items-center gap-2 text-gray-700 hover:text-red-600 cursor-pointer"
+                  onClick={() => alert('Report submitted!')}
+                  title="Report this property"
+                >
+                  <FaFlag className="text-lg" />
+                  <span>Report</span>
+                </div>
+              }
+            />
             <DescriptionSection description={listing.description} />
           </div>
           {listing.video_link && <YouTubeSection youtubeLink={listing.video_link} />}

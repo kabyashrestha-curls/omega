@@ -78,11 +78,6 @@ const Nav = () => {
               onClick={() => (item.children ? toggleDropdown(item.id) : handleNavigation(item.url))}
             >
               <span>{item.title}</span>
-              {item.title === 'Bookmarks' && bookmarkCount > 0 && (
-                <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {bookmarkCount > 99 ? '99+' : bookmarkCount}
-                </span>
-              )}
             </div>
             {item.children && (
               <div
