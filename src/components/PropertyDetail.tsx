@@ -11,6 +11,7 @@ import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
 import BookmarkButton from '@/components/BookmarkButton';
+import ReportModal from '@/components/ReportModal';
 import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
@@ -55,6 +56,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
   const [userPhone, setUserPhone] = useState<string | null>(null);
   const [userProfileImage, setUserProfileImage] = useState<string | undefined>(undefined);
   const [nearbyListings, setNearbyListings] = useState<Property[]>([]);
+  const [showReportModal, setShowReportModal] = useState(false);
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState('details');
@@ -205,7 +207,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
               }
               reportButton={
                 <div className="flex items-center gap-2 text-gray-700 hover:text-red-600 cursor-pointer"
-                  onClick={() => alert('Report submitted!')}
+                  onClick={() => setShowReportModal(true)}
                   title="Report this property"
                 >
                   <FaFlag className="text-lg" />
@@ -407,6 +409,14 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         />
       )}
 
+      {/* Report Modal */}
+      {showReportModal && (
+        <ReportModal
+          propertyId={listing.id}
+          propertyTitle={listing.title}
+          onClose={() => setShowReportModal(false)}
+        />
+      )}
     </section>
 
   );
