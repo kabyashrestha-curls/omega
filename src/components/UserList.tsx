@@ -1,53 +1,53 @@
 'use client';
 
-import { useEffect, useState } from "react";
-import axios from "axios";
-import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import Link from 'next/link';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 interface User {
   id: number;
   name: string;
-  email?: string;
+  email: string;
   phone?: string;
   profession?: string;
   bio?: string;
   profile_image_url?: string;
-  cover_image_url?: string;
-  slug: string; // ✅ must have slug
 }
 
 export default function UserList() {
   const [users, setUsers] = useState<User[]>([]);
-  const [search, setSearch] = useState("");
-  const [professionFilter, setProfessionFilter] = useState("");
+  const [search, setSearch] = useState('');
+  const [professionFilter, setProfessionFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
   const searchParams = useSearchParams()!;
   const router = useRouter();
 
   const professions = [
-    "Agent", "Amin", "Engineer", "Electrician", "Plumber",
-    "Painter", "Carpenter", "Mason", "Welder", "Loader",
-    "Driver", "Others"
+    'Agent', 'Amin', 'Engineer', 'Electrician', 'Plumber',
+    'Painter', 'Carpenter', 'Mason', 'Welder', 'Loader',
+    'Driver', 'Others'
   ];
 
+  // Read URL params (e.g. ?profession=Plumber) on first render
   useEffect(() => {
-    const professionFromQuery = searchParams.get("profession");
-    if (professionFromQuery) setProfessionFilter(professionFromQuery);
+    const professionFromQuery = searchParams.get('profession');
+    if (professionFromQuery) {
+      setProfessionFilter(professionFromQuery);
+    }
   }, [searchParams]);
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await axios.get<User[]>("/api/get-all-professionals", {
+        const token = localStorage.getItem('token');
+        const res = await axios.get('/api/get-all-professionals', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
-
         setUsers(res.data);
       } catch (error) {
-        console.error("Error fetching users:", error);
+        console.error('Error fetching users:', error);
       } finally {
         setLoading(false);
       }
@@ -56,19 +56,27 @@ export default function UserList() {
     fetchUsers();
   }, []);
 
-  const filteredUsers = users.filter((user) => {
+  const filteredUsers = users.filter(user => {
     const matchesSearch =
       user.name.toLowerCase().includes(search.toLowerCase()) ||
       user.profession?.toLowerCase().includes(search.toLowerCase());
-    const matchesProfession = professionFilter ? user.profession === professionFilter : true;
+
+    const matchesProfession = professionFilter
+      ? user.profession === professionFilter
+      : true;
+
     return matchesSearch && matchesProfession;
   });
 
+  // Update URL when profession filter changes
   const handleProfessionChange = (value: string) => {
     setProfessionFilter(value);
     const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set("profession", value);
-    else params.delete("profession");
+    if (value) {
+      params.set('profession', value);
+    } else {
+      params.delete('profession');
+    }
     router.push(`/profiles?${params.toString()}`);
   };
 
@@ -92,26 +100,31 @@ export default function UserList() {
         >
           <option value="">All Professions</option>
           {professions.map((prof) => (
-            <option key={prof} value={prof}>{prof}</option>
+            <option key={prof} value={prof}>
+              {prof}
+            </option>
           ))}
         </select>
       </div>
 
+      {/* Loader */}
       {loading && <p className="text-gray-500">Loading users...</p>}
 
       {/* User Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredUsers.map((user) => (
-          <Link key={user.id} href={`/profiles/${user.slug}`}>
+          <Link key={user.id} href={`/profiles/${user.id}`}>
             <div className="bg-white rounded shadow p-4 hover:shadow-lg transition cursor-pointer">
               <img
-                src={user.profile_image_url || "/uploads/user_nopic.jpg"}
+                src={user.profile_image_url || '/uploads/user_nopic.jpg'}
                 alt={user.name}
                 className="w-20 h-20 rounded-full object-cover mb-2"
               />
               <h3 className="text-lg font-semibold text-gray-800">{user.name}</h3>
               {user.profession && <p className="text-sm text-gray-600">{user.profession}</p>}
-              {user.bio && <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>}
+              {user.bio && (
+                <p className="text-sm text-gray-700 mt-1 line-clamp-3">{user.bio}</p>
+              )}
             </div>
           </Link>
         ))}
