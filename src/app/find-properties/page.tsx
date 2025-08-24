@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'; // Import here
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
+import VoiceSearch from '@/components/VoiceSearch';
 
 const PropertiesPage: React.FC = () => {
   return (
@@ -150,15 +151,13 @@ const PropertiesPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar Filters */}
           <div className="w-full lg:w-1/4 border p-4 rounded-lg bg-slate-200 shadow-sm">
-            <form onSubmit={handleSearchSubmit} className="mb-4">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={handleSearchChange}
+            <div className="mb-4">
+              <VoiceSearch
+                onTranscript={setSearchQuery}
                 placeholder="Search properties..."
-                className="p-2 border rounded w-full text-sm"
+                className="w-full"
               />
-            </form>
+            </div>
     
             <div className="mb-4">
               <h2 className="font-semibold mb-2 text-sm">Property Type</h2>

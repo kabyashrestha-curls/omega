@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import VoiceSearch from './VoiceSearch';
 
 const SearchComponent = () => {
   const [query, setQuery] = useState('');
@@ -17,12 +18,10 @@ const SearchComponent = () => {
 
   return (
     <div className="search-container">
-      <input
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
+      <VoiceSearch
+        onTranscript={setQuery}
         placeholder="Search listings..."
-        className="input-field"
+        className="w-full"
       />
       <button onClick={handleSearch} className="search-button">
         Search

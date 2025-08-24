@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation'; 
 import { FaCheckCircle, FaHome, FaListAlt, FaMountain, FaUpload } from 'react-icons/fa';  
+import VoiceSearch from './VoiceSearch';
 
 const RealEstateHero: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -237,21 +238,13 @@ const RealEstateHero: React.FC = () => {
   </div>
 
   {/* Search Form */}
-  <form className="w-full flex items-center mb-6" onSubmit={handleSearch}>
-    <input
-      type="text"
+  <div className="w-full mb-6">
+    <VoiceSearch
+      onTranscript={setSearchTerm}
       placeholder="Search properties..."
-      className="w-full p-3 border rounded-l-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-lime-600"
-      value={searchTerm}
-      onChange={(e) => setSearchTerm(e.target.value)}
+      className="w-full"
     />
-    <button
-      type="submit"
-      className="px-6 py-3 bg-lime-600 text-white rounded-r-lg hover:bg-lime-700 focus:outline-none focus:ring-2 focus:ring-lime-600"
-    >
-      🔍
-    </button>
-  </form>
+  </div>
 </div>
 
       </div>

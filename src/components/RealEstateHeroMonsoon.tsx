@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import VoiceSearch from './VoiceSearch';
 import {
   FaTools,
   FaHardHat,
@@ -63,21 +64,13 @@ const HeroSection = () => {
         </p>
 
         {/* Property Search Bar */}
-        <form onSubmit={handleSearch} className="flex items-center max-w-2xl mx-auto mb-8">
-          <input
-            type="text"
+        <div className="max-w-2xl mx-auto mb-8">
+          <VoiceSearch
+            onTranscript={setSearch}
             placeholder="Search properties..."
-            className="flex-grow px-5 py-3 rounded-l-lg text-gray-800 text-sm focus:outline-none"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            className="w-full"
           />
-          <button
-            type="submit"
-            className="bg-lime-600 hover:bg-lime-700 px-5 py-3 rounded-r-lg text-white"
-          >
-            <FaSearch />
-          </button>
-        </form>
+        </div>
 
         {/* Professionals Icons */}
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 justify-center">
