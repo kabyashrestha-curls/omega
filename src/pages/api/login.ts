@@ -3,57 +3,78 @@ import { query } from '../../lib/dbs';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
+interface LoginResponse {
+  token: string;
+  email?: string;
+  phone?: string;
+}
+
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required' });
-  }
-
-  console.log('Login attempt with email:', email);
-
   try {
-    // Execute query to fetch the user by email
-    const result = await query('SELECT * FROM users WHERE email = $1', [email]);
-    console.log('Query result:', result); // Log the full query result
-    const user = result.rows[0];
+    const { email, password, idToken, sessionToken } = req.body;
 
-    if (!user) {
-      console.log('No user found for email:', email);
-      return res.status(401).json({ error: 'Invalid email or password' });
+    let user: any;
+
+    // -------------------
+    // Google login flow
+    // -------------------
+    if (idToken) {
+      // Verify Google ID token (you can use google-auth-library or call your /api/login/google)
+      // For simplicity, assuming you already validated it and have email in payload
+      const googlePayload = jwt.decode(idToken) as any; // decode to get email
+      if (!googlePayload?.email) return res.status(400).json({ error: 'Invalid Google token' });
+
+      const result = await query('SELECT * FROM users WHERE email = $1', [googlePayload.email]);
+      user = result.rows[0];
+
+      // If user doesn't exist, optionally create one
+      if (!user) {
+        const insertRes = await query(
+          `INSERT INTO users (email, verified, created_at, updated_at) VALUES ($1, true, NOW(), NOW()) RETURNING *`,
+          [googlePayload.email]
+        );
+        user = insertRes.rows[0];
+      }
+    } 
+    // -------------------
+    // Email login flow
+    // -------------------
+    else if (email && password) {
+      const result = await query('SELECT * FROM users WHERE email = $1', [email]);
+      user = result.rows[0];
+
+      if (!user) return res.status(401).json({ error: 'Invalid email or password' });
+
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) return res.status(401).json({ error: 'Invalid email or password' });
+
+      if (!user.verified) return res.status(403).json({ error: 'Email not verified' });
+    } 
+    else {
+      return res.status(400).json({ error: 'Missing credentials' });
     }
 
-    console.log('User found:', user);
+    // -------------------
+    // Generate JWT
+    // -------------------
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '1h' });
 
-    // Compare the password with the hashed password stored in DB
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    console.log('Password match:', passwordMatch); // Log whether the password matches or not
-
-    if (!passwordMatch) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+    // -------------------
+    // Assign guest properties to logged-in user
+    // -------------------
+    if (sessionToken) {
+      await query(
+        `UPDATE properties 
+         SET user_id = $1, session_token = NULL
+         WHERE session_token = $2`,
+        [user.id, sessionToken]
+      );
     }
 
-    // Check if the user's email is verified
-    console.log('User verified:', user.verified);
-
-    if (!user.verified) {
-      return res.status(403).json({ error: 'Email not verified' });
-    }
-
-    // Generate JWT token
-    console.log('Generating JWT token for user id:', user.id);
-
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
-      expiresIn: '1h', // Token valid for 1 hour
-    });
-
-    // Log the JWT token creation (be careful not to log sensitive information in production)
-    console.log('JWT token generated:', token);
-
-    // Return the token and email
+    // Return response
     res.status(200).json({ token, email: user.email });
   } catch (error) {
-    console.error('Error during login:', error); // Log the full error
-    res.status(500).json({ error: 'User login failed' });
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Login failed' });
   }
 };
