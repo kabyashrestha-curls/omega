@@ -45,13 +45,15 @@ export default function Login() {
 
   // Common function to handle post-login tasks
   const handlePostLogin = async (token: string) => {
-    localStorage.setItem('token', token);
-    login(token);
-
-    const guestSessionToken = localStorage.getItem('guestSessionToken');
-    if (guestSessionToken) {
-      try {
-        await fetch('/api/assign-guest-properties', {
+    try {
+      // Save token in localStorage and auth context
+      localStorage.setItem('token', token);
+      login(token);
+  
+      // Check if guest properties exist
+      const guestSessionToken = localStorage.getItem('guestSessionToken');
+      if (guestSessionToken) {
+        const res = await fetch('/api/assign-guest-properties', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -59,14 +61,21 @@ export default function Login() {
           },
           body: JSON.stringify({ sessionToken: guestSessionToken }),
         });
-        localStorage.removeItem('guestSessionToken');
-      } catch (err) {
-        console.error('Failed to assign guest properties', err);
+  
+        if (res.ok) {
+          console.log('Guest properties assigned successfully');
+          localStorage.removeItem('guestSessionToken');
+        } else {
+          console.error('Failed to assign guest properties');
+        }
       }
+    } catch (err) {
+      console.error('Error in post-login process:', err);
+    } finally {
+      router.push('/dashboard');
     }
-
-    router.push('/dashboard');
   };
+  
 
   // Handle Google login response
   const handleGoogleResponse = async (response: any) => {
