@@ -64,7 +64,7 @@
     "pg-pool": "^3.6.2",
     "pretty-format": "^29.7.0",
     "qrcode.react": "^4.2.0",
-    "quill": "^2.0.2",
+    "quill": "^2.0.3",
     "react": "^18",
     "react-beautiful-dnd": "^13.1.1",
     "react-chartjs-2": "^5.2.0",

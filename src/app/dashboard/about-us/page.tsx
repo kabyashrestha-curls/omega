@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import dynamic from 'next/dynamic';
-import 'react-quill/dist/quill.snow.css';
+import 'quill/dist/quill.snow.css';
 import { FaTrash } from 'react-icons/fa';
 
 const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });

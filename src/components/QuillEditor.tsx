@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import 'quill/dist/quill.snow.css';
 import heic2any from 'heic2any'; // Import heic2any for file conversion
 
 interface QuillEditorProps {
@@ -13,7 +13,8 @@ const QuillEditor: React.FC<QuillEditorProps> = ({ onChange, initialContent = ''
   const [editorHtml, setEditorHtml] = useState(initialContent);
   const [isValid, setIsValid] = useState(true);
   const isMounted = useRef(false);
-  const editorRef = useRef<ReactQuill>(null);
+  const editorRef = useRef<any>(null); // simplest workaround
+
 
   useEffect(() => {
     if (isMounted.current) {

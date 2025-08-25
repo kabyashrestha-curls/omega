@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import 'react-quill/dist/quill.snow.css'; 
+import 'quill/dist/quill.snow.css'; 
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-image-gallery/styles/css/image-gallery.css';
