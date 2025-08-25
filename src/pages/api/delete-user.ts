@@ -1,6 +1,6 @@
 // pages/api/delete-user.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { verifyToken } from '../../../utils/jwt';
+import { verifyToken } from '../../utils/jwt';
 import { query } from '../../lib/dbs';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

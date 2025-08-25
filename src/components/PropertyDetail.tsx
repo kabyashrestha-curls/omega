@@ -10,9 +10,9 @@ import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
 import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
-import BookmarkButton from '@/components/BookmarkButton';
+
 import ReportModal from '@/components/ReportModal';
-import { trackPropertyView } from '@/utils/analytics';
+
 import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark, FaExclamationTriangle, FaHeart, FaRegHeart } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
@@ -87,7 +87,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
           setListing(data);
 
           // Track property view
-          trackPropertyView(data.id.toString(), data.title);
+         
 
           // Fetch user profile after listing data is available
           fetchUserProfile(data.user_id);
@@ -187,46 +187,8 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
             <ImageSection
               images={images}
               title={listing.title}
-              bookmarkButton={
-                <div className="flex items-center">
-                  {isLoggedIn ? (
-                    <BookmarkButton
-                      property={{
-                        id: listing.id,
-                        title: listing.title,
-                        description: listing.description,
-                        price: listing.price,
-                        location: listing.location,
-                        area: listing.area,
-                        images: listing.images,
-                        slug: listing.slug,
-                        category: listing.category,
-                        property_type: listing.property_type,
-                        transaction_type: listing.transaction_type,
-                      }}
-                      size="lg"
-                      showText={false}
-                    />
-                  ) : (
-                    <div
-                      className="w-12 h-12 bg-white text-gray-600 hover:bg-gray-50 border border-gray-300 p-1.5 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
-                      onClick={() => alert('Please login to save properties')}
-                      title="Login to save properties"
-                    >
-                      <FaRegHeart className="h-5 w-5" />
-                    </div>
-                  )}
-                </div>
-              }
-              reportButton={
-                <div
-                  className="w-12 h-12 bg-white text-yellow-500 hover:bg-yellow-50 border border-gray-300 p-1.5 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer hover:text-red-600"
-                  onClick={() => setShowReportModal(true)}
-                  title="Report this property"
-                >
-                  <FaExclamationTriangle className="h-5 w-5" />
-                </div>
-              }
+             
+              
             />
             <DescriptionSection description={listing.description} />
           </div>
@@ -238,27 +200,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         <div className="col-span-1 bg-slate-800 p-6 text-white shadow-lg">
           <UserProfile userName={userName} userProfileImage={userProfileImage} />
 
-          {/* Bookmark Button */}
-          <div className="mb-6 flex justify-center">
-            <BookmarkButton
-              property={{
-                id: listing.id,
-                title: listing.title,
-                description: listing.description,
-                price: listing.price,
-                location: listing.location,
-                area: listing.area,
-                images: listing.images,
-                slug: listing.slug,
-                category: listing.category,
-                property_type: listing.property_type,
-                transaction_type: listing.transaction_type,
-              }}
-              size="lg"
-              showText={true}
-            />
-          </div>
-
+        
           <div className="flex space-x-4 mb-4">
             <button
               className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${activeTab === 'details' ? 'bg-sky-600' : 'bg-slate-700'} hover:bg-sky-500`}

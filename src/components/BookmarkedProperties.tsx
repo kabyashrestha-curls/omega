@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useBookmarks } from '@/context/BookmarkContext';
-import BookmarkButton from './BookmarkButton';
+
 import { FaTrash, FaEye } from 'react-icons/fa';
 
 const BookmarkedProperties: React.FC = () => {
@@ -100,9 +100,7 @@ const BookmarkedProperties: React.FC = () => {
                 </Link>
                 
                 {/* Bookmark Button - Positioned absolutely on image */}
-                <div className="absolute top-3 right-3">
-                  <BookmarkButton property={property} size="sm" />
-                </div>
+               
               </div>
 
               {/* Property Content */}

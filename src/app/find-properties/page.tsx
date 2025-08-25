@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
 import VoiceSearch from '@/components/VoiceSearch';
-import BookmarkButton from '@/components/BookmarkButton';
+
 
 const PropertiesPage: React.FC = () => {
   return (
@@ -315,9 +315,7 @@ const PropertiesPage: React.FC = () => {
                     </Link>
                     
                     {/* Bookmark Button - Positioned absolutely on top-right */}
-                    <div className="absolute top-6 right-6 z-10">
-                      <BookmarkButton property={property} size="sm" />
-                    </div>
+                  
                   </div>
                 ))}
               </div>

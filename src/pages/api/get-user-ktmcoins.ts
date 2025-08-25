@@ -1,6 +1,6 @@
 // pages/api/get-user-ktmcoins.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { verifyToken } from '../../../utils/jwt'; // Assuming you have a jwt utility
+import { verifyToken } from '../../utils/jwt'; // Assuming you have a jwt utility
 import { query } from '../../lib/db'; // Database connection utility
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

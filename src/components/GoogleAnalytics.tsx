@@ -1,9 +1,9 @@
+
 "use client";
 
 import { useEffect } from 'react';
 import Script from 'next/script';
 import { useCookieConsent } from '@/context/CookieContext';
-import { updateGoogleAnalyticsConsent } from '@/utils/analytics';
 
 const GA_TRACKING_ID = 'G-93N9EG1FRL';
 
@@ -11,11 +11,7 @@ const GoogleAnalytics: React.FC = () => {
     const { consent, hasConsent, isLoading } = useCookieConsent();
 
     // Update Google Analytics consent when cookie preferences change
-    useEffect(() => {
-        if (!isLoading && hasConsent) {
-            updateGoogleAnalyticsConsent(consent);
-        }
-    }, [consent, hasConsent, isLoading]);
+ 
 
     // Only load GA if we have consent or if analytics are allowed
     if (isLoading) return null;

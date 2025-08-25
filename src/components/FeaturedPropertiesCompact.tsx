@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import BookmarkButton from './BookmarkButton';
+
 import { FaMapMarkerAlt, FaDollarSign, FaStar, FaEye } from 'react-icons/fa';
 
 interface Property {
@@ -150,10 +150,7 @@ const FeaturedPropertiesCompact: React.FC<FeaturedPropertiesCompactProps> = ({
                                     </span>
                                 </div>
 
-                                {/* Bookmark Button */}
-                                <div className="absolute top-2 right-2">
-                                    <BookmarkButton property={property} size="sm" />
-                                </div>
+                             
                             </div>
 
                             {/* Property Details */}

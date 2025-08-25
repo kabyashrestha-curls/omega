@@ -8,7 +8,7 @@ import {
     clearCookiesByConsent,
     defaultConsent,
     hasGivenConsent
-} from '@/utils/cookies';
+} from '../utils/cookies';
 
 interface CookieContextType {
     consent: CookieConsent;

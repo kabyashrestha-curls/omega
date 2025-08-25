@@ -1,7 +1,7 @@
 "use client"
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { pageview } from '../..//utils/gtag';
+import { pageview } from '../utils/gtag';
 import { useCookieConsent } from '@/context/CookieContext';
 
 export function AnalyticsTracker() {

@@ -1,5 +1,5 @@
 // utils/gtag.ts
-import { getCookieConsent } from '@/utils/cookies';
+import { getCookieConsent } from './cookies';
 
 export const GA_TRACKING_ID = 'G-93N9EG1FRL';
 

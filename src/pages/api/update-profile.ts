@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { verifyToken } from "../../../utils/jwt";
+import { verifyToken } from "../../utils/jwt";
 import { query } from "../../lib/dbs";
 import bcrypt from "bcrypt";
 import multer from "multer";

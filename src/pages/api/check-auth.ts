@@ -1,6 +1,6 @@
 // pages/api/check-auth.ts
 import { NextApiRequest, NextApiResponse } from 'next';
-import { verifyToken } from '../../../utils/jwt';
+import { verifyToken } from '../../utils/jwt';
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   const authHeader = req.headers.authorization;

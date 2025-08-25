@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCookieConsent } from '@/context/CookieContext';
-import { getCookieCategoryDescription } from '@/utils/cookies';
+import { getCookieCategoryDescription } from '../utils/cookies';
 import { FaCookie, FaTimes, FaCog, FaCheckCircle, FaChartBar, FaBullhorn, FaUser } from 'react-icons/fa';
 
 const CookieBanner: React.FC = () => {
