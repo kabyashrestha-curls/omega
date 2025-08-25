@@ -4,8 +4,11 @@ import { Footer } from '@/components/footer';
 import Nav from '@/components/Nav';
 import { AuthProvider } from '@/context/AuthContext';
 import { BookmarkProvider } from '@/context/BookmarkContext';
+import { CookieProvider } from '@/context/CookieContext';
 import { AnalyticsTracker } from '@/components/AnalyticsProvider';
 import ConditionalBreadcrumbs from '@/components/ConditionalBreadcrumbs';
+import CookieBanner from '@/components/CookieBanner';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -49,10 +52,14 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <BookmarkProvider>
-            <Nav />
-            <ConditionalBreadcrumbs />
-            <AnalyticsTracker />
-            <main className="w-full bg-slate-100">{children}</main>
+            <CookieProvider>
+              <Nav />
+              <ConditionalBreadcrumbs />
+              <AnalyticsTracker />
+              <GoogleAnalytics />
+              <main className="w-full bg-slate-100">{children}</main>
+              <CookieBanner />
+            </CookieProvider>
           </BookmarkProvider>
         </AuthProvider>
         <Footer />

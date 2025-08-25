@@ -12,7 +12,8 @@ import NearbyProperties from '@/components/NearbyProperties';
 import ListingContactForm from '@/components/ListingContactForm';
 import BookmarkButton from '@/components/BookmarkButton';
 import ReportModal from '@/components/ReportModal';
-import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark } from 'react-icons/fa';
+import { trackPropertyView } from '@/utils/analytics';
+import { FaInfoCircle, FaEnvelope, FaCity, FaLocationArrow, FaDollarSign, FaExchangeAlt, FaRulerCombined, FaCalendarAlt, FaVideo, FaArchive, FaPhoneSquareAlt, FaFlag, FaBookmark, FaRegBookmark, FaExclamationTriangle, FaHeart, FaRegHeart } from 'react-icons/fa';
 
 import CategorySection from '@/components/CategorySection';
 import PhoneNumberSection from '@/components/PhoneNumberSection';
@@ -84,6 +85,9 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         if (res.ok) {
           const data = await res.json();
           setListing(data);
+
+          // Track property view
+          trackPropertyView(data.id.toString(), data.title);
 
           // Fetch user profile after listing data is available
           fetchUserProfile(data.user_id);
@@ -184,34 +188,43 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
               images={images}
               title={listing.title}
               bookmarkButton={
-                <div className="flex items-center gap-2">
-                  <BookmarkButton
-                    property={{
-                      id: listing.id,
-                      title: listing.title,
-                      description: listing.description,
-                      price: listing.price,
-                      location: listing.location,
-                      area: listing.area,
-                      images: listing.images,
-                      slug: listing.slug,
-                      category: listing.category,
-                      property_type: listing.property_type,
-                      transaction_type: listing.transaction_type,
-                    }}
-                    size="lg"
-                    showText={false}
-                  />
-                  <span className="text-gray-700">Save</span>
+                <div className="flex items-center">
+                  {isLoggedIn ? (
+                    <BookmarkButton
+                      property={{
+                        id: listing.id,
+                        title: listing.title,
+                        description: listing.description,
+                        price: listing.price,
+                        location: listing.location,
+                        area: listing.area,
+                        images: listing.images,
+                        slug: listing.slug,
+                        category: listing.category,
+                        property_type: listing.property_type,
+                        transaction_type: listing.transaction_type,
+                      }}
+                      size="lg"
+                      showText={false}
+                    />
+                  ) : (
+                    <div
+                      className="w-12 h-12 bg-white text-gray-600 hover:bg-gray-50 border border-gray-300 p-1.5 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+                      onClick={() => alert('Please login to save properties')}
+                      title="Login to save properties"
+                    >
+                      <FaRegHeart className="h-5 w-5" />
+                    </div>
+                  )}
                 </div>
               }
               reportButton={
-                <div className="flex items-center gap-2 text-gray-700 hover:text-red-600 cursor-pointer"
+                <div
+                  className="w-12 h-12 bg-white text-yellow-500 hover:bg-yellow-50 border border-gray-300 p-1.5 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer hover:text-red-600"
                   onClick={() => setShowReportModal(true)}
                   title="Report this property"
                 >
-                  <FaFlag className="text-lg" />
-                  <span>Report</span>
+                  <FaExclamationTriangle className="h-5 w-5" />
                 </div>
               }
             />

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { useBookmarks } from '@/context/BookmarkContext';
 import { useAuth } from '@/context/AuthContext';
+import { trackPropertyBookmark } from '@/utils/analytics';
 
 interface Property {
   id: number;
@@ -45,6 +46,10 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
     // Add animation effect
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
+
+    // Track the bookmark action
+    const action = bookmarked ? 'remove' : 'save';
+    trackPropertyBookmark(property.id.toString(), action);
 
     toggleBookmark(property);
   };

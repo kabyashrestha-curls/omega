@@ -62,7 +62,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ images, title, bookmarkButt
       <div className="relative bg-slate-100 px-6 py-3">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold text-slate-700">{title}</h1>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-3">
             {bookmarkButton}
             {reportButton}
           </div>
