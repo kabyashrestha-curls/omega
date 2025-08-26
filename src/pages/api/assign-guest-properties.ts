@@ -32,11 +32,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!sessionToken) return res.status(400).json({ message: 'Session token is required' });
 
   try {
-    // Find all draft properties saved with the guestSessionToken
-    const guestPropertiesResult = await pool.query(
-      'SELECT id FROM properties WHERE session_token = $1 AND status = $2',
-      [sessionToken, 'draft']
-    );
+   // Select both draft and pending guest properties
+const guestPropertiesResult = await pool.query(
+  'SELECT id FROM properties WHERE guest_session_token = $1 AND status IN ($2, $3)',
+  [sessionToken, 'draft', 'pending']
+);
+
 
     const guestProperties = guestPropertiesResult.rows;
 

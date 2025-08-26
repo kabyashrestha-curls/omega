@@ -80,11 +80,11 @@ const AddProperty: React.FC = () => {
       toast.error("Title, location, price, and category are required");
       return;
     }
-
+  
     const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit);
     const formData = new FormData();
     setLoading(true);
-
+  
     formData.append("title", title);
     formData.append("description", description);
     formData.append("propertyType", propertyType);
@@ -96,34 +96,32 @@ const AddProperty: React.FC = () => {
     formData.append("latitude", latitude?.toString() || "");
     formData.append("longitude", longitude?.toString() || "");
     formData.append("propertyArea", areaInSqM.toString());
-
-    // Handle images (let backend set default if none provided)
+  
     if (images.length > 0) {
       images.forEach((image) => formData.append("images", image));
     }
-
-    // Include guest session token (must match backend "session_token")
+  
     const guestSessionToken = localStorage.getItem("guestSessionToken");
     if (guestSessionToken) {
       formData.append("session_token", guestSessionToken);
-      formData.append("status", "pending"); // guest properties start as pending
+      formData.append("status", "pending");
     }
-
+  
     const token = localStorage.getItem("token");
-
+  
     try {
       const res = await fetch("/api/add-properties/add-property", {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
       });
-
+  
       setLoading(false);
-
+  
       if (res.ok) {
         toast.success("Property added successfully");
-
-        // If logged in, assign guest properties
+  
+        // ✅ Assign guest properties after login
         if (token && guestSessionToken) {
           const assignRes = await fetch("/api/assign-guest-properties", {
             method: "POST",
@@ -131,9 +129,9 @@ const AddProperty: React.FC = () => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ session_token: guestSessionToken }),
+            body: JSON.stringify({ sessionToken: guestSessionToken }), // 🔑 fixed key
           });
-
+  
           if (assignRes.ok) {
             console.log("Guest properties assigned successfully");
             localStorage.removeItem("guestSessionToken");
@@ -141,7 +139,7 @@ const AddProperty: React.FC = () => {
             console.error("Failed to assign guest properties");
           }
         }
-
+  
         router.push("/dashboard/manage-properties");
       } else {
         toast.error("Failed to add property, please try again");
@@ -152,6 +150,7 @@ const AddProperty: React.FC = () => {
       toast.error("Failed to add property, please try again");
     }
   };
+  
 
   const handleCategoryChange = (selectedOption: any) => setCategory(selectedOption);
 
