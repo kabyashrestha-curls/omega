@@ -183,26 +183,27 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
     return (
         <nav className={`overflow-x-auto bg-slate-50 border-b border-slate-200 ${className}`} aria-label="Breadcrumb">
-            <div className="max-w-screen-xl mx-auto px-3 py-2 flex items-center space-x-1 sm:space-x-2">
+            <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center space-x-1 sm:space-x-2 md:space-x-3">
                 {breadcrumbs.map((crumb, idx) => {
                     const isLast = idx === breadcrumbs.length - 1;
+
                     return (
                         <div key={crumb.href} className="flex items-center min-w-0">
                             {idx === 0 ? (
-                                <Link href={crumb.href} className="flex items-center text-slate-600 hover:text-slate-800">
-                                    <FaHome className="w-4 h-4 mr-1" />
-                                    <span className="text-xs sm:text-sm truncate">{crumb.label}</span>
+                                <Link href={crumb.href} className="flex items-center text-slate-600 hover:text-slate-800 whitespace-nowrap">
+                                    <FaHome className="w-4 h-4 sm:w-5 sm:h-5 mr-1" />
+                                    <span className="text-xs sm:text-sm md:text-base truncate">{crumb.label}</span>
                                 </Link>
                             ) : isLast ? (
-                                <span className="flex items-center text-slate-700 text-xs sm:text-sm font-semibold truncate">
+                                <span className="flex items-center bg-slate-100 text-slate-700 text-xs sm:text-sm md:text-base font-semibold px-2 py-1 rounded whitespace-nowrap truncate shadow-sm">
                                     {crumb.label}
                                 </span>
                             ) : (
-                                <Link href={crumb.href} className="text-slate-600 hover:text-slate-800 text-xs sm:text-sm truncate">
+                                <Link href={crumb.href} className="text-slate-600 hover:text-slate-800 text-xs sm:text-sm md:text-base truncate whitespace-nowrap px-2 py-1 rounded hover:bg-slate-100 transition">
                                     {crumb.label}
                                 </Link>
                             )}
-                            {!isLast && <FaChevronRight className="w-3 h-3 text-slate-400 mx-1" />}
+                            {!isLast && <FaChevronRight className="w-3 h-3 sm:w-4 sm:h-4 text-slate-400 mx-1 flex-shrink-0" />}
                         </div>
                     );
                 })}
