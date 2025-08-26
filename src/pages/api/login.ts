@@ -17,6 +17,10 @@ export default async function handler(
   try {
     const { email, password, idToken, sessionToken } = req.body;
 
+    if (!email && !idToken && !password) {
+      return res.status(400).json({ error: 'Missing credentials' });
+    }
+
     let user: any;
 
     // -------------------
@@ -54,9 +58,6 @@ export default async function handler(
       if (!passwordMatch) return res.status(401).json({ error: 'Invalid email or password' });
 
       if (!user.verified) return res.status(403).json({ error: 'Email not verified' });
-    } 
-    else {
-      return res.status(400).json({ error: 'Missing credentials' });
     }
 
     // -------------------
@@ -65,9 +66,9 @@ export default async function handler(
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '1h' });
 
     // -------------------
-    // Assign guest properties to logged-in user
+    // Assign guest properties
     // -------------------
-    let assignedProperties: number = 0;
+    let assignedProperties = 0;
     if (sessionToken && user?.id) {
       const updateRes = await query(
         `UPDATE properties 
@@ -75,18 +76,19 @@ export default async function handler(
          WHERE session_token = $2`,
         [user.id, sessionToken]
       );
-    
-      // Coerce rowCount to number to satisfy TS
+
       assignedProperties = updateRes.rowCount || 0;
-    
       console.log(`Reassigned ${assignedProperties} properties to user ${user.id}`);
     }
-    
 
     // -------------------
-    // Send response
+    // Return response
     // -------------------
-    res.status(200).json({ token, email: user.email, assignedProperties });
+    res.status(200).json({
+      token,
+      email: user.email,
+      assignedProperties,
+    });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Login failed' });
