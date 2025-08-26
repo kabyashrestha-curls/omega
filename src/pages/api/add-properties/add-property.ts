@@ -83,10 +83,11 @@ export default async function handler(
   req: NextApiRequestWithFiles,
   res: NextApiResponse
 ) {
-  if (req.method !== "POST")
+  if (req.method !== "POST") {
     return res
       .status(405)
       .json({ error: `Method '${req.method}' Not Allowed` });
+  }
 
   try {
     await runMiddleware(req, res, uploadMiddleware);
@@ -113,10 +114,10 @@ export default async function handler(
     }
 
     let userId: number | null = null;
-    let status = "draft"; // default status
+    let status = "draft"; // default for guests
     let sessionToken: string | null = null;
 
-    // 🔑 Handle JWT auth
+    // 🔑 Handle JWT auth (logged-in users)
     const token = req.headers.authorization?.split(" ")[1];
     if (token) {
       try {
@@ -124,27 +125,20 @@ export default async function handler(
           userId: number;
         };
         userId = decoded.userId;
-        status = "active"; // logged-in users go active
+        status = "active"; // logged-in users go active immediately
       } catch {
         console.warn("Invalid token, fallback to guest mode");
       }
     }
 
-    // 🔑 Handle guest session
+    // 🔑 Handle guest submission
     if (!userId) {
       if (session_token) {
-        // validate guest session exists in DB
-        const guest = await query(
-          `SELECT * FROM guest_sessions WHERE session_token = $1`,
-          [session_token]
-        );
-        if (guest.rowCount === 0) {
-          return res.status(403).json({ error: "Invalid guest session" });
-        }
+        // use provided token
         sessionToken = session_token;
         status = incomingStatus === "draft" ? "draft" : "pending";
       } else {
-        // brand new guest
+        // create new token for brand-new guest
         sessionToken = uuidv4();
         status = "draft";
       }
@@ -152,20 +146,18 @@ export default async function handler(
 
     const slug = await generateUniqueSlug(title);
 
-    // 📸 Handle images (async write)
+    // 📸 Handle images
     const files = req.files;
     const imageUrls: string[] = [];
     if (files && files.length > 0) {
       const imagesDir = "/var/www/ktmguide/images/properties";
-      try {
-        await fs.mkdir(imagesDir, { recursive: true });
-      } catch {}
+      await fs.mkdir(imagesDir, { recursive: true });
 
       for (const file of files) {
         const ext = path.extname(file.originalname) || ".jpg";
         const filename = `${uuidv4()}${ext}`;
         const filepath = path.join(imagesDir, filename);
-       await fs.writeFile(filepath, file.buffer as unknown as Uint8Array);
+        await fs.writeFile(filepath, file.buffer as unknown as Uint8Array);
 
         imageUrls.push(`https://images.ktmguide.com.np/properties/${filename}`);
       }
@@ -202,7 +194,7 @@ export default async function handler(
 
     const newProperty = result.rows[0];
 
-    // Only notify admins + users if property is active
+    // Notify only if property is active
     if (status === "active") {
       await notifyAdmin(
         "🏡 New Property Added",
@@ -225,9 +217,12 @@ export default async function handler(
       );
     }
 
-    res
-      .status(201)
-      .json({ success: true, property: newProperty, status, sessionToken });
+    res.status(201).json({
+      success: true,
+      property: newProperty,
+      status,
+      sessionToken, // 👈 return token to client so guest can keep it
+    });
   } catch (error) {
     console.error("Error adding property:", error);
     res.status(500).json({ error: "Error adding property" });
