@@ -105,7 +105,7 @@ export default async function handler(
       propertyArea,
       areaUnit,
       status: incomingStatus,
-      guest_session_token, // 👈 allow guest submissions
+      session_token, // 👈 allow guest submissions
     } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
@@ -132,16 +132,16 @@ export default async function handler(
 
     // 🔑 Handle guest session
     if (!userId) {
-      if (guest_session_token) {
+      if (session_token) {
         // validate guest session exists in DB
         const guest = await query(
           `SELECT * FROM guest_sessions WHERE session_token = $1`,
-          [guest_session_token]
+          [session_token]
         );
         if (guest.rowCount === 0) {
           return res.status(403).json({ error: "Invalid guest session" });
         }
-        sessionToken = guest_session_token;
+        sessionToken = session_token;
         status = incomingStatus === "draft" ? "draft" : "pending";
       } else {
         // brand new guest
