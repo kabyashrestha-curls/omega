@@ -6,9 +6,9 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import FormInput from "../../components/DXNation/FormInput";
 import ImageUploader from "../../components/DXNation/ImageUploader";
-import LocationSection from '../../components/List/AddList/LocationSection';
+import LocationSection from "../../components/List/AddList/LocationSection";
 import Select from "react-select";
-import YouTubeLinkInput from '../../components/List/AddList/YouTubeLink';
+import YouTubeLinkInput from "../../components/List/AddList/YouTubeLink";
 
 const QuillEditor = dynamic(() => import("../../components/QuillEditor"), {
   ssr: false,
@@ -22,7 +22,7 @@ const AddProperty: React.FC = () => {
 
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [searchLocation, setSearchLocation] = useState('');
+  const [searchLocation, setSearchLocation] = useState("");
   const [price, setPrice] = useState("");
   const [propertyArea, setPropertyArea] = useState("");
   const [videoLink, setVideoLink] = useState("");
@@ -45,10 +45,10 @@ const AddProperty: React.FC = () => {
 
   const convertToSqMeters = (value: number, unit: string): number => {
     const conversions: { [key: string]: number } = {
-      "Ropani": 508.72,
-      "Anna": 31.80,
-      "Bigha": 6772.63,
-      "Kattha": 338.63,
+      Ropani: 508.72,
+      Anna: 31.8,
+      Bigha: 6772.63,
+      Kattha: 338.63,
       "Sq. Ft.": 0.092903,
       "Sq. Meter": 1,
     };
@@ -97,16 +97,16 @@ const AddProperty: React.FC = () => {
     formData.append("longitude", longitude?.toString() || "");
     formData.append("propertyArea", areaInSqM.toString());
 
-    if (images.length === 0) {
-      formData.append("images", "/uploads/default-property-image.jpg");
-    } else {
+    // Handle images (let backend set default if none provided)
+    if (images.length > 0) {
       images.forEach((image) => formData.append("images", image));
     }
 
-    // Include guest session token
+    // Include guest session token (must match backend "session_token")
     const guestSessionToken = localStorage.getItem("guestSessionToken");
     if (guestSessionToken) {
-      formData.append("sessionToken", guestSessionToken);
+      formData.append("session_token", guestSessionToken);
+      formData.append("status", "pending"); // guest properties start as pending
     }
 
     const token = localStorage.getItem("token");
@@ -131,7 +131,7 @@ const AddProperty: React.FC = () => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ sessionToken: guestSessionToken }),
+            body: JSON.stringify({ session_token: guestSessionToken }),
           });
 
           if (assignRes.ok) {
@@ -157,7 +157,9 @@ const AddProperty: React.FC = () => {
 
   const handleCreateNewCategory = (inputValue: string) => {
     if (!inputValue.trim()) return;
-    const exists = categories.some((cat) => cat.value.toLowerCase() === inputValue.toLowerCase());
+    const exists = categories.some(
+      (cat) => cat.value.toLowerCase() === inputValue.toLowerCase()
+    );
     if (!exists) {
       const newCategory = { label: inputValue, value: inputValue };
       setCategories([...categories, newCategory]);
@@ -185,10 +187,22 @@ const AddProperty: React.FC = () => {
     <div className="container mx-auto px-4 py-8 bg-gray-100">
       <ToastContainer />
       <h1 className="text-3xl font-bold mb-8">Add Property</h1>
-      <form onSubmit={handleSubmit} className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6"
+      >
         <div className="lg:col-span-2 flex flex-col space-y-3">
-          <FormInput id="title" label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter property title" required />
-          <label className="block text-lg font-medium text-gray-700">Description</label>
+          <FormInput
+            id="title"
+            label="Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter property title"
+            required
+          />
+          <label className="block text-lg font-medium text-gray-700">
+            Description
+          </label>
           <div className="bg-white rounded-lg shadow-md">
             <QuillEditor onChange={setDescription} />
           </div>
@@ -198,23 +212,38 @@ const AddProperty: React.FC = () => {
             longitude={longitude}
             setLatitude={setLatitude}
             setLongitude={setLongitude}
-            handleLocationSelect={(lat, lon) => { setLatitude(lat); setLongitude(lon); }}
+            handleLocationSelect={(lat, lon) => {
+              setLatitude(lat);
+              setLongitude(lon);
+            }}
             handleSearchLocationChange={setSearchLocation}
           />
         </div>
 
         <div className="flex flex-col space-y-3">
           <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Property Type</label>
-            <select className="p-2 rounded border w-full" value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
+            <label className="block text-lg font-medium mb-2 text-gray-700">
+              Property Type
+            </label>
+            <select
+              className="p-2 rounded border w-full"
+              value={propertyType}
+              onChange={(e) => setPropertyType(e.target.value)}
+            >
               <option value="Land">Land</option>
               <option value="House">House</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Transaction Type</label>
-            <select className="p-2 rounded border w-full" value={transactionType} onChange={(e) => setTransactionType(e.target.value)}>
+            <label className="block text-lg font-medium mb-2 text-gray-700">
+              Transaction Type
+            </label>
+            <select
+              className="p-2 rounded border w-full"
+              value={transactionType}
+              onChange={(e) => setTransactionType(e.target.value)}
+            >
               <option value="For Sale">For Sale</option>
               <option value="For Lease">For Lease</option>
             </select>
@@ -222,12 +251,35 @@ const AddProperty: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2">
             <div className="flex flex-col">
-              <label htmlFor="propertyArea" className="block text-sm font-medium text-gray-700 mb-1">Area *</label>
-              <input id="propertyArea" type="number" value={propertyArea} onChange={(e) => setPropertyArea(e.target.value)} placeholder="Enter area" required className="p-2 rounded border w-full h-10" />
+              <label
+                htmlFor="propertyArea"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Area *
+              </label>
+              <input
+                id="propertyArea"
+                type="number"
+                value={propertyArea}
+                onChange={(e) => setPropertyArea(e.target.value)}
+                placeholder="Enter area"
+                required
+                className="p-2 rounded border w-full h-10"
+              />
             </div>
             <div className="flex flex-col">
-              <label htmlFor="areaUnit" className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-              <select id="areaUnit" value={areaUnit} onChange={(e) => setAreaUnit(e.target.value)} className="p-2 rounded border w-full h-10">
+              <label
+                htmlFor="areaUnit"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Unit
+              </label>
+              <select
+                id="areaUnit"
+                value={areaUnit}
+                onChange={(e) => setAreaUnit(e.target.value)}
+                className="p-2 rounded border w-full h-10"
+              >
                 <option value="Ropani">Ropani</option>
                 <option value="Anna">Anna</option>
                 <option value="Bigha">Bigha</option>
@@ -238,10 +290,20 @@ const AddProperty: React.FC = () => {
             </div>
           </div>
 
-          <FormInput id="price" label="Price" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Enter price" required type="number" />
+          <FormInput
+            id="price"
+            label="Price"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="Enter price"
+            required
+            type="number"
+          />
           <YouTubeLinkInput youtubeLink={videoLink} setYoutubeLink={setVideoLink} />
           <div>
-            <label className="block text-lg font-medium mb-2 text-gray-700">Category</label>
+            <label className="block text-lg font-medium mb-2 text-gray-700">
+              Category
+            </label>
             <Select
               value={category}
               onChange={handleCategoryChange}
@@ -256,10 +318,21 @@ const AddProperty: React.FC = () => {
             />
           </div>
           <div>
-            <ImageUploader images={images} setImages={setImages} imagePreviews={imagePreviews} setImagePreviews={setImagePreviews} />
+            <ImageUploader
+              images={images}
+              setImages={setImages}
+              imagePreviews={imagePreviews}
+              setImagePreviews={setImagePreviews}
+            />
           </div>
 
-          <button type="submit" className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${loading ? "opacity-50 cursor-not-allowed" : ""}`} disabled={loading}>
+          <button
+            type="submit"
+            className={`mt-4 px-4 py-2 bg-blue-500 text-white font-bold rounded-lg shadow-md ${
+              loading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+            disabled={loading}
+          >
             {loading ? "Adding..." : "Add Property"}
           </button>
         </div>
