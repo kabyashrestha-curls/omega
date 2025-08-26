@@ -182,70 +182,31 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
     }
 
     return (
-        <nav className={`breadcrumbs relative bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-200 shadow-sm overflow-x-auto ${className}`} aria-label="Breadcrumb">
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-50/20 via-transparent to-indigo-50/20 pointer-events-none"></div>
-
-            {/* Container with full responsive design */}
-            <div className="relative z-10 max-w-full">
-                <div className="px-2 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
-                    <div className="max-w-screen-2xl mx-auto">
-                        <ol className="flex items-center min-w-0 space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4 xl:space-x-5">
-                            {breadcrumbs.map((crumb, index) => {
-                                const isLast = index === breadcrumbs.length - 1;
-                                const isFirst = index === 0;
-
-                                return (
-                                    <li key={crumb.href} className={`flex items-center ${isLast ? 'min-w-0 flex-1' : 'flex-shrink-0'}`}>
-                                        {isFirst && crumb.label === 'Home' ? (
-                                            <Link
-                                                href={crumb.href}
-                                                className="group flex items-center text-blue-600 hover:text-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-lg p-1"
-                                                title="Go to Home"
-                                            >
-                                                <div className="bg-blue-100 group-hover:bg-blue-200 p-1.5 sm:p-2 md:p-2.5 rounded-full transition-all duration-300 shadow-sm group-hover:shadow-md">
-                                                    <FaHome className="h-3 w-3 sm:h-4 sm:w-4 md:h-4 md:w-4 lg:h-5 lg:w-5 xl:h-5 xl:w-5 text-blue-600" />
-                                                </div>
-                                                <span className="ml-1 sm:ml-2 md:ml-2 lg:ml-3 font-medium text-xs sm:text-sm md:text-base lg:text-base xl:text-lg 2xl:text-xl hidden sm:inline group-hover:text-blue-700 transition-colors duration-300">
-                                                    {crumb.label}
-                                                </span>
-                                            </Link>
-                                        ) : isLast ? (
-                                            <div className="flex items-center bg-gradient-to-r from-slate-100 to-slate-50 px-2 sm:px-3 md:px-4 lg:px-5 py-1 sm:py-1.5 md:py-2 lg:py-2.5 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 min-w-0 max-w-full">
-                                                <div className="flex items-center space-x-1.5 sm:space-x-2 md:space-x-3 min-w-0 w-full">
-                                                    <div className="h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-3 md:w-3 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex-shrink-0"></div>
-                                                    <span className="text-slate-800 font-semibold text-xs sm:text-sm md:text-base lg:text-base xl:text-lg 2xl:text-xl truncate min-w-0 flex-1">
-                                                        {crumb.label}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <Link
-                                                href={crumb.href}
-                                                className="group px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 font-medium text-xs sm:text-sm md:text-base lg:text-base xl:text-lg 2xl:text-xl"
-                                                title={`Go to ${crumb.label}`}
-                                            >
-                                                <span className="group-hover:underline decoration-2 underline-offset-2 truncate">
-                                                    {crumb.label}
-                                                </span>
-                                            </Link>
-                                        )}
-
-                                        {!isLast && (
-                                            <div className="mx-1 sm:mx-2 md:mx-3 flex-shrink-0">
-                                                <FaChevronRight className="h-2.5 w-2.5 sm:h-3 sm:w-3 md:h-3.5 md:w-3.5 lg:h-4 lg:w-4 xl:h-4 xl:w-4 text-slate-400 transition-colors duration-300" />
-                                            </div>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ol>
-                    </div>
-                </div>
+        <nav className={`overflow-x-auto bg-slate-50 border-b border-slate-200 ${className}`} aria-label="Breadcrumb">
+            <div className="max-w-screen-xl mx-auto px-3 py-2 flex items-center space-x-1 sm:space-x-2">
+                {breadcrumbs.map((crumb, idx) => {
+                    const isLast = idx === breadcrumbs.length - 1;
+                    return (
+                        <div key={crumb.href} className="flex items-center min-w-0">
+                            {idx === 0 ? (
+                                <Link href={crumb.href} className="flex items-center text-slate-600 hover:text-slate-800">
+                                    <FaHome className="w-4 h-4 mr-1" />
+                                    <span className="text-xs sm:text-sm truncate">{crumb.label}</span>
+                                </Link>
+                            ) : isLast ? (
+                                <span className="flex items-center text-slate-700 text-xs sm:text-sm font-semibold truncate">
+                                    {crumb.label}
+                                </span>
+                            ) : (
+                                <Link href={crumb.href} className="text-slate-600 hover:text-slate-800 text-xs sm:text-sm truncate">
+                                    {crumb.label}
+                                </Link>
+                            )}
+                            {!isLast && <FaChevronRight className="w-3 h-3 text-slate-400 mx-1" />}
+                        </div>
+                    );
+                })}
             </div>
-
-            {/* Bottom accent line */}
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500/20 via-indigo-500/40 to-blue-500/20"></div>
         </nav>
     );
 };
