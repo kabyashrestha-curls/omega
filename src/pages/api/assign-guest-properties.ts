@@ -34,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     // Find all draft properties saved with the guestSessionToken
     const guestPropertiesResult = await pool.query(
-      'SELECT id FROM properties WHERE guest_session_token = $1 AND status = $2',
+      'SELECT id FROM properties WHERE session_token = $1 AND status = $2',
       [sessionToken, 'draft']
     );
 
@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Update each guest property to assign to logged-in user
     const updatePromises = guestProperties.map((prop) =>
       pool.query(
-        'UPDATE properties SET user_id = $1, guest_session_token = NULL, status = $2 WHERE id = $3',
+        'UPDATE properties SET user_id = $1, session_token = NULL, status = $2 WHERE id = $3',
         [userId, 'active', prop.id]
       )
     );
