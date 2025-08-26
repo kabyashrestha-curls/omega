@@ -7,9 +7,13 @@ interface LoginResponse {
   token: string;
   email?: string;
   phone?: string;
+  assignedProperties?: number;
 }
 
-export default async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse<LoginResponse | { error: string }>
+) {
   try {
     const { email, password, idToken, sessionToken } = req.body;
 
@@ -19,18 +23,19 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     // Google login flow
     // -------------------
     if (idToken) {
-      // Verify Google ID token (you can use google-auth-library or call your /api/login/google)
-      // For simplicity, assuming you already validated it and have email in payload
-      const googlePayload = jwt.decode(idToken) as any; // decode to get email
-      if (!googlePayload?.email) return res.status(400).json({ error: 'Invalid Google token' });
+      const googlePayload = jwt.decode(idToken) as any;
+      if (!googlePayload?.email) {
+        return res.status(400).json({ error: 'Invalid Google token' });
+      }
 
       const result = await query('SELECT * FROM users WHERE email = $1', [googlePayload.email]);
       user = result.rows[0];
 
-      // If user doesn't exist, optionally create one
+      // Auto-register user if not found
       if (!user) {
         const insertRes = await query(
-          `INSERT INTO users (email, verified, created_at, updated_at) VALUES ($1, true, NOW(), NOW()) RETURNING *`,
+          `INSERT INTO users (email, verified, created_at, updated_at)
+           VALUES ($1, true, NOW(), NOW()) RETURNING *`,
           [googlePayload.email]
         );
         user = insertRes.rows[0];
@@ -62,19 +67,28 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     // -------------------
     // Assign guest properties to logged-in user
     // -------------------
-    if (sessionToken) {
-      await query(
+    let assignedProperties: number = 0;
+    if (sessionToken && user?.id) {
+      const updateRes = await query(
         `UPDATE properties 
          SET user_id = $1, session_token = NULL
          WHERE session_token = $2`,
         [user.id, sessionToken]
       );
+    
+      // Coerce rowCount to number to satisfy TS
+      assignedProperties = updateRes.rowCount || 0;
+    
+      console.log(`Reassigned ${assignedProperties} properties to user ${user.id}`);
     }
+    
 
-    // Return response
-    res.status(200).json({ token, email: user.email });
+    // -------------------
+    // Send response
+    // -------------------
+    res.status(200).json({ token, email: user.email, assignedProperties });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Login failed' });
   }
-};
+}

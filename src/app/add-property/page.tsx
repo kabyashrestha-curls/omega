@@ -134,6 +134,7 @@ const AddProperty: React.FC = () => {
       if (!guestSessionToken) {
         guestSessionToken = crypto.randomUUID();
         localStorage.setItem('guestSessionToken', guestSessionToken);
+        console.log(guestSessionToken)
       }
     }
   
