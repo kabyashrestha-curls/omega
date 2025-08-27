@@ -22,7 +22,7 @@ export default function LatestProfessionals() {
         const sorted = res.data
           .filter((user: User) => user.profession) // only those with profession
           .sort((a: User, b: User) => b.id - a.id) // newest first
-          .slice(0, 5); // limit to 5
+          .slice(0, 6); // limit to 6 for grid
         setLatestUsers(sorted);
       } catch (err) {
         console.error('Error loading professionals:', err);
@@ -35,29 +35,40 @@ export default function LatestProfessionals() {
   }, []);
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 space-y-4">
-      <h3 className="text-lg font-bold text-gray-800 border-b pb-2">Latest Professionals</h3>
-
+    <div className="p-6 mt-6">
+        <h2 className="text-xl font-bold text-slate-800 mb-8 text-center">
+          Latest Professionals
+        </h2>
       {loading ? (
         <p className="text-sm text-gray-500">Loading...</p>
       ) : latestUsers.length === 0 ? (
         <p className="text-sm text-gray-500">No professionals found.</p>
       ) : (
-        latestUsers.map(user => (
-          <Link key={user.id} href={`/profiles/${user.id}`} className="flex items-center gap-3 hover:bg-gray-50 p-2 rounded transition">
-            <img
-              src={user.profile_image_url || '/uploads/user_nopic.jpg'}
-              alt={user.name}
-              className="w-12 h-12 rounded-full object-cover border"
-            />
-            <div>
-              <p className="text-sm font-medium text-gray-800">{user.name}</p>
+        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+          {latestUsers.map((user) => (
+            <Link
+              key={user.id}
+              href={`/profiles/${user.id}`}
+              className="group relative rounded-2xl p-6 flex flex-col items-center 
+                         backdrop-blur-lg bg-white/30 border border-white/40 shadow-xl 
+                         hover:scale-105 transition-transform duration-300"
+            >
+              <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md mb-4">
+                <img
+                  src={user.profile_image_url || '/uploads/user_nopic.jpg'}
+                  alt={user.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <p className="text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition">
+                {user.name}
+              </p>
               {user.profession && (
-                <p className="text-xs text-gray-600">{user.profession}</p>
+                <p className="text-sm text-gray-700">{user.profession}</p>
               )}
-            </div>
-          </Link>
-        ))
+            </Link>
+          ))}
+        </div>
       )}
     </div>
   );

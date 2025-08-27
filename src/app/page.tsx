@@ -7,6 +7,9 @@ import RealEstateHero from "@/components/RealEstateHeroMonsoon";
 import Link from "next/link";
 import { FaPlus, FaUser, FaEye } from "react-icons/fa";
 import PropertyReviewCTA from '@/components/PropertyReviewCTA';
+import FeaturedPropertiesCompact from '@/components/FeaturedPropertiesCompact';
+import LatestProfessionals from '@/components/LatestProfessionals';
+import LatestProperties from '@/components/LatestProperties';
 
 
 export default function Home() {
@@ -62,9 +65,14 @@ export default function Home() {
                   </div>
                 </Link>
               </div>
-
+              
             </div>
           </section>
+          <LatestProperties></LatestProperties>
+          <LatestProfessionals></LatestProfessionals>
+         
+          <PropertyReviewCTA />
+          
         </Suspense>
       </AuthProvider>
     </>
