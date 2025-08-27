@@ -32,14 +32,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!sessionToken) return res.status(400).json({ message: 'Session token is required' });
 
   try {
-   // Select both draft and pending guest properties
-const guestPropertiesResult = await pool.query(
-  'SELECT id FROM properties WHERE guest_session_token = $1 AND status IN ($2, $3)',
-  [sessionToken, 'draft', 'pending']
-);
+    console.log('Assigning guest properties for sessionToken:', sessionToken);
 
+    // Select both draft and pending guest properties
+    const guestPropertiesResult = await pool.query(
+      'SELECT id FROM properties WHERE session_token = $1 AND status = ANY($2::text[])',
+      [sessionToken, ['draft', 'pending']]
+    );
 
     const guestProperties = guestPropertiesResult.rows;
+    console.log('Guest properties found:', guestProperties);
 
     if (guestProperties.length === 0) {
       return res.status(200).json({ message: 'No guest properties found', count: 0 });
@@ -54,6 +56,8 @@ const guestPropertiesResult = await pool.query(
     );
 
     await Promise.all(updatePromises);
+
+    console.log(`Assigned ${guestProperties.length} guest properties to user ${userId}`);
 
     res.status(200).json({ message: 'Guest properties assigned', count: guestProperties.length });
   } catch (err) {
