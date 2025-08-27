@@ -121,7 +121,7 @@ const AddProperty: React.FC = () => {
     const token = localStorage.getItem("token");
   
     try {
-      const res = await fetch("/api/add-properties/add-property", {
+      const res = await fetch("/api/add-property", {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
