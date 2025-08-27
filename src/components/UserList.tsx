@@ -13,6 +13,7 @@ interface User {
   profession?: string;
   bio?: string;
   profile_image_url?: string;
+  slug: string; // ✅ added slug
 }
 
 export default function UserList() {
@@ -113,7 +114,7 @@ export default function UserList() {
       {/* User Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredUsers.map((user) => (
-          <Link key={user.id} href={`/profiles/${user.id}`}>
+          <Link key={user.id} href={`/profiles/${user.slug}`}>
             <div className="bg-white rounded shadow p-4 hover:shadow-lg transition cursor-pointer">
               <img
                 src={user.profile_image_url || '/uploads/user_nopic.jpg'}
