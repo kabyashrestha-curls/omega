@@ -74,6 +74,16 @@ const AddProperty: React.FC = () => {
     fetchCategories();
   }, []);
 
+  useEffect(() => {
+    let token = localStorage.getItem("guestSessionToken");
+    if (!token) {
+      token = crypto.randomUUID();
+      localStorage.setItem("guestSessionToken", token);
+    }
+    console.log("Guest Session Token:", token);
+  }, []);
+  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !price.trim() || !category) {
@@ -104,6 +114,7 @@ const AddProperty: React.FC = () => {
     const guestSessionToken = localStorage.getItem("guestSessionToken");
     if (guestSessionToken) {
       formData.append("session_token", guestSessionToken);
+      
       formData.append("status", "pending");
     }
   
