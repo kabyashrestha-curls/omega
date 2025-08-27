@@ -62,11 +62,9 @@ export default function Home() {
                   </div>
                 </Link>
               </div>
-              
+
             </div>
           </section>
-          <PropertyReviewCTA />
-          
         </Suspense>
       </AuthProvider>
     </>
