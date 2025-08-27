@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FaList, FaPlus, FaMap, FaRegNewspaper, FaImage, FaHome } from 'react-icons/fa';
+import { FaHeart, FaPlus, FaMap, FaRegNewspaper, FaImage, FaHome, FaBookmark } from 'react-icons/fa';
 import { CogIcon } from 'lucide-react';
 
 const UserSidebar: React.FC = () => {
@@ -33,18 +33,22 @@ const UserSidebar: React.FC = () => {
           />
           <div>
             <p className="text-lg font-semibold">{user.name}</p>
-           
           </div>
         </div>
       )}
 
-     
-     
-       <NavLink href="/dashboard/manage-properties" icon={<FaHome className="w-5 h-5" />}>Properties</NavLink>
-     
-      
-      <NavLink href="/dashboard/profile" icon={<CogIcon className="w-5 h-5" />}>User</NavLink>
-   
+      <NavLink href="/dashboard/manage-properties" icon={<FaHome className="w-5 h-5" />}>
+        Properties
+      </NavLink>
+
+      {/* New Nav Item for Manage Bookmarks */}
+      <NavLink href="/dashboard/manage-bookmarks" icon={<FaHeart className="w-5 h-5" />}>
+        Bookmarks
+      </NavLink>
+
+      <NavLink href="/dashboard/profile" icon={<CogIcon className="w-5 h-5" />}>
+        User
+      </NavLink>
     </nav>
   );
 };
