@@ -69,6 +69,7 @@ const HeroSection = () => {
             onTranscript={setSearch}
             placeholder="Search properties..."
             className="w-full"
+            disableAutoNavigate={true}
           />
         </div>
 

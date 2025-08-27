@@ -10,6 +10,7 @@ interface VoiceSearchProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  disableAutoNavigate?: boolean; // New prop to disable auto-navigation
 }
 
 // Global speech recognition manager to prevent multiple instances
@@ -108,6 +109,7 @@ class SpeechRecognitionManager {
       if (this.currentCallback && (finalTranscript || interimTranscript)) {
         // Send the combined transcript to the callback
         const fullTranscript = finalTranscript + interimTranscript;
+        console.log('📤 Sending transcript to callback:', fullTranscript);
         this.currentCallback(fullTranscript);
         
         // If we have final results, stop immediately
@@ -155,15 +157,9 @@ class SpeechRecognitionManager {
       console.log('🛑 Speech recognition ended');
       this.isActive = false;
       
-      // Force a final transcript check and trigger search
-      if (this.currentCallback) {
-        setTimeout(() => {
-          if (this.currentCallback) {
-            console.log('🔄 Final callback triggered after recognition ended');
-            this.currentCallback(''); // Trigger final check
-          }
-        }, 200);
-      }
+      // Don't call callback with empty string as it clears the transcript
+      // The transcript should already be set from onresult
+      console.log('🔄 Recognition ended, transcript should be preserved');
     };
 
     this.recognition.onnomatch = () => {
@@ -321,7 +317,8 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
   onTranscript,
   placeholder = "Search properties...",
   className = "",
-  disabled = false
+  disabled = false,
+  disableAutoNavigate = false
 }) => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -367,12 +364,15 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
   }, []);
 
   const navigateToSearch = useCallback((query: string) => {
+    // Don't navigate if auto-navigation is disabled OR if this is text input (not voice mode)
+    if (disableAutoNavigate || !isVoiceMode) return;
+    
     const searchQuery = query.trim();
     if (!searchQuery) return;
 
     const encoded = encodeURIComponent(searchQuery);
     router.push(`/find-properties?search=${encoded}`);
-  }, [router]);
+  }, [router, disableAutoNavigate, isVoiceMode]);
 
   useEffect(() => {
     // Check if browser supports SpeechRecognition
@@ -452,6 +452,7 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
       setError(null);
       isStartingRef.current = true;
       setIsVoiceMode(true);
+      console.log('🎤 Setting isVoiceMode to true');
       if (voiceNavigateTimeoutRef.current) {
         clearTimeout(voiceNavigateTimeoutRef.current);
         voiceNavigateTimeoutRef.current = null;
@@ -460,17 +461,83 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
       // Initialize and start
       if (managerRef.current.initialize((newTranscript: string) => {
         console.log('🎤 Received transcript:', newTranscript);
-        setTranscript(newTranscript);
-        onTranscript(newTranscript);
+        console.log('🎤 Current transcript state:', transcript);
+        console.log('🎤 Is voice mode:', isVoiceMode);
+        console.log('🎤 Transcript length:', newTranscript.length);
+        console.log('🎤 Transcript trimmed:', newTranscript.trim());
         
-        // If we have a transcript and recognition stops, trigger search
+        // Always update the transcript when we receive new data
         if (newTranscript.trim()) {
-          console.log('📝 Setting up auto-search for:', newTranscript.trim());
+          console.log('📝 Setting transcript:', newTranscript);
+          setTranscript(newTranscript);
+          onTranscript(newTranscript);
+          
+          // Auto-navigate immediately when transcript is received in voice mode
+          if (isVoiceMode) {
+            console.log('🚀 Auto-navigating immediately with transcript:', newTranscript);
+            console.log('🚀 Router object:', router);
+            
+            // Smart routing based on keywords
+            const query = newTranscript.trim().toLowerCase();
+            let targetUrl = '';
+            
+            // Professional categories
+            const professionalKeywords = [
+              'engineer', 'electrician', 'plumber', 'painter', 'carpenter', 
+              'mason', 'welder', 'loader', 'driver', 'agent', 'amin', 'others'
+            ];
+            
+            // Property keywords
+            const propertyKeywords = [
+              'house', 'apartment', 'land', 'property', 'real estate', 'buy', 'sell',
+              'rent', 'lease', 'home', 'building', 'construction', 'development'
+            ];
+            
+            // Check if it's a professional search
+            const isProfessional = professionalKeywords.some(keyword => 
+              query.includes(keyword)
+            );
+            
+            // Check if it's a property search
+            const isProperty = propertyKeywords.some(keyword => 
+              query.includes(keyword)
+            );
+            
+            if (isProfessional) {
+              // Route to professionals page with the specific profession
+              const profession = professionalKeywords.find(keyword => 
+                query.includes(keyword)
+              );
+              targetUrl = `/profiles?profession=${encodeURIComponent(profession || '')}`;
+              console.log('👷 Routing to professionals page:', targetUrl);
+            } else if (isProperty) {
+              // Route to properties page with title search
+              targetUrl = `/find-properties?search=${encodeURIComponent(query)}`;
+              console.log('🏠 Routing to properties page with title search:', targetUrl);
+            } else {
+              // Default to properties search with title search
+              targetUrl = `/find-properties?search=${encodeURIComponent(query)}`;
+              console.log('🔍 Default routing to properties page with title search:', targetUrl);
+            }
+            
+            // Navigate to the determined URL
+            try {
+              router.push(targetUrl);
+            } catch (error) {
+              console.error('🚀 Navigation error:', error);
+              // Fallback to window.location if router fails
+              window.location.href = targetUrl;
+            }
+          } else {
+            console.log('⚠️ Not in voice mode, skipping auto-navigation');
+          }
           
           // If this is a final transcript (no interim results), prepare for search
           if (newTranscript === transcript) {
             console.log('✅ Final transcript confirmed, preparing for search');
           }
+        } else {
+          console.log('⚠️ Empty transcript received, not updating state');
         }
       })) {
         // Small delay to ensure cleanup is complete
@@ -554,7 +621,7 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
       setError('Failed to start voice recognition. Please check microphone permissions.');
       isStartingRef.current = false;
     }
-  }, [isSupported, disabled, onTranscript, triggerAutoSearch, transcript]);
+  }, [isSupported, disabled, onTranscript, triggerAutoSearch, transcript, isVoiceMode, router]);
 
   const stopListening = useCallback(() => {
     if (managerRef.current) {
@@ -655,21 +722,63 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
         if (wasListeningRef.current && !isActuallyListening) {
           const q = transcript.trim();
           if (q && isVoiceMode) {
-            // Schedule navigation 3s after voice finishes
-            if (voiceNavigateTimeoutRef.current) {
-              clearTimeout(voiceNavigateTimeoutRef.current);
-            }
-            voiceNavigateTimeoutRef.current = setTimeout(() => {
-              // Only navigate if transcript still present
-              const current = (transcript || '').trim();
-              if (current) {
-                console.log('➡️ Voice finished; navigating after 3s with query:', current);
-                navigateToSearch(current);
+            console.log('🔄 Voice recognition stopped, ensuring navigation with transcript:', q);
+            // Fallback navigation if immediate navigation didn't work
+            setTimeout(() => {
+              // Smart routing for fallback navigation
+              const query = q.toLowerCase();
+              let targetUrl = '';
+              
+              // Professional categories
+              const professionalKeywords = [
+                'engineer', 'electrician', 'plumber', 'painter', 'carpenter', 
+                'mason', 'welder', 'loader', 'driver', 'agent', 'amin', 'others'
+              ];
+              
+              // Property keywords
+              const propertyKeywords = [
+                'house', 'apartment', 'land', 'property', 'real estate', 'buy', 'sell',
+                'rent', 'lease', 'home', 'building', 'construction', 'development'
+              ];
+              
+              // Check if it's a professional search
+              const isProfessional = professionalKeywords.some(keyword => 
+                query.includes(keyword)
+              );
+              
+              // Check if it's a property search
+              const isProperty = propertyKeywords.some(keyword => 
+                query.includes(keyword)
+              );
+              
+              if (isProfessional) {
+                // Route to professionals page with the specific profession
+                const profession = professionalKeywords.find(keyword => 
+                  query.includes(keyword)
+                );
+                targetUrl = `/profiles?profession=${encodeURIComponent(profession || '')}`;
+                console.log('🔄 Fallback: Routing to professionals page:', targetUrl);
+              } else if (isProperty) {
+                // Route to properties page with title search
+                targetUrl = `/find-properties?search=${encodeURIComponent(query)}`;
+                console.log('🔄 Fallback: Routing to properties page with title search:', targetUrl);
+              } else {
+                // Default to properties search with title search
+                targetUrl = `/find-properties?search=${encodeURIComponent(query)}`;
+                console.log('🔄 Fallback: Default routing to properties page with title search:', targetUrl);
               }
-            }, 3000);
+              
+              try {
+                router.push(targetUrl);
+              } catch (error) {
+                console.error('🔄 Fallback navigation error:', error);
+                window.location.href = targetUrl;
+              }
+            }, 1000); // 1 second delay as fallback
           }
         }
         
+        // Update listening state
         if (isListening !== isActuallyListening) {
           setIsListening(isActuallyListening);
         }
@@ -680,20 +789,9 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
       const interval = setInterval(checkListening, 100);
       return () => clearInterval(interval);
     }
-  }, [isListening, transcript, navigateToSearch, isVoiceMode]);
+  }, [isListening, transcript, isVoiceMode, router]);
 
-  // For text mode: do NOT auto navigate; navigation via search icon or Enter key only
-  useEffect(() => {
-    if (!isListening && transcript.trim() && transcript.trim() !== lastTranscriptRef.current) {
-      console.log('🔍 Auto-searching with transcript:', transcript.trim());
-      lastTranscriptRef.current = transcript.trim();
-      
-      // Small delay to ensure everything is processed
-      setTimeout(() => {
-        navigateToSearch(transcript.trim());
-      }, 300);
-    }
-  }, [transcript, isListening, navigateToSearch]);
+  // Remove the conflicting auto-navigation effect that was interfering with voice search
 
   if (!isSupported) {
     return (
@@ -724,6 +822,17 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
             onTranscript(e.target.value);
             // In text mode, do not auto-navigate
           }}
+          onKeyDown={(e) => {
+            // Allow manual navigation on Enter key for text input
+            if (e.key === 'Enter' && transcript.trim()) {
+              e.preventDefault();
+              const query = transcript.trim();
+              if (query) {
+                const encoded = encodeURIComponent(query);
+                router.push(`/find-properties?search=${encoded}`);
+              }
+            }
+          }}
           placeholder={isListening ? "Listening... Speak now" : placeholder}
           className="w-full p-3 border rounded-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-lime-600"
           disabled={disabled}
@@ -734,17 +843,17 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
           <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
             <div className="flex items-center space-x-1 text-xs text-blue-600">
               <div className="w-2 h-2 bg-blue-600 rounded-full animate-pulse"></div>
-              <span>Navigating 3s after speech ends...</span>
+              <span>Navigating shortly...</span>
             </div>
           </div>
         )}
         
         {/* Pending voice navigation indicator */}
-        {!isListening && isVoiceMode && transcript && voiceNavigateTimeoutRef.current && (
+        {!isListening && isVoiceMode && transcript && (
           <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
             <div className="flex items-center space-x-1 text-xs text-green-600">
               <div className="w-2 h-2 bg-green-600 rounded-full animate-pulse"></div>
-              <span>Navigating shortly...</span>
+               <span>Navigating now...</span>
             </div>
           </div>
         )}
@@ -798,10 +907,15 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({
             if (managerRef.current?.isListening()) {
               managerRef.current.stop();
               setIsListening(false);
-              setTimeout(() => navigateToSearch(q), 150);
+              setTimeout(() => {
+                const encoded = encodeURIComponent(q);
+                router.push(`/find-properties?search=${encoded}`);
+              }, 150);
               return;
             }
-            navigateToSearch(q);
+            // For text input or stopped voice, navigate immediately
+            const encoded = encodeURIComponent(q);
+            router.push(`/find-properties?search=${encoded}`);
           }}
           disabled={!transcript.trim()}
           className={`p-3 rounded-lg text-white transition-colors ${
