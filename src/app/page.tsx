@@ -106,7 +106,7 @@ export default function Home() {
                 <div>
                   <h4 className="text-white font-semibold mb-3 text-lg">Omega Real Homes</h4>
                   <p className="mb-3">Buy or Sell Properties for Free.<br />Connect with Trusted Real Estate Professionals.</p>
-                  <p className="mb-3 text-white">© 2006 - {new Date().getFullYear()} Omega Real Homes. All rights reserved.</p>
+                  <p className="mb-3 text-white" style={{color: '#fff'}}>© 2006 - {new Date().getFullYear()} Omega Real Homes. All rights reserved.</p>
                 </div>
                 <div>
                   <h4 className="text-white font-semibold mb-3 text-lg">Quick Links</h4>
