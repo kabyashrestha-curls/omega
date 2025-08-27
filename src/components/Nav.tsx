@@ -106,7 +106,7 @@ const Nav = () => {
 
 
   return (
-    <nav className="bg-white border-b border-gray-200 p-4">
+    <nav className="bg-white border-b border-gray-200 px-4">
       <div className="max-w-full mx-auto flex justify-between items-center">
         {/* Logo on the left */}
         <div className="flex items-center">
@@ -114,7 +114,7 @@ const Nav = () => {
             <img
               src="/uploads/logo.png"
               alt="Logo"
-              className="w-12 h-12 object-contain"
+              className="w-24 h-24 object-contain"
             />
           </Link>
         </div>
