@@ -119,18 +119,20 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         const ext = path.extname(file.originalname) || '.jpg';
         const filename = `${uuidv4()}${ext}`;
         const filepath = path.join(imagesDir, filename);
-        fs.writeFileSync(filepath, new Uint8Array(file.buffer)); // <-- here
+        fs.writeFileSync(filepath, new Uint8Array(file.buffer));
         imageUrls.push(`https://images.ktmguide.com.np/properties/${filename}`);
       }
-      
     }
 
     const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit || 'Sq. Meter');
 
+    // ✅ Set status to "active" by default
+    const status = 'active';
+
     const result = await query(
       `INSERT INTO properties 
-      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, created_at, updated_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,NOW(),NOW()) RETURNING *`,
+      (title, description, property_type, transaction_type, location, price, video_link, category, images, user_id, slug, latitude, longitude, area, status, created_at, updated_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,NOW(),NOW()) RETURNING *`,
       [
         title,
         description,
@@ -146,44 +148,48 @@ export default async function handler(req: NextApiRequestWithFiles, res: NextApi
         parseFloat(latitude),
         parseFloat(longitude),
         areaInSqM,
+        status,
       ]
     );
+
     const newProperty = result.rows[0];
 
-    // ✅ Notify admin about new property
-   await notifyAdmin(
-    '🏡 New Property Added',
+    // Notify admin
+    await notifyAdmin(
+      '🏡 New Property Added',
       `
-    Hello Admin,
+Hello Admin,
 
-    A new property has just been added to the system. Here are the details:
+A new property has just been added to the system. Here are the details:
 
-    ----------------------------------------
-    Property ID: ${newProperty.id}
-    Title: ${title}
-    Description: ${description || 'N/A'}
-    Category: ${category}
-    Transaction Type: ${transactionType || 'N/A'}
-    Price: ${price}
-    Location: ${address}
-    Area: ${propertyArea} ${areaUnit || 'Sq. Meter'}
-    Added By User ID: ${userId}
-    Created At: ${new Date().toLocaleString()}
-    ----------------------------------------
+----------------------------------------
+Property ID: ${newProperty.id}
+Title: ${title}
+Description: ${description || 'N/A'}
+Category: ${category}
+Transaction Type: ${transactionType || 'N/A'}
+Price: ${price}
+Location: ${address}
+Area: ${propertyArea} ${areaUnit || 'Sq. Meter'}
+Added By User ID: ${userId}
+Created At: ${new Date().toLocaleString()}
+----------------------------------------
 
-    You can view the property here: https://omegarealhomes.com/properties/${newProperty.slug}
+View property: https://omegarealhomes.com/properties/${newProperty.slug}
 
-    Best regards,
-    Your Property Management System
+Best regards,
+Your Property Management System
       `
     );
-      /// ✅ Push notification to all users
+
+    // Notify users
     await notifyUsers(
-    "New Property Listed 🏠",
-    `${title} in ${address} is now available for ${price}.`,
-    `https://omegarealhomes.com/properties/${newProperty.slug}`,
-    imageUrls[0] // first property image
+      "New Property Listed 🏠",
+      `${title} in ${address} is now available for ${price}.`,
+      `https://omegarealhomes.com/properties/${newProperty.slug}`,
+      imageUrls[0]
     );
+
     res.status(201).json({ success: true, property: newProperty });
   } catch (error) {
     console.error('Error adding property:', error);

@@ -19,13 +19,7 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/gif",
-      "image/heic",
-      "image/heif",
-    ];
+    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/heic", "image/heif"];
     if (allowedTypes.includes(file.mimetype)) cb(null, true);
     else cb(new Error("Invalid file type") as any, false);
   },
@@ -69,24 +63,16 @@ async function generateUniqueSlug(title: string) {
   let count = 1;
 
   while (true) {
-    const existingSlug = await query(
-      `SELECT slug FROM properties WHERE slug = $1`,
-      [uniqueSlug]
-    );
+    const existingSlug = await query(`SELECT slug FROM properties WHERE slug = $1`, [uniqueSlug]);
     if (existingSlug.rowCount === 0) return uniqueSlug;
     uniqueSlug = `${baseSlug}-${count}`;
     count++;
   }
 }
 
-export default async function handler(
-  req: NextApiRequestWithFiles,
-  res: NextApiResponse
-) {
+export default async function handler(req: NextApiRequestWithFiles, res: NextApiResponse) {
   if (req.method !== "POST") {
-    return res
-      .status(405)
-      .json({ error: `Method '${req.method}' Not Allowed` });
+    return res.status(405).json({ error: `Method '${req.method}' Not Allowed` });
   }
 
   try {
@@ -105,8 +91,7 @@ export default async function handler(
       longitude,
       propertyArea,
       areaUnit,
-      status: incomingStatus,
-      session_token, // 👈 allow guest submissions
+      session_token,
     } = req.body;
 
     if (!title || !address || !price || !category || !latitude || !longitude) {
@@ -114,34 +99,23 @@ export default async function handler(
     }
 
     let userId: number | null = null;
-    let status = "draft"; // default for guests
+    let status = "active"; // ✅ all properties default to active
     let sessionToken: string | null = null;
 
     // 🔑 Handle JWT auth (logged-in users)
     const token = req.headers.authorization?.split(" ")[1];
     if (token) {
       try {
-        const decoded = verify(token, process.env.JWT_SECRET!) as {
-          userId: number;
-        };
+        const decoded = verify(token, process.env.JWT_SECRET!) as { userId: number };
         userId = decoded.userId;
-        status = "active"; // logged-in users go active immediately
       } catch {
-        console.warn("Invalid token, fallback to guest mode");
+        console.warn("Invalid token, proceeding as guest");
       }
     }
 
     // 🔑 Handle guest submission
     if (!userId) {
-      if (session_token) {
-        // use provided token
-        sessionToken = session_token;
-        status = incomingStatus === "draft" ? "draft" : "pending";
-      } else {
-        // create new token for brand-new guest
-        sessionToken = uuidv4();
-        status = "draft";
-      }
+      sessionToken = session_token || uuidv4();
     }
 
     const slug = await generateUniqueSlug(title);
@@ -163,10 +137,7 @@ export default async function handler(
       }
     }
 
-    const areaInSqM = convertToSqMeters(
-      Number(propertyArea),
-      areaUnit || "Sq. Meter"
-    );
+    const areaInSqM = convertToSqMeters(Number(propertyArea), areaUnit || "Sq. Meter");
 
     const result = await query(
       `INSERT INTO properties 
@@ -194,34 +165,32 @@ export default async function handler(
 
     const newProperty = result.rows[0];
 
-    // Notify only if property is active
-    if (status === "active") {
-      await notifyAdmin(
-        "🏡 New Property Added",
-        `
-        A new property has just been added.
+    // Notify admin and users
+    await notifyAdmin(
+      "🏡 New Property Added",
+      `
+      A new property has just been added.
 
-        Title: ${title}
-        Category: ${category}
-        Location: ${address}
-        Price: ${price}
-        Property ID: ${newProperty.id}
-        `
-      );
+      Title: ${title}
+      Category: ${category}
+      Location: ${address}
+      Price: ${price}
+      Property ID: ${newProperty.id}
+      `
+    );
 
-      await notifyUsers(
-        "New Property Listed 🏠",
-        `${title} in ${address} is now available for ${price}.`,
-        `https://omegarealhomes.com/properties/${newProperty.slug}`,
-        imageUrls[0]
-      );
-    }
+    await notifyUsers(
+      "New Property Listed 🏠",
+      `${title} in ${address} is now available for ${price}.`,
+      `https://omegarealhomes.com/properties/${newProperty.slug}`,
+      imageUrls[0]
+    );
 
     res.status(201).json({
       success: true,
       property: newProperty,
       status,
-      sessionToken, // 👈 return token to client so guest can keep it
+      sessionToken,
     });
   } catch (error) {
     console.error("Error adding property:", error);

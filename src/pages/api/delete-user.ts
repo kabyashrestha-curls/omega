@@ -16,12 +16,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 
-  const id = parseInt(req.query.id as string);
-  if (isNaN(id)) return res.status(400).json({ error: 'Invalid user ID' });
+  // Correct field from your token
+  const userId = decoded.userId;
+  if (!userId) return res.status(400).json({ error: 'User ID missing in token' });
 
   try {
-    await query('DELETE FROM users WHERE id = $1', [id]);
-    res.status(200).json({ message: 'User deleted' });
+    await query('DELETE FROM users WHERE id = $1', [userId]);
+    res.status(200).json({ message: 'User deleted successfully' });
   } catch (err) {
     console.error('Delete error:', err);
     res.status(500).json({ error: 'Failed to delete user' });
