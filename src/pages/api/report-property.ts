@@ -2,30 +2,30 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import nodemailer from 'nodemailer';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    if (req.method !== 'POST') {
-        return res.status(405).json({ message: 'Method not allowed' });
-    }
+  if (req.method !== 'POST') {
+    return res.status(405).json({ message: 'Method not allowed' });
+  }
 
-    const { propertyId, propertyTitle, name, email, message } = req.body;
+  const { propertyId, propertyTitle, name, email, message } = req.body;
 
-    if (!propertyId || !propertyTitle || !name || !email || !message) {
-        return res.status(400).json({ message: 'All fields are required' });
-    }
+  if (!propertyId || !propertyTitle || !name || !email || !message) {
+    return res.status(400).json({ message: 'All fields are required' });
+  }
 
-    try {
-        // Create transporter using your existing SMTP settings
-        const transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST,
-            port: parseInt(process.env.SMTP_PORT || '465'),
-            secure: process.env.SMTP_SECURE === 'true',
-            auth: {
-                user: process.env.SMTP_USER,
-                pass: process.env.SMTP_PASSWORD,
-            },
-        });
+  try {
+    // Create transporter using your existing SMTP settings
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT || '465'),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    });
 
-        // Email content
-        const htmlContent = `
+    // Email content
+    const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="margin: 0; font-size: 24px;">🚨 Property Report Received</h1>
@@ -66,24 +66,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       </div>
     `;
 
-        // Send email to admin
-        await transporter.sendMail({
-            from: process.env.SMTP_USER,
-            to: 'system@curllabs.com',
-            subject: `🚨 Property Report - ${propertyTitle} (ID: ${propertyId})`,
-            html: htmlContent,
-        });
+    // Send email to admin
+    await transporter.sendMail({
+      from: process.env.SMTP_USER,
+      to: 'admin@curllabs.com',
+      subject: `🚨 Property Report - ${propertyTitle} (ID: ${propertyId})`,
+      html: htmlContent,
+    });
 
-        res.status(200).json({
-            message: 'Report submitted successfully',
-            success: true
-        });
+    res.status(200).json({
+      message: 'Report submitted successfully',
+      success: true
+    });
 
-    } catch (error) {
-        console.error('Error sending report email:', error);
-        res.status(500).json({
-            message: 'Failed to submit report',
-            error: error instanceof Error ? error.message : 'Unknown error'
-        });
-    }
+  } catch (error) {
+    console.error('Error sending report email:', error);
+    res.status(500).json({
+      message: 'Failed to submit report',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 }

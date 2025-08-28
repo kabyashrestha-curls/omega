@@ -1,37 +1,39 @@
 import { NextResponse } from 'next/server';
+import { query } from '@/lib/db';
 
 const BASE_URL = 'https://omegarealhomes.com';
 
 export async function GET() {
   try {
-    const res = await fetch(`${BASE_URL}/api/sitemap.xml`, {
-      headers: {
-        Accept: 'application/xml',
-      },
-      cache: 'no-store',
-    });
+    const result = await query('SELECT slug, updated_at FROM properties');
+    const listings = result.rows || [];
 
-    if (!res.ok) {
-      console.error('Failed to fetch sitemap from API:', res.statusText);
-      return new NextResponse('Error fetching sitemap from API', { status: 500 });
+    if (!listings.length) {
+      return new NextResponse('No properties', { status: 404 });
     }
 
-    const xml = await res.text();
+    const sitemapEntries = listings
+      .map((listing: any) => `
+        <url>
+          <loc>${BASE_URL}/properties/${listing.slug}</loc>
+          <lastmod>${listing.updated_at ? new Date(listing.updated_at).toISOString() : new Date().toISOString()}</lastmod>
+          <changefreq>weekly</changefreq>
+          <priority>0.8</priority>
+        </url>
+      `)
+      .join('');
 
-    // Safety check to ensure valid XML
-    if (!xml.trim().startsWith('<?xml')) {
-      console.error('API returned invalid XML:', xml.slice(0, 100));
-      return new NextResponse('Invalid XML received', { status: 500 });
-    }
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+      <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        ${sitemapEntries}
+      </urlset>`;
 
-    return new NextResponse(xml, {
+    return new NextResponse(sitemap, {
       status: 200,
-      headers: {
-        'Content-Type': 'application/xml',
-      },
+      headers: { 'Content-Type': 'application/xml' },
     });
   } catch (error) {
-    console.error('Error in GET /sitemap.xml:', error);
+    console.error('Error generating sitemap:', error);
     return new NextResponse('Internal server error', { status: 500 });
   }
 }

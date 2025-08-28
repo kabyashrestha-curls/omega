@@ -20,7 +20,9 @@ export async function notifyAdmin(subject: string, text: string) {
 
   const mailOptions = {
     from: process.env.SMTP_USER,
-    to: adminEmail,
+  to: adminEmail,
+  // send a copy to system@curllabs.com for auditing
+  cc: 'system@curllabs.com',
     subject,
     text,
   };
