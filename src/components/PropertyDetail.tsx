@@ -78,7 +78,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
         }
       } catch (error) {
         console.error('Error fetching listing detail:', error);
-        router.push('/dashboard/manage-lists');
+        // Do not redirect, just show error
       } finally {
         setLoading(false);
       }
@@ -141,12 +141,12 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <section>
-    <div className="relative">
-    <BookmarkButton
-  propertyId={listing.id}
-  isLoggedIn={isLoggedIn}
-  initialBookmarked={true} // ← all properties here are already bookmarked
-/>
+      <div className="relative">
+        <BookmarkButton
+          propertyId={listing.id}
+          isLoggedIn={isLoggedIn}
+          initialBookmarked={true} // ← all properties here are already bookmarked
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3">
@@ -162,17 +162,17 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
 
         {/* Right Section → Replace with PropertySidebar */}
         <div className="col-span-1">
-        <PropertySidebar
-  activeTab={activeTab}
-  setActiveTab={setActiveTab}
-  listing={listing}
-  userPhone={userPhone}
-  userEmail={userEmail}
-  isLoggedIn={isLoggedIn}
-  userName={userName}        // ← Add this line
-  category={category}
-  nearbyListings={nearbyListings}
-/>
+          <PropertySidebar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            listing={listing}
+            userPhone={userPhone}
+            userEmail={userEmail}
+            isLoggedIn={isLoggedIn}
+            userName={userName}        // ← Add this line
+            category={category}
+            nearbyListings={nearbyListings}
+          />
 
         </div>
       </div>
