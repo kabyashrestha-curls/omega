@@ -26,7 +26,7 @@ const getMenuItems = (isLoggedIn: boolean): MenuItem[] => [
   { id: 3, title: 'Professionals', url: '/profiles', position: 3, parent_id: null, inactive: false },
   { id: 4, title: 'Contact', url: '/contact', position: 4, parent_id: null, inactive: false },
   { id: 5, title: 'Add Property', url: '/add-property', position: 5, parent_id: null, inactive: false },
-  
+  { id: 6, title: 'Product', url: '/products', position: 6, parent_id: null, inactive: false },
 ];
 
 const Nav = () => {
