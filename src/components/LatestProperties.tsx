@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { FaTag, FaRulerCombined, FaHome, FaExchangeAlt } from "react-icons/fa";
+import Link from "next/link"; // ✅ Import Next.js Link
 
 interface Property {
   id: number;
@@ -57,9 +58,10 @@ export default function LatestProperties() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
             {properties.map((property) => (
-              <div
+              <Link
                 key={property.id}
-                className="relative backdrop-blur-md bg-white/60 border border-slate-200 shadow-lg rounded-2xl overflow-hidden hover:shadow-2xl transition-all"
+                href={`/properties/${property.slug}`} // ✅ Dynamic link
+                className="relative backdrop-blur-md bg-white/60 border border-slate-200 shadow-lg rounded-2xl overflow-hidden hover:shadow-2xl transition-all block"
               >
                 {/* Image */}
                 <img
@@ -105,7 +107,7 @@ export default function LatestProperties() {
                     {property.location}
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
