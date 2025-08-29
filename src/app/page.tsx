@@ -8,7 +8,7 @@ import Link from "next/link";
 import { FaPlus, FaUser, FaEye } from "react-icons/fa";
 import PropertyReviewCTA from '@/components/PropertyReviewCTA';
 import FeaturedPropertiesCompact from '@/components/FeaturedPropertiesCompact';
-import LatestProfessionals from '@/components/LatestProfessionals';
+
 import LatestProperties from '@/components/LatestProperties';
 import PropertyTypeSelector from '@/components/PropertySearch/PropertyTypeSelector';
 
@@ -33,7 +33,7 @@ export default function Home() {
           </section>
 
           <LatestProperties></LatestProperties>
-          <LatestProfessionals></LatestProfessionals>
+        
 
           <PropertyReviewCTA />
 

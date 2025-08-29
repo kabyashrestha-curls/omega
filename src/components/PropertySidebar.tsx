@@ -2,7 +2,7 @@ import PropertyTabs from './PropertyTabs';
 import PropertyDetailsCard from './PropertyDetailsCard';
 import UserProfile from './UserProfile';
 import NearbyProperties from './NearbyProperties';
-import LatestProfessionals from './LatestProfessionals';
+
 
 export interface PropertySidebarProps {
   listing: any;
@@ -43,7 +43,7 @@ const PropertySidebar: React.FC<PropertySidebarProps> = ({
       />
       <PropertyDetailsCard listing={listing} />
       <NearbyProperties listings={nearbyListings} />
-      <LatestProfessionals />
+     
     </div>
   );
 };
