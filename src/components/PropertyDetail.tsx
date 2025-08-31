@@ -12,8 +12,10 @@ import ReportModal from '@/components/ReportModal';
 
 import PropertySidebar from '@/components/PropertySidebar';
 
+
+
 import { FaCity } from 'react-icons/fa';
-import BookmarkButton from './BookMarkButton';
+
 
 interface Property {
   property_type: any;
@@ -141,13 +143,7 @@ const PropertyDetail: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <section>
-      <div className="relative">
-        <BookmarkButton
-          propertyId={listing.id}
-          isLoggedIn={isLoggedIn}
-          initialBookmarked={true} // ← all properties here are already bookmarked
-        />
-      </div>
+  
 
       <div className="grid grid-cols-1 md:grid-cols-3">
         {/* Left Section */}

@@ -2,9 +2,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import ContactForm from '@/components/ContactForm';
 import CallToAction from '@/components/calltoaction';
-import RecentProjects from '@/components/RecentProejcts';
+
 import RecentPosts from '@/components/RecentPosts';
 
 interface Article {

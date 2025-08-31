@@ -2,6 +2,7 @@ import PropertyTabs from './PropertyTabs';
 import PropertyDetailsCard from './PropertyDetailsCard';
 import UserProfile from './UserProfile';
 import NearbyProperties from './NearbyProperties';
+import BookmarkButton from './BookMarkButton';
 
 
 export interface PropertySidebarProps {
@@ -42,6 +43,13 @@ const PropertySidebar: React.FC<PropertySidebarProps> = ({
         category={category}
       />
       <PropertyDetailsCard listing={listing} />
+      {listing && (
+        <BookmarkButton
+          propertyId={listing.id}
+          isLoggedIn={isLoggedIn}
+          initialBookmarked={false} // later you can fetch & pass true/false here
+        />
+      )}
       <NearbyProperties listings={nearbyListings} />
      
     </div>

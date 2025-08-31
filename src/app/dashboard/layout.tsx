@@ -5,10 +5,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import jwt from 'jsonwebtoken';
-import Categories from "@/components/Categories";
-import RecentPosts from "@/components/RecentPosts";
 import UserSidebar from "@/components/UserSidebar";
-import PopularPosts from "@/components/PopularPosts";
+
 import DashboardBreadcrumbs from "@/components/DashboardBreadcrumbs";
 
 

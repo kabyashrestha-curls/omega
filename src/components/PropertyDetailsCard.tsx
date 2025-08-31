@@ -7,13 +7,8 @@ export interface PropertyDetailsCardProps {
 const PropertyDetailsCard: React.FC<PropertyDetailsCardProps> = ({ listing }) => {
   return (
     <div className="bg-white p-4 rounded-lg shadow-md space-y-3 border border-gray-200 text-gray-800">
-      {/* Eye icon and view count */}
-      <div className="flex flex-col items-center mb-2">
-        <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 shadow">
-          <FaEye className="text-blue-500 text-2xl" />
-        </div>
-        <span className="mt-1 text-sm font-medium text-gray-700">{listing.views ?? 0} views</span>
-      </div>
+    
+     
       <div className="flex items-center space-x-2 text-lg font-semibold text-green-600">
         <FaDollarSign />
         <span>Rs. {listing.price}</span>
