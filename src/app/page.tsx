@@ -10,6 +10,8 @@ import PropertyReviewCTA from '@/components/PropertyReviewCTA';
 import FeaturedPropertiesCompact from '@/components/FeaturedPropertiesCompact';
 
 import LatestProperties from '@/components/LatestProperties';
+import IconsBelowHeader from '@/components/IconsBelowHeader';
+import LatestProfessionals from '@/components/LatestProfessionals';
 
 
 export default function Home() {
@@ -18,10 +20,10 @@ export default function Home() {
       <AuthProvider>
         <Suspense fallback={<p>Loading...</p>}>
           <RealEstateHero></RealEstateHero>
-
+<IconsBelowHeader></IconsBelowHeader>
      
   <LatestProperties></LatestProperties>
-        
+        <LatestProfessionals></LatestProfessionals>
 
           <PropertyReviewCTA />
 
