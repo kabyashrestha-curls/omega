@@ -308,6 +308,9 @@ export default function Profile() {
                   <option value="Welder">Welder</option>
                   <option value="Loader">Loader</option>
                   <option value="Driver">Driver</option>
+                  <option value="Others">Solar Technician</option>
+                  <option value="Others">Parquet Installer</option>
+                  <option value="Others">Chimney Installer</option>
                   <option value="Others">Others</option>
                 </select>
               </div>
