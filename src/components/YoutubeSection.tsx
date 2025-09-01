@@ -19,7 +19,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ youtubeLink }) => {
         {/* Lazy loading iframe with a facade */}
         <iframe
           width="100%"
-          height="315"
+          height="420"
           src={`https://www.youtube.com/embed/${videoId}`}
           title="YouTube video player"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

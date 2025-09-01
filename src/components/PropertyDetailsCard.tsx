@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  FaDollarSign,
+  FaMoneyBill,
   FaExchangeAlt,
   FaRulerCombined,
   FaCity,
@@ -54,7 +54,7 @@ const PropertyDetailsCard: React.FC<PropertyDetailsCardProps> = ({ listing }) =>
       {/* Price */}
       {listing.price && (
         <div className="flex items-center space-x-2 text-lg font-semibold text-green-600">
-          <FaDollarSign className="text-green-600" />
+          <FaMoneyBill className="text-green-600" />
           <span>{formatPrice(listing.price)}</span>
         </div>
       )}

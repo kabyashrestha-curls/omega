@@ -7,7 +7,7 @@ port: parseInt(process.env.SMTP_PORT ?? '', 10) || 465, // Your SMTP port
   secure: process.env.SMTP_SECURE === 'true', // True for 465, false for other ports
   auth: {
     user: process.env.SMTP_USER, // Your SMTP username
-    pass: process.env.SMTP_PASSWORD, // Your SMTP password
+    pass: process.env.SMTP_PASSWORD, // Your SMTP pass
   },
 });
 

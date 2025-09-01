@@ -15,7 +15,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const client = await pool.connect();
     const result = await client.query(
-      `SELECT id, name, profession, bio, profile_image_url, cover_image_url, youtube_url, slug
+      `SELECT id, name, profession, bio, profile_image_url, cover_image_url, youtube_url, slug, phone
        FROM users
        WHERE slug = $1
        LIMIT 1`,
@@ -33,5 +33,3 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: 'Failed to fetch user' });
   }
 }
-
-
