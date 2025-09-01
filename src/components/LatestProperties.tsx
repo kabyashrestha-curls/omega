@@ -81,7 +81,7 @@ export default function LatestProperties() {
                   </p>
 
                   <p className="text-xl font-bold text-slate-900 mt-1">
-                    ${Number(property.price).toLocaleString()}
+                    Rs. {Number(property.price).toLocaleString()}
                   </p>
 
                   {/* Icons Row */}

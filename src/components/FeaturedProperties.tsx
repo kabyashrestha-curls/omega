@@ -214,7 +214,7 @@ const FeaturedProperties: React.FC<FeaturedPropertiesProps> = ({
                                 <div className="space-y-3 mb-6">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center text-green-600 font-bold text-lg">
-                                            <FaDollarSign className="mr-2" />
+                                            <span className="mr-2 text-sm">Rs.</span>
                                             {formatPrice(property.price)}
                                         </div>
                                         {property.area && (

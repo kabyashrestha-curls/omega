@@ -163,7 +163,7 @@ const FeaturedPropertiesCompact: React.FC<FeaturedPropertiesCompactProps> = ({
 
                                 <div className="space-y-2 mb-3">
                                     <div className="flex items-center text-green-600 font-bold text-sm">
-                                        <FaDollarSign className="mr-1 h-3 w-3" />
+                                        <span className="mr-1 text-xs">Rs.</span>
                                         {formatPrice(property.price)}
                                     </div>
 

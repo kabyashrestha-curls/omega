@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ROICalculatorButton from "./ROICalculatorButton";
 
 export function Footer() {
   return (
@@ -19,6 +20,7 @@ export function Footer() {
           <Link href="/terms" className="hover:text-lime-400 transition-all duration-300">
             Terms of Use
           </Link>
+          <ROICalculatorButton />
         </div>
 
         {/* Copyright */}

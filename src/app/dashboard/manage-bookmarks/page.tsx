@@ -128,7 +128,7 @@ export default function ManageBookmarks() {
                     })}
                   </p>
                   <p className="text-sm text-gray-300 mt-1">
-                    Price: ${property.price} | Area: {property.area} m²
+                    Price: Rs. {property.price} | Area: {property.area} m²
                   </p>
 
                   <div className="flex items-center justify-end mt-4 space-x-2">

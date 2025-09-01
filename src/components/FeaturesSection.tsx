@@ -15,7 +15,7 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ duration, price, maxE
         <span><strong>Duration:</strong> {duration || 'To be added'}</span>
       </div>
       <div className="flex items-center">
-        <FaDollarSign className="h-6 w-6 text-green-600 mr-2" />
+        <span className="h-6 w-6 text-green-600 mr-2 text-sm font-bold">Rs.</span>
         <span><strong>Price:</strong> {price || 'To be added'}</span>
       </div>
       <div className="flex items-center">

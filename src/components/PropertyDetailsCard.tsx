@@ -10,7 +10,7 @@ const PropertyDetailsCard: React.FC<PropertyDetailsCardProps> = ({ listing }) =>
     
      
       <div className="flex items-center space-x-2 text-lg font-semibold text-green-600">
-        <FaDollarSign />
+        <span className="text-sm">Rs.</span>
         <span>Rs. {listing.price}</span>
       </div>
 
