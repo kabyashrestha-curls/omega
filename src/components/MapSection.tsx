@@ -65,7 +65,7 @@ const MapSection: React.FC<MapSectionProps> = ({ latitude, longitude }) => {
       ],
       view: new View({
         center: coordinates,
-        zoom: 12,
+        zoom: 16,
       }),
     });
 
@@ -79,7 +79,7 @@ const MapSection: React.FC<MapSectionProps> = ({ latitude, longitude }) => {
     <div className="mb-5 px-7 bg-stone-200">
       <h2 className="text-xl font-bold text-slate-700">Map</h2>
       <div className="w-full h-[2px] bg-stone-300 mt-1 mb-4"></div>
-      <div ref={mapRef} className="w-full h-64 "></div>
+      <div ref={mapRef} className="w-full h-96 "></div>
     </div>
   );
 };

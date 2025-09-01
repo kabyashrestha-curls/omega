@@ -7,7 +7,7 @@ import ImageSection from '@/components/ImageSection';
 import DescriptionSection from '@/components/DescriptionSection';
 import YouTubeSection from '@/components/YoutubeSection';
 import MapSection from '@/components/MapSection';
-import NearbyProperties from '@/components/NearbyProperties';
+
 import ReportModal from '@/components/ReportModal';
 
 import PropertySidebar from '@/components/PropertySidebar';

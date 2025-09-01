@@ -46,12 +46,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           [userId, propertyId]
         );
       }
-      res.status(200).json({ success: true });
+      return res.status(200).json({ success: true });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Failed to update bookmark" });
+      return res.status(500).json({ error: "Failed to update bookmark" });
     }
-  } else if (req.method === "GET") {
+  }
+
+  if (req.method === "GET") {
     try {
       // Get all bookmarked property IDs
       const { rows: bookmarkRows } = await pool.query(
@@ -60,6 +62,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       );
 
       const propertyIds = bookmarkRows.map((r) => r.property_id);
+
+      // If client only needs IDs
+      if (req.query.idsOnly === "true") {
+        return res.status(200).json({ bookmarks: propertyIds });
+      }
+
       if (propertyIds.length === 0) {
         return res.status(200).json({ bookmarks: [] });
       }
@@ -72,12 +80,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         [propertyIds]
       );
 
-      res.status(200).json({ bookmarks: properties });
+      return res.status(200).json({ bookmarks: properties });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Failed to fetch bookmarks" });
+      return res.status(500).json({ error: "Failed to fetch bookmarks" });
     }
-  } else {
-    res.status(405).json({ error: "Method not allowed" });
   }
+
+  return res.status(405).json({ error: "Method not allowed" });
 }

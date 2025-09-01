@@ -17,33 +17,38 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
   const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const router = useRouter();
 
+  // Always fetch status when logged in
   useEffect(() => {
-    if (!isLoggedIn || initialBookmarked) return;
+    if (!isLoggedIn) return;
 
     const fetchStatus = async () => {
       try {
-        const res = await fetch(`/api/bookmarks`, {
+        const res = await fetch(`/api/bookmarks?idsOnly=true`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         });
         if (res.ok) {
           const data = await res.json();
+          // data.bookmarks is now an array of IDs
           setBookmarked(data.bookmarks.includes(propertyId));
         }
       } catch (err) {
-        console.error(err);
+        console.error("Failed to fetch bookmarks:", err);
       }
     };
 
     fetchStatus();
-  }, [propertyId, isLoggedIn, initialBookmarked]);
+  }, [propertyId, isLoggedIn]);
 
   const toggleBookmark = async () => {
     if (!isLoggedIn) return router.push("/login");
 
+    const nextState = !bookmarked;
+    setBookmarked(nextState); // optimistic update
+
     try {
-      const action = bookmarked ? "remove" : "add";
+      const action = nextState ? "add" : "remove";
       const res = await fetch("/api/bookmarks", {
         method: "POST",
         headers: {
@@ -53,14 +58,19 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
         body: JSON.stringify({ propertyId, action }),
       });
 
-      if (res.ok) setBookmarked(!bookmarked);
+      if (!res.ok) {
+        // revert if API fails
+        setBookmarked(!nextState);
+      }
     } catch (err) {
-      console.error(err);
+      setBookmarked(!nextState);
+      console.error("Failed to toggle bookmark:", err);
     }
   };
 
   return (
     <button
+      aria-pressed={bookmarked}
       onClick={toggleBookmark}
       className={`
         fixed top-1/3 right-6 z-50
