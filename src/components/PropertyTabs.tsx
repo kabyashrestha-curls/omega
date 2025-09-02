@@ -56,7 +56,8 @@ const PropertyTabs: React.FC<PropertyTabsProps> = ({
       )}
 
       {activeTab === 'contact' && userEmail && userEmail !== 'null' && (
-        <ListingContactForm recipientEmail={userEmail} />
+       <ListingContactForm recipientSlug="eakraj" />
+
       )}
     </div>
   );

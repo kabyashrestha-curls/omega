@@ -1,14 +1,14 @@
-"use client"
-import { useState } from 'react';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+"use client";
+import { useState } from "react";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 interface ContactFormProps {
-  recipientEmail: string;
+  recipientSlug: string; // ✅ using slug instead of email
 }
 
-const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+const ListingContactForm: React.FC<ContactFormProps> = ({ recipientSlug }) => {
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [responseMessage, setResponseMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,25 +17,25 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/send-contact-message', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, recipientEmail }),
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, recipientSlug }), // ✅ send slug
       });
 
       const data = await res.json();
       if (data.success) {
-        toast.success('Message sent successfully!');
-        setResponseMessage('Message sent successfully!');
-        setFormData({ name: '', email: '', message: '' });
+        toast.success("Message sent successfully!");
+        setResponseMessage("Message sent successfully!");
+        setFormData({ name: "", email: "", message: "" });
       } else {
-        toast.error('Failed to send message.');
-        setResponseMessage('Failed to send message.');
+        toast.error(data.message || "Failed to send message.");
+        setResponseMessage(data.message || "Failed to send message.");
       }
     } catch (error) {
-      console.error('Error sending message:', error);
-      toast.error('Error sending message.');
-      setResponseMessage('Error sending message.');
+      console.error("Error sending message:", error);
+      toast.error("Error sending message.");
+      setResponseMessage("Error sending message.");
     } finally {
       setLoading(false);
     }
@@ -43,7 +43,7 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
 
   return (
     <div className="bg-slate-700 p-6 rounded-lg shadow-lg max-w-md mx-auto">
-      <h4 className="text-lg  text-white  mb-6">Message Property Owner</h4>
+      <h4 className="text-lg text-white mb-6">Message Property Owner</h4>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="relative">
           <input
@@ -74,7 +74,9 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
             id="message"
             placeholder="Your Message"
             value={formData.message}
-            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, message: e.target.value })
+            }
             required
             className="w-full px-4 py-3 text-white bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
             rows={4}
@@ -86,7 +88,7 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientEmail }) => {
           disabled={loading}
           className="w-full bg-slate-600 text-white py-3 rounded-md hover:bg-teal-500 transition duration-300 ease-in-out"
         >
-          {loading ? 'Sending...' : 'Send Message'}
+          {loading ? "Sending..." : "Send Message"}
         </button>
       </form>
 
