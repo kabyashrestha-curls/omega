@@ -6,7 +6,7 @@ import PhoneNumberSection from './PhoneNumberSection';
 export interface PropertyTabsProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  listing: any;
+  listing: any; // should contain ownerId, slug, title
   userPhone: string | null;
   userEmail: string | null;
   isLoggedIn: boolean;
@@ -55,9 +55,12 @@ const PropertyTabs: React.FC<PropertyTabsProps> = ({
         </>
       )}
 
-      {activeTab === 'contact' && userEmail && userEmail !== 'null' && (
-       <ListingContactForm recipientSlug="eakraj" />
-
+      {activeTab === 'contact' && userEmail && userEmail !== 'null' && listing?.user_id && (
+        <ListingContactForm
+          ownerId={listing.user_id}
+          listingSlug={listing.slug}
+          listingTitle={listing.title}
+        />
       )}
     </div>
   );

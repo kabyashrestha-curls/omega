@@ -4,10 +4,12 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 interface ContactFormProps {
-  recipientSlug: string; // ✅ using slug instead of email
+  ownerId: number;
+  listingSlug: string;
+  listingTitle: string;
 }
 
-const ListingContactForm: React.FC<ContactFormProps> = ({ recipientSlug }) => {
+const ListingContactForm: React.FC<ContactFormProps> = ({ ownerId, listingSlug, listingTitle }) => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [responseMessage, setResponseMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -17,20 +19,27 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientSlug }) => {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/send-contact-message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, recipientSlug }), // ✅ send slug
+        body: JSON.stringify({ 
+          ...formData, 
+          ownerId, 
+          listingSlug, 
+          listingTitle 
+        }),
       });
 
       const data = await res.json();
-      if (data.success) {
+
+      if (res.ok && data.success) {
         toast.success("Message sent successfully!");
         setResponseMessage("Message sent successfully!");
         setFormData({ name: "", email: "", message: "" });
       } else {
-        toast.error(data.message || "Failed to send message.");
-        setResponseMessage(data.message || "Failed to send message.");
+        const msg = data.message || data.error || "Failed to send message.";
+        toast.error(msg);
+        setResponseMessage(msg);
       }
     } catch (error) {
       console.error("Error sending message:", error);
@@ -74,9 +83,7 @@ const ListingContactForm: React.FC<ContactFormProps> = ({ recipientSlug }) => {
             id="message"
             placeholder="Your Message"
             value={formData.message}
-            onChange={(e) =>
-              setFormData({ ...formData, message: e.target.value })
-            }
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
             required
             className="w-full px-4 py-3 text-white bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
             rows={4}
