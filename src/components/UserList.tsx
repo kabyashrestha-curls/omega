@@ -27,7 +27,7 @@ export default function UserList() {
 
   const professions = [
     'Agent', 'Amin', 'Engineer', 'Electrician', 'Plumber',
-    'Painter', 'Carpenter', 'Mason', 'Welder', 'Loader',
+    'Painter', 'Carpenter', 'Mason', 'Welder', 'Loader', 'Surveyor',
     'Driver', 'Others'
   ];
 
