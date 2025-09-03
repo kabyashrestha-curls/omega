@@ -1,4 +1,3 @@
-// UserInfoCard.tsx
 'use client';
 
 import { EnvelopeIcon, PhoneIcon, EyeIcon } from "@heroicons/react/24/solid";
@@ -9,6 +8,10 @@ export interface UserInfoCardProps {
   name: string;
   profession?: string;
   phone?: string;
+  province?: string;
+  district?: string;
+  municipality?: string;
+  wardNumber?: number;
   showContactForm: boolean;
   setShowContactForm: (show: boolean) => void;
   isLoggedIn: boolean;
@@ -28,6 +31,10 @@ export default function UserInfoCard({
   name,
   profession,
   phone,
+  province,
+  district,
+  municipality,
+  wardNumber,
   showContactForm,
   setShowContactForm,
   isLoggedIn,
@@ -48,7 +55,25 @@ export default function UserInfoCard({
       <div className="flex flex-col items-center">
         <h1 className="text-xl font-bold">{name}</h1>
         {profession && <p className="text-blue-600 text-sm font-medium">{profession}</p>}
-        <div className="flex items-center mt-1 text-gray-500 space-x-1 bg-gray-100 px-3 py-1 rounded-full text-sm">
+
+     {/* Address */}
+{(province || district || municipality || wardNumber) && (
+  <div className="mt-2 text-gray-400 text-xs text-center space-y-1">
+    {(province || district) && (
+      <p>
+        {province}{province && district ? ", " : ""}{district}
+      </p>
+    )}
+    {(municipality || wardNumber) && (
+      <p>
+        {municipality}{wardNumber ? ` - ${wardNumber}` : ""}
+      </p>
+    )}
+  </div>
+)}
+
+
+        <div className="flex items-center mt-2 text-gray-500 space-x-1 bg-gray-100 px-3 py-1 rounded-full text-sm">
           <EyeIcon className="h-4 w-4" />
           <span>{views} view{views === 1 ? "" : "s"}</span>
         </div>
@@ -83,7 +108,6 @@ export default function UserInfoCard({
       <div className="bg-gray-50 rounded-lg shadow-sm min-h-[100px] flex items-center justify-center p-4">
         {!showContactForm ? (
           <div className="flex flex-col items-center justify-center space-y-2 text-center">
-           
             <p className="text-base font-semibold text-gray-800">
               {isLoggedIn ? phone : "Login to view phone number"}
             </p>

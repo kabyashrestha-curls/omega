@@ -19,7 +19,14 @@ interface User {
   cover_image_url?: string;
   youtube_url?: string;
   slug?: string;
+
+  // New address fields
+  province?: string;
+  district?: string;
+  municipality?: string;
+  ward_number?: number;
 }
+
 
 interface Props {
   params: { slug: string };
@@ -149,23 +156,28 @@ export default function UserProfilePage({ params }: Props) {
         <div className="space-y-6">
           {user.slug && (
             <UserInfoCard
-              name={user.name}
-              profession={user.profession}
-              phone={user.phone}
-              showContactForm={showContactForm}
-              setShowContactForm={setShowContactForm}
-              isLoggedIn={isLoggedIn}
-              userSlug={user.slug}
-              senderName={senderName}
-              setSenderName={setSenderName}
-              senderEmail={senderEmail}
-              setSenderEmail={setSenderEmail}
-              message={contactMessage}
-              setMessage={setContactMessage}
-              contactStatus={contactStatus}
-              setContactStatus={setContactStatus}
-              views={views} // pass views here
-            />
+            name={user.name}
+            profession={user.profession}
+            phone={user.phone}
+            province={user.province}
+            district={user.district}
+            municipality={user.municipality}
+            wardNumber={user.ward_number}
+            showContactForm={showContactForm}
+            setShowContactForm={setShowContactForm}
+            isLoggedIn={isLoggedIn}
+            userSlug={user.slug}
+            senderName={senderName}
+            setSenderName={setSenderName}
+            senderEmail={senderEmail}
+            setSenderEmail={setSenderEmail}
+            message={contactMessage}
+            setMessage={setContactMessage}
+            contactStatus={contactStatus}
+            setContactStatus={setContactStatus}
+            views={views}
+          />
+          
           )}
         </div>
 

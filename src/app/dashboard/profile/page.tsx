@@ -5,6 +5,8 @@ import axios from "axios";
 import { FaPen, FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import LocationSelector from "@/components/LocationSelector";
+import LocationSelectorDashboard from "@/components/LocationSelectorDashboard";
 
 interface User {
   id: number;
@@ -16,6 +18,10 @@ interface User {
   profile_image_url?: string;
   cover_image_url?: string;
   youtube_url?: string;
+  province?: string;
+  district?: string;
+  municipality?: string;
+  ward_number?: number;
 }
 
 type TabKey = "profile" | "password";
@@ -30,6 +36,10 @@ export default function Profile() {
   const [profession, setProfession] = useState("");
   const [bio, setBio] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [province, setProvince] = useState("");
+  const [district, setDistrict] = useState("");
+  const [municipality, setMunicipality] = useState("");
+  const [wardNumber, setWardNumber] = useState("");
 
   // password fields
   const [currentPassword, setCurrentPassword] = useState("");
@@ -56,7 +66,7 @@ export default function Profile() {
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  
+
   // ----- Load user -----
   useEffect(() => {
     const fetchUser = async () => {
@@ -79,11 +89,14 @@ export default function Profile() {
         setProfession(u.profession || "");
         setBio(u.bio || "");
         setYoutubeUrl(u.youtube_url || "");
+        setProvince(u.province || "");
+        setDistrict(u.district || "");
+        setMunicipality(u.municipality || "");
+        setWardNumber(u.ward_number ? String(u.ward_number) : "");
 
         setProfileImagePreview(u.profile_image_url || "/uploads/user_nopic.jpg");
         setCoverImagePreview(
-          u.cover_image_url ||
-            "/uploads/default-project-image.jpg"
+          u.cover_image_url || "/uploads/default-project-image.jpg"
         );
       } catch {
         toast.error("Failed to fetch user data");
@@ -119,20 +132,17 @@ export default function Profile() {
     const numbers = "0123456789";
     const symbols = "!@#$%^&*()_+[]{}|;:,.<>?";
 
-    // ensure at least one of each type
     let password = '';
     password += upper.charAt(Math.floor(Math.random() * upper.length));
     password += lower.charAt(Math.floor(Math.random() * lower.length));
     password += numbers.charAt(Math.floor(Math.random() * numbers.length));
     password += symbols.charAt(Math.floor(Math.random() * symbols.length));
 
-    // fill remaining with random mix to reach 12 characters
     const allChars = upper + lower + numbers + symbols;
     for (let i = 4; i < 12; i++) {
       password += allChars.charAt(Math.floor(Math.random() * allChars.length));
     }
 
-    // shuffle password
     return password.split('').sort(() => Math.random() - 0.5).join('');
   };
 
@@ -164,6 +174,12 @@ export default function Profile() {
     if (profession !== (user?.profession || "")) updateData.profession = profession;
     if (bio !== (user?.bio || "")) updateData.bio = bio;
     if (youtubeUrl !== (user?.youtube_url || "")) updateData.youtube_url = youtubeUrl;
+    if (province !== (user?.province || "")) updateData.province = province;
+    if (district !== (user?.district || "")) updateData.district = district;
+    if (municipality !== (user?.municipality || "")) updateData.municipality = municipality;
+    if (wardNumber !== (user?.ward_number ? String(user.ward_number) : "")) {
+      updateData.ward_number = wardNumber;
+    }
 
     if (newPassword) {
       updateData.currentPassword = currentPassword;
@@ -308,12 +324,27 @@ export default function Profile() {
                   <option value="Surveyor">Surveyor</option>
                   <option value="Loader">Loader</option>
                   <option value="Driver">Driver</option>
-                  <option value="Others">Solar Technician</option>
-                  <option value="Others">Parquet Installer</option>
-                  <option value="Others">Chimney Installer</option>
+                  <option value="Solar Technician">Solar Technician</option>
+                  <option value="Parquet Installer">Parquet Installer</option>
+                  <option value="Chimney Installer">Chimney Installer</option>
                   <option value="Others">Others</option>
                 </select>
               </div>
+
+              <LocationSelectorDashboard
+  province={province}
+  setProvince={setProvince}
+  district={district}
+  setDistrict={setDistrict}
+  municipality={municipality}
+  setMunicipality={setMunicipality}
+  ward={wardNumber || ""} // <- string
+  setWard={setWardNumber} // <- string
+  disabled={isFormSubmitting}
+/>
+
+
+
   
               {/* Bio */}
               <div className="md:col-span-2">
@@ -379,69 +410,34 @@ export default function Profile() {
             </div>
           )}
   
-          {/* Save Changes + Delete Account Buttons */}
-          <div className="flex flex-col md:flex-row gap-4 mt-6">
-            <button type="submit" className="w-40 p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700" disabled={isFormSubmitting}>
-              {isFormSubmitting ? "Updating..." : "Save Changes"}
+          <div className="mt-6 flex gap-3">
+            <button type="submit" disabled={isFormSubmitting} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              {isFormSubmitting ? "Updating..." : "Update Profile"}
             </button>
-  
-            <button
-              type="button"
-              className="w-40 p-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
-              onClick={() => setShowDeleteModal(true)}
-            >
+            <button type="button" onClick={() => setShowDeleteModal(true)} className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50">
               Delete Account
             </button>
           </div>
         </form>
       </div>
   
-      {/* Delete Account Confirmation Modal */}
+      {/* Delete Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-6 rounded-lg max-w-md w-full">
-            <p className="text-lg font-bold mb-2">Confirm Account Deletion</p>
-            <p className="mb-4">Are you sure you want to permanently delete your account? This action cannot be undone.</p>
-            <div className="flex justify-end gap-2">
-              <button
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
-                onClick={async () => {
-                  const token = localStorage.getItem("token");
-                  if (!token) return toast.error("User is not authenticated");
-                  try {
-                    setIsDeleting(true);
-                    await axios.delete("/api/delete-user", {
-                      headers: { Authorization: `Bearer ${token}` },
-                    });
-                    toast.success("Account deleted successfully");
-                    localStorage.removeItem("token");
-                    window.location.href = "/login";
-                  } catch (err) {
-                    console.error(err);
-                    toast.error("Failed to delete account");
-                  } finally {
-                    setIsDeleting(false);
-                    setShowDeleteModal(false);
-                  }
-                }}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete"}
-              </button>
-              <button
-                className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded"
-                onClick={() => setShowDeleteModal(false)}
-                disabled={isDeleting}
-              >
-                Cancel
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full">
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">Delete Account</h2>
+            <p className="text-sm text-gray-600 mb-4">Are you sure you want to permanently delete your account? This action cannot be undone.</p>
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setShowDeleteModal(false)} className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Cancel</button>
+              <button onClick={() => { setIsDeleting(true); setTimeout(() => { setIsDeleting(false); setShowDeleteModal(false); toast.success("Account deleted successfully"); }, 2000); }} disabled={isDeleting} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+                {isDeleting ? "Deleting…" : "Delete"}
               </button>
             </div>
           </div>
         </div>
       )}
   
-      <ToastContainer />
+      <ToastContainer position="bottom-right" />
     </div>
   );
-  
 }

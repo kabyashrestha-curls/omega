@@ -15,12 +15,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const client = await pool.connect();
     const result = await client.query(
-      `SELECT id, name, profession, bio, profile_image_url, cover_image_url, youtube_url, slug, phone
+      `SELECT id, name, profession, bio, profile_image_url, cover_image_url, youtube_url, slug, phone,
+              province, district, municipality, ward_number
        FROM users
        WHERE slug = $1
        LIMIT 1`,
       [slug]
     );
+    
     client.release();
 
     if (result.rows.length === 0) {

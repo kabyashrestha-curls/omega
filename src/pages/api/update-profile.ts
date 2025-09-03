@@ -111,14 +111,16 @@ export default async function handler(
       phone,
       profession,
       bio,
-      youtube_url, // <-- new field
+      youtube_url,
+      province,
+      district,
+      municipality,
+      ward_number,
     } = req.body as Record<string, string | undefined>;
 
     // ---------- Validation ----------
     if (name && !validateName(name))
-      return res
-        .status(400)
-        .json({ error: "Name must be 2-50 letters and spaces only" });
+      return res.status(400).json({ error: "Name must be 2-50 letters and spaces only" });
     if (email && !validateEmail(email))
       return res.status(400).json({ error: "Invalid email format" });
     if (phone && !validatePhone(phone))
@@ -131,6 +133,15 @@ export default async function handler(
       return res.status(400).json({ error: "Invalid YouTube URL" });
     if (newPassword && !validatePassword(newPassword))
       return res.status(400).json({ error: "New password must be at least 6 characters" });
+
+    if (province && province.length > 100)
+      return res.status(400).json({ error: "Province too long" });
+    if (district && district.length > 100)
+      return res.status(400).json({ error: "District too long" });
+    if (municipality && municipality.length > 100)
+      return res.status(400).json({ error: "Municipality too long" });
+    if (ward_number && isNaN(Number(ward_number)))
+      return res.status(400).json({ error: "Ward number must be a number" });
 
     const fieldsToUpdate: string[] = [];
     const queryParams: (string | number)[] = [];
@@ -154,9 +165,7 @@ export default async function handler(
         [phone, userId]
       );
       if (phoneCheck.rows.length > 0)
-        return res
-          .status(400)
-          .json({ error: "Phone number already in use by another account" });
+        return res.status(400).json({ error: "Phone number already in use by another account" });
       fieldsToUpdate.push(`phone = $${fieldsToUpdate.length + 1}`);
       queryParams.push(phone);
     }
@@ -177,13 +186,27 @@ export default async function handler(
       fieldsToUpdate.push(`youtube_url = $${fieldsToUpdate.length + 1}`);
       queryParams.push(youtube_url);
     }
+    if (province) {
+      fieldsToUpdate.push(`province = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(province);
+    }
+    if (district) {
+      fieldsToUpdate.push(`district = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(district);
+    }
+    if (municipality) {
+      fieldsToUpdate.push(`municipality = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(municipality);
+    }
+    if (ward_number) {
+      fieldsToUpdate.push(`ward_number = $${fieldsToUpdate.length + 1}`);
+      queryParams.push(Number(ward_number));
+    }
 
     // password change
     if (newPassword) {
       if (!currentPassword)
-        return res
-          .status(400)
-          .json({ error: "Current password is required to change password" });
+        return res.status(400).json({ error: "Current password is required to change password" });
 
       const result = await query("SELECT password FROM users WHERE id = $1", [userId]);
       const dbUser = result.rows[0];
@@ -220,7 +243,8 @@ export default async function handler(
       UPDATE users
       SET ${fieldsToUpdate.join(", ")}
       WHERE id = $${queryParams.length}
-      RETURNING id, email, name, phone, profession, bio, profile_image_url, cover_image_url, youtube_url
+      RETURNING id, email, name, phone, profession, bio, profile_image_url, cover_image_url,
+                youtube_url, province, district, municipality, ward_number
     `;
     const updated = await query(updateQuery, queryParams);
 

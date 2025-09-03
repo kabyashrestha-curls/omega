@@ -15,7 +15,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         bio,
         profile_image_url,
         ktmcoins,
-        slug
+        slug,
+        province,
+        district,
+        municipality,
+        ward_number
       FROM users
       WHERE profession IS NOT NULL
       ORDER BY name ASC

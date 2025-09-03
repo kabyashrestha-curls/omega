@@ -19,11 +19,17 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 
-  const userId = decoded.userId;
+  const userId = (decoded as any).userId;
 
   try {
-    // Include ktmcoins in the SELECT query
-    const result = await query('SELECT id, email, name, ktmcoins, profile_image_url, phone, profession, bio, cover_image_url, youtube_url FROM users WHERE id = $1', [userId]);
+    // Include new fields in the SELECT query
+    const result = await query(
+      `SELECT 
+        id, email, name, ktmcoins, profile_image_url, phone, profession, bio, cover_image_url, youtube_url,
+        province, district, municipality, ward_number
+       FROM users WHERE id = $1`,
+      [userId]
+    );
     const user = result.rows[0];
 
     if (!user) {
@@ -32,6 +38,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
     res.status(200).json(user);
   } catch (error) {
+    console.error("Error fetching user profile:", error);
     res.status(500).json({ error: 'Failed to fetch user data' });
   }
 };
